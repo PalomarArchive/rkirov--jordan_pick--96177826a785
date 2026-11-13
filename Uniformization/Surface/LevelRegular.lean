@@ -225,14 +225,14 @@ private theorem exists_annular_harmonic [T2Space X]
           with y hyU hyfr
         rcases hfrW_sub y hyfr with hyfrU | ⟨d, hd, hyd⟩
         · exact absurd hyU (hfrUnotU y hyfrU)
-        · exact if_pos (mem_biUnion hd (d.circ_subset_disk hyd))
-      have hfξ : fbd ξ = 1 := if_pos hξK₁
+        · exact ite_eq_left (mem_biUnion hd (d.circ_subset_disk hyd))
+      have hfξ : fbd ξ = 1 := ite_eq_left hξK₁
       rw [ContinuousWithinAt, hfξ]
       exact Filter.Tendsto.congr' (by filter_upwards [hev] with y hy using hy.symm) tendsto_const_nhds
     · have hev : ∀ᶠ y in 𝓝[frontier W] ξ, fbd y = 0 := by
         filter_upwards [nhdsWithin_le_nhds (hK₁cl.isOpen_compl.mem_nhds hξK₁)] with y hyK₁
-        exact if_neg hyK₁
-      have hfξ : fbd ξ = 0 := if_neg hξK₁
+        exact ite_eq_right hyK₁
+      have hfξ : fbd ξ = 0 := ite_eq_right hξK₁
       rw [ContinuousWithinAt, hfξ]
       exact Filter.Tendsto.congr' (by filter_upwards [hev] with y hy using hy.symm) tendsto_const_nhds
   -- solve the Dirichlet problem
@@ -250,11 +250,11 @@ private theorem exists_annular_harmonic [T2Space X]
     obtain ⟨h1, h2⟩ := huIcc x hx
     exact ⟨le_trans hsInf0 h1, le_trans h2 hsSup1⟩
   · intro ξ hξ hξK₁
-    rw [hufr hξ]; exact if_pos hξK₁
+    rw [hufr hξ]; exact ite_eq_left hξK₁
   · intro ξ hξ
     have hξfrW : ξ ∈ frontier W := hfrU_sub hξ
     have hξK₁ : ξ ∉ K₁ := fun h => hfrUnotU ξ hξ (hK₁U h)
-    rw [hufr hξfrW]; exact if_neg hξK₁
+    rw [hufr hξfrW]; exact ite_eq_right hξK₁
 
 /-! ## The regular harmonic level-set piece -/
 
@@ -309,14 +309,14 @@ theorem exists_harmonic_level_piece_regular [T2Space X] [ConnectedSpace X]
   have hHeqh : EqOn H h (closure W) := by
     intro x hx
     by_cases hxK₁ : x ∈ K₁
-    · simp only [hH_def, if_pos hxK₁]
+    · simp only [hH_def, ite_eq_left hxK₁]
       have hxW : x ∉ W := fun hw => hw.2 hxK₁
       have hxfrW : x ∈ frontier W := by rw [hWo.frontier_eq]; exact ⟨hx, hxW⟩
       exact (hinner1 x hxfrW hxK₁).symm
-    · simp only [hH_def, if_neg hxK₁]
+    · simp only [hH_def, ite_eq_right hxK₁]
   -- `H` continuous on `U`
   have hHcontU : ContinuousOn H U := by
-    have hHK₁eq : EqOn H (fun _ => (1 : ℝ)) K₁ := fun x hx => by simp only [hH_def, if_pos hx]
+    have hHK₁eq : EqOn H (fun _ => (1 : ℝ)) K₁ := fun x hx => by simp only [hH_def, ite_eq_left hx]
     have h1 : ContinuousOn H (closure W ∪ K₁) :=
       ContinuousOn.union_of_isClosed (hcont.congr hHeqh)
         (continuousOn_const.congr hHK₁eq) isClosed_closure hK₁cl
@@ -330,7 +330,7 @@ theorem exists_harmonic_level_piece_regular [T2Space X] [ConnectedSpace X]
     refine (harmonicAt_congr_nhds ?_).mpr (hharm e he z hz)
     filter_upwards [(isOpen_chartImage e hWo).mem_nhds hz] with w hw
     have hwW : e.symm w ∈ W := mapsTo_symm_chartImage hw
-    simp only [Function.comp_apply, hH_def, if_neg hwW.2]
+    simp only [Function.comp_apply, hH_def, ite_eq_right hwW.2]
   -- ===== regular-value selection =====
   -- conjugate patches: for each `y ∈ W`, a preconnected chart patch carrying a
   -- holomorphic conjugate `F` of `H` (`Re F = H`), analytic chart representative.
@@ -387,7 +387,7 @@ theorem exists_harmonic_level_piece_regular [T2Space X] [ConnectedSpace X]
   set U₀ : Set X := U ∩ {x | c < H x} with hU₀_def
   have hU₀open : IsOpen U₀ := hHcontU.isOpen_inter_preimage hUo isOpen_Ioi
   have hU₀U : U₀ ⊆ U := inter_subset_left
-  have hHK₁ : ∀ x ∈ K₁, H x = 1 := fun x hx => by simp only [hH_def, if_pos hx]
+  have hHK₁ : ∀ x ∈ K₁, H x = 1 := fun x hx => by simp only [hH_def, ite_eq_left hx]
   have hSU₀ : S ⊆ U₀ := by
     intro x hx
     exact ⟨hSU hx, show c < H x by rw [hHK₁ x (hSK₁ hx)]; exact hc1⟩
@@ -421,7 +421,7 @@ theorem exists_harmonic_level_piece_regular [T2Space X] [ConnectedSpace X]
     obtain ⟨y, ⟨hyO, hyK₁⟩, hyU₀⟩ :=
       _root_.mem_closure_iff.mp hcl (O ∩ K₁ᶜ) (hOo.inter hK₁cl.isOpen_compl) ⟨hξO, hξK₁⟩
     have hyW : y ∈ W := ⟨hyU₀.1, hyK₁⟩
-    have hyHh : H y = h y := by simp only [hH_def, if_neg hyK₁]
+    have hyHh : H y = h y := by simp only [hH_def, ite_eq_right hyK₁]
     have hylt : h y < c := hOsub ⟨hyO, subset_closure hyW⟩
     have hlt2 : c < H y := hyU₀.2
     rw [hyHh] at hlt2

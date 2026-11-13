@@ -442,7 +442,7 @@ lemma winding_of_crossZ_pos (P : LatticePolygon) (q : Pt)
   refine Finset.sum_congr rfl (fun j _ => ?_)
   have hpos := h j
   have hc : ¬ crossZ (P.vert j - q) (P.vert (j + 1) - q) < 0 := not_lt.mpr hpos.le
-  simp only [hpos, hc, and_true, and_false, if_false]
+  simp only [hpos, hc, and_true, and_false, ite_false]
 
 /-- **Crossings balance.** Around the closed polygon, the number of upward edges whose
 half-open bracket contains `q.2` equals the number of downward ones — the net signed
@@ -485,16 +485,16 @@ lemma sum_crossing_eq_two (P : LatticePolygon) (hn : P.n = 3) (q : Pt)
       ∨ (if (P.vert 1).2 ≤ q.2 then (1 : ℤ) else 0) = 1
       ∨ (if (P.vert 2).2 ≤ q.2 then (1 : ℤ) else 0) = 1 := by
     rcases zmodPn_cases P hn jlo with h | h | h <;> subst h
-    · exact Or.inl (if_pos hjlo)
-    · exact Or.inr (Or.inl (if_pos hjlo))
-    · exact Or.inr (Or.inr (if_pos hjlo))
+    · exact Or.inl (ite_eq_left hjlo)
+    · exact Or.inr (Or.inl (ite_eq_left hjlo))
+    · exact Or.inr (Or.inr (ite_eq_left hjlo))
   have hz : (if (P.vert 0).2 ≤ q.2 then (1 : ℤ) else 0) = 0
       ∨ (if (P.vert 1).2 ≤ q.2 then (1 : ℤ) else 0) = 0
       ∨ (if (P.vert 2).2 ≤ q.2 then (1 : ℤ) else 0) = 0 := by
     rcases zmodPn_cases P hn jhi with h | h | h <;> subst h
-    · exact Or.inl (if_neg (not_le.mpr hjhi))
-    · exact Or.inr (Or.inl (if_neg (not_le.mpr hjhi)))
-    · exact Or.inr (Or.inr (if_neg (not_le.mpr hjhi)))
+    · exact Or.inl (ite_eq_right (not_le.mpr hjhi))
+    · exact Or.inr (Or.inl (ite_eq_right (not_le.mpr hjhi)))
+    · exact Or.inr (Or.inr (ite_eq_right (not_le.mpr hjhi)))
   rw [sum_zmodPn P hn (fun j => |(if (P.vert j).2 ≤ q.2 then (1 : ℤ) else 0)
       - (if (P.vert (j + 1)).2 ≤ q.2 then (1 : ℤ) else 0)|), e1, e2, e3]
   exact indicator_diff_abs_sum _ _ _ (by split_ifs <;> simp) (by split_ifs <;> simp)
@@ -540,11 +540,11 @@ lemma winding_of_one_crossZ_neg (P : LatticePolygon) (q : Pt) (k : ZMod P.n)
         else if (P.vert (k + 1)).2 ≤ q.2 ∧ q.2 < (P.vert k).2
           ∧ crossZ (P.vert k - q) (P.vert (k + 1) - q) < 0 then -1 else 0)
       = -(if (P.vert (k + 1)).2 ≤ q.2 ∧ q.2 < (P.vert k).2 then (1 : ℤ) else 0) from by
-        simp only [hck, hk, and_true, and_false, if_false]; split_ifs <;> rfl]
+        simp only [hck, hk, and_true, and_false, ite_false]; split_ifs <;> rfl]
   rw [Finset.sum_congr rfl (fun j hj => by
     have hpos := hi j (Finset.ne_of_mem_erase hj)
     have hc : ¬ crossZ (P.vert j - q) (P.vert (j + 1) - q) < 0 := not_lt.mpr hpos.le
-    simp only [hpos, hc, and_true, and_false, if_false]
+    simp only [hpos, hc, and_true, and_false, ite_false]
       : ∀ j ∈ Finset.univ.erase k,
         (if (P.vert j).2 ≤ q.2 ∧ q.2 < (P.vert (j + 1)).2
             ∧ 0 < crossZ (P.vert j - q) (P.vert (j + 1) - q) then (1 : ℤ)
@@ -569,11 +569,11 @@ lemma winding_of_two_crossZ_neg (P : LatticePolygon) (q : Pt) (c : ZMod P.n)
         else if (P.vert (c + 1)).2 ≤ q.2 ∧ q.2 < (P.vert c).2
           ∧ crossZ (P.vert c - q) (P.vert (c + 1) - q) < 0 then -1 else 0)
       = (if (P.vert c).2 ≤ q.2 ∧ q.2 < (P.vert (c + 1)).2 then (1 : ℤ) else 0) from by
-        simp only [hc, hcc, and_true, and_false, if_false]]
+        simp only [hc, hcc, and_true, and_false, ite_false]]
   rw [Finset.sum_congr rfl (fun j hj => by
     have hneg := hi j (Finset.ne_of_mem_erase hj)
     have hcnp : ¬ (0 < crossZ (P.vert j - q) (P.vert (j + 1) - q)) := not_lt.mpr hneg.le
-    simp only [hneg, hcnp, and_true, and_false, if_false]; split_ifs <;> rfl
+    simp only [hneg, hcnp, and_true, and_false, ite_false]; split_ifs <;> rfl
       : ∀ j ∈ Finset.univ.erase c,
         (if (P.vert j).2 ≤ q.2 ∧ q.2 < (P.vert (j + 1)).2
             ∧ 0 < crossZ (P.vert j - q) (P.vert (j + 1) - q) then (1 : ℤ)
@@ -1314,7 +1314,7 @@ lemma winding_zero_pos_neg_contra (P : LatticePolygon) (hn : P.n = 3) (q : Pt) (
   have hwv := winding_zero_pos_neg P hn q k h0 h1 h2
   rw [hw] at hwv
   have hds := down_sum_eq_one P hn q hlo hhi
-  rw [sum_zmodPn_shift P hn k, ek12, ek, if_neg hnd] at hds
+  rw [sum_zmodPn_shift P hn k, ek12, ek, ite_eq_right hnd] at hds
   have hec := edge_crossing_le_one P q (k + 1)
   rw [ek12] at hec
   omega
@@ -1331,7 +1331,7 @@ lemma winding_zero_neg_pos_contra (P : LatticePolygon) (hn : P.n = 3) (q : Pt) (
   have hwv := winding_zero_neg_pos P hn q k h0 h1 h2
   rw [hw] at hwv
   have hds := down_sum_eq_one P hn q hlo hhi
-  rw [sum_zmodPn_shift P hn k, ek12, ek, if_neg hnd] at hds
+  rw [sum_zmodPn_shift P hn k, ek12, ek, ite_eq_right hnd] at hds
   have hec := edge_crossing_le_one P q (k + 2)
   rw [ek] at hec
   omega
@@ -2012,7 +2012,7 @@ lemma edgeWind_antisymm (a b q : ℝ × ℝ) :
   have hc : cross (a - b) (q - b) = - cross (b - a) (q - a) := by
     simp only [cross, Prod.fst_sub, Prod.snd_sub]; ring
   simp only [LatticePolygon.edgeWind, hc]
-  split_ifs <;> first | omega | (exfalso; simp_all <;> linarith)
+  split_ifs <;> first | omega | (exfalso; simp_all; try linarith)
 
 /-- **Rotation invariance of winding.** Cyclically relabeling the vertices (start at `+c`)
 leaves the winding unchanged — the sum over `ZMod n` is shift-invariant. Lets ear-clipping

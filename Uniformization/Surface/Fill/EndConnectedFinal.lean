@@ -309,14 +309,14 @@ theorem isPreconnected_frontier_component_compl_closure [T2Space X] [SimplyConne
     intro y
     simp only [hliftZdef]
     by_cases hy : y ∈ P.N
-    · rw [if_pos hy, P.τ_on y hy]
-    · rw [if_neg hy, Circle.exp_zero, P.τ_off y hy]
+    · rw [ite_eq_left hy, P.τ_on y hy]
+    · rw [ite_eq_right hy, Circle.exp_zero, P.τ_off y hy]
   have hexpV : ∀ y, Circle.exp (liftV y) = P.τ y := by
     intro y
     simp only [hliftVdef]
     by_cases hy : y ∈ P.N
-    · rw [if_pos hy, hexp_sub, P.τ_on y hy]
-    · rw [if_neg hy, hexp_sub, Circle.exp_two_pi, P.τ_off y hy]
+    · rw [ite_eq_left hy, hexp_sub, P.τ_on y hy]
+    · rw [ite_eq_right hy, hexp_sub, Circle.exp_two_pi, P.τ_off y hy]
   -- the collar-avoiding continuity domains
   set BZ : Set X := closure P.N ∩ f ⁻¹' (Set.Ici (c + P.δ / 2)) with hBZdef
   set BV : Set X := closure P.N ∩ f ⁻¹' (Set.Iic (c - P.δ / 2)) with hBVdef
@@ -334,7 +334,7 @@ theorem isPreconnected_frontier_component_compl_closure [T2Space X] [SimplyConne
         exact continuousAt_const.mul (ramp_continuous.continuousAt.comp h1)
       refine hform.congr ?_
       filter_upwards [P.N_open.mem_nhds hxN] with y hy
-      simp only [hliftZdef, if_pos hy]
+      simp only [hliftZdef, ite_eq_left hy]
     · by_cases hxcl : x0 ∈ closure P.N
       · have hxfrN : x0 ∈ frontier P.N := by rw [P.N_open.frontier_eq]; exact ⟨hxcl, hxN⟩
         have hgap := P.gap x0 hxfrN
@@ -357,13 +357,13 @@ theorem isPreconnected_frontier_component_compl_closure [T2Space X] [SimplyConne
         simp only [Set.mem_preimage, Set.mem_Iio] at hy
         simp only [hliftZdef]
         by_cases hyN : y ∈ P.N
-        · rw [if_pos hyN]
+        · rw [ite_eq_left hyN]
           have hle : (f y - c) / P.δ ≤ -(1 / 2) := by rw [div_le_iff₀ hδ]; linarith
           rw [ramp_of_le hle, mul_zero]
-        · rw [if_neg hyN]
+        · rw [ite_eq_right hyN]
       · refine (continuousAt_const (y := (0:ℝ))).congr ?_
         filter_upwards [isClosed_closure.isOpen_compl.mem_nhds hxcl] with y hy
-        simp only [hliftZdef, if_neg (fun hyN => hy (subset_closure hyN))]
+        simp only [hliftZdef, ite_eq_right (fun hyN => hy (subset_closure hyN))]
   -- continuity of `liftV` off `BV`
   have hliftVcont : ContinuousOn liftV BVᶜ := by
     intro x0 hx0
@@ -378,7 +378,7 @@ theorem isPreconnected_frontier_component_compl_closure [T2Space X] [SimplyConne
         exact (continuousAt_const.mul (ramp_continuous.continuousAt.comp h1)).sub continuousAt_const
       refine hform.congr ?_
       filter_upwards [P.N_open.mem_nhds hxN] with y hy
-      simp only [hliftVdef, if_pos hy]
+      simp only [hliftVdef, ite_eq_left hy]
     · by_cases hxcl : x0 ∈ closure P.N
       · have hxfrN : x0 ∈ frontier P.N := by rw [P.N_open.frontier_eq]; exact ⟨hxcl, hxN⟩
         have hgap := P.gap x0 hxfrN
@@ -401,13 +401,13 @@ theorem isPreconnected_frontier_component_compl_closure [T2Space X] [SimplyConne
         simp only [Set.mem_preimage, Set.mem_Ioi] at hy
         simp only [hliftVdef]
         by_cases hyN : y ∈ P.N
-        · rw [if_pos hyN]
+        · rw [ite_eq_left hyN]
           have hge : (1 : ℝ) / 2 ≤ (f y - c) / P.δ := by rw [le_div_iff₀ hδ]; linarith
           rw [ramp_of_ge hge, mul_one, sub_self]
-        · rw [if_neg hyN, sub_self]
+        · rw [ite_eq_right hyN, sub_self]
       · refine (continuousAt_const (y := (0:ℝ))).congr ?_
         filter_upwards [isClosed_closure.isOpen_compl.mem_nhds hxcl] with y hy
-        simp only [hliftVdef, if_neg (fun hyN => hy (subset_closure hyN)), sub_self]
+        simp only [hliftVdef, ite_eq_right (fun hyN => hy (subset_closure hyN)), sub_self]
   -- containments of the loop pieces in the continuity domains
   have hZ_subAZ : ∀ y ∈ connectedComponentIn (closure V)ᶜ x, y ∈ BZᶜ := by
     intro y hy hyBZ
@@ -472,11 +472,11 @@ theorem isPreconnected_frontier_component_compl_closure [T2Space X] [SimplyConne
     have h0 := hseg'G 0
     rw [seg'.source] at h0
     exact fun hv => h0 (subset_closure hv)
-  have hliftZ_v₁ : liftZ v₁ = 0 := by simp only [hliftZdef, if_neg hv₁notN]
-  have hliftV_v₁ : liftV v₁ = 0 := by simp only [hliftVdef, if_neg hv₁notN, sub_self]
+  have hliftZ_v₁ : liftZ v₁ = 0 := by simp only [hliftZdef, ite_eq_right hv₁notN]
+  have hliftV_v₁ : liftV v₁ = 0 := by simp only [hliftVdef, ite_eq_right hv₁notN, sub_self]
   have hz₀N : z₀ ∈ P.N := by have h1 := hS'G 1; rwa [S'.target] at h1
   have hZV : liftZ z₀ = liftV z₀ + 2 * Real.pi := by
-    simp only [hliftZdef, hliftVdef, if_pos hz₀N]; ring
+    simp only [hliftZdef, hliftVdef, ite_eq_left hz₀N]; ring
   set u₁ : Path (liftZ z₀) (liftZ v₁) :=
     ⟨⟨fun t => liftZ (L₁ t), hL₁cont⟩, by show liftZ (L₁ 0) = liftZ z₀; rw [L₁.source],
       by show liftZ (L₁ 1) = liftZ v₁; rw [L₁.target]⟩ with hu₁def

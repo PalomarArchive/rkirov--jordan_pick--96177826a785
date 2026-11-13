@@ -270,7 +270,7 @@ status:
     second countable). The supporting repository additionally proves the polygonal Jordan curve
     theorem, the 2-dimensional Brouwer fixed point theorem, the Poincaré-Volterra lemma, the
     Dirichlet problem on a disk, and Perron's principle on a Riemann surface. None of these is
-    present in Mathlib at the pinned revision db584cd6 — checked by searching that checkout, and
+    present in Mathlib at the pinned revision 56a00585 — checked by searching that checkout, and
     the reason each was posed as a lean-eval problem. No novelty is claimed for any of the
     theorems themselves, all of which are classical, nor for formalizing them in general: Pick's
     theorem has been formalized in HOL Light, Isabelle/HOL, and partially in Lean, and the Jordan
@@ -278,7 +278,7 @@ status:
     not aware of a prior formalization of Radó's theorem in any system, and of no prior
     sorry-free Lean proof of Pick's theorem or the Jordan curve theorem; that is the limit of
     what our search established. All three submitted statements are proved in their exact
-    lean-eval problem form against Lean v4.33.0 and Mathlib db584cd6 (Mathlib's v4.33.0
+    lean-eval problem form against Lean v4.35.0 and Mathlib 56a00585 (Mathlib's v4.35.0
     release tag). The three statements originate as lean-eval problems and were first proved
     against that harness's own pin (Lean v4.32.2, Mathlib 905b9581); the development has since
     been ported forward and this repository no longer tracks the harness's pin. The statements
@@ -530,7 +530,8 @@ review:
     Verification here is by Lean's kernel, not by a human or by peer review. Specifically:
     `#print axioms` on every main result reports exactly [propext, Classical.choice, Quot.sound]
     with no sorryAx; `lake build` of the submitted libraries (JordanPick/ and Rado/) is green and
-    warning-free; and a repository-wide sweep confirms no `sorry` outside Uniformization/. That
+    free of Lean warnings (Lake v4.35 also prints a
+    per-file advisory to adopt the module system); and a repository-wide sweep confirms no `sorry` outside Uniformization/. That
     unfinished directory is not warning-free — Mathlib v4.33 added style and unused-variable
     linters that fire there — but it is not submitted and nothing above depends on it. Every commit additionally runs the
     comparator over all three workspaces in CI with the independent NanoDa kernel forced on, so
@@ -655,7 +656,7 @@ alignment:
         mistaken for a completed result.
 
 acknowledgements: >
-  Built on Mathlib (Lean 4, pin db584cd6d46c92f209a44c0f1c829460d327499d) and released under
+  Built on Mathlib (Lean 4, pin 56a005855ea17e0b0958f73ec801ae140b0a1679) and released under
   Apache-2.0. The count side of Pick's theorem follows the discrete-angle-weight device of
   Michael Eisermann (arXiv:2603.23095); the continuous Jordan curve theorem follows Maehara's
   Brouwer-based proof; the ear-clipping reduction rests on Meisters' two-ears theorem; and the

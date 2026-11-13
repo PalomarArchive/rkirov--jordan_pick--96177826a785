@@ -736,23 +736,23 @@ private lemma first_exit_two_affine (α1 β1 α2 β2 : ℝ)
     intro u hu0 huu
     rcases le_or_gt (0:ℝ) β1 with hb | hb
     · nlinarith [hu0]
-    · rw [hu1, if_pos hb] at huu
+    · rw [hu1, ite_eq_left hb] at huu
       have hden : 0 < α1 - β1 := by linarith
       rw [le_div_iff₀ hden] at huu; nlinarith
   have hval2 : ∀ u, 0 ≤ u → u ≤ u2 → 0 ≤ (1 - u) * α2 + u * β2 := by
     intro u hu0 huu
     rcases le_or_gt (0:ℝ) β2 with hb | hb
     · nlinarith [hu0]
-    · rw [hu2, if_pos hb] at huu
+    · rw [hu2, ite_eq_left hb] at huu
       have hden : 0 < α2 - β2 := by linarith
       rw [le_div_iff₀ hden] at huu; nlinarith
   have hz1 : β1 < 0 → (1 - u1) * α1 + u1 * β1 = 0 := by
-    intro hb; rw [hu1, if_pos hb]
+    intro hb; rw [hu1, ite_eq_left hb]
     have hden : α1 - β1 ≠ 0 := ne_of_gt (by linarith)
     field_simp
     ring
   have hz2 : β2 < 0 → (1 - u2) * α2 + u2 * β2 = 0 := by
-    intro hb; rw [hu2, if_pos hb]
+    intro hb; rw [hu2, ite_eq_left hb]
     have hden : α2 - β2 ≠ 0 := ne_of_gt (by linarith)
     field_simp
     ring
@@ -761,7 +761,7 @@ private lemma first_exit_two_affine (α1 β1 α2 β2 : ℝ)
     rcases le_or_gt (0:ℝ) β1 with hb1 | hb1
     · -- β1 ≥ 0 ⟹ β2 < 0, and u2 = its zero; but u1 ≤ u2 with u1 = 1 ≥ u2, so u2 = 1 = u1
       have hb2 : β2 < 0 := hβ.resolve_left (by simpa using hb1)
-      have hu1one : u1 = 1 := by rw [hu1, if_neg (by simpa using hb1)]
+      have hu1one : u1 = 1 := by rw [hu1, ite_eq_right (by simpa using hb1)]
       have : u2 = 1 := le_antisymm hu2le (hu1one ▸ hle)
       refine ⟨u2, hu2pos, hu2le, ?_, ?_, Or.inr (hz2 hb2)⟩
       · exact hval1 u2 hu2pos.le (by rw [this, hu1one])
@@ -770,7 +770,7 @@ private lemma first_exit_two_affine (α1 β1 α2 β2 : ℝ)
   · -- u2 ≤ u1: exit via functional 2
     rcases le_or_gt (0:ℝ) β2 with hb2 | hb2
     · have hb1 : β1 < 0 := hβ.resolve_right (by simpa using hb2)
-      have hu2one : u2 = 1 := by rw [hu2, if_neg (by simpa using hb2)]
+      have hu2one : u2 = 1 := by rw [hu2, ite_eq_right (by simpa using hb2)]
       have : u1 = 1 := le_antisymm hu1le (hu2one ▸ hle)
       refine ⟨u1, hu1pos, hu1le, ?_, ?_, Or.inl (hz1 hb1)⟩
       · exact hval1 u1 hu1pos.le (le_refl u1)

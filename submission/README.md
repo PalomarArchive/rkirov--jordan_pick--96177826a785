@@ -80,12 +80,10 @@ The engine is ~28k lines across 15 modules (namespace `Pick`); the bridge adds
 
 ## Toolchain — matches the harness
 
-The engine + bridge build against **Lean `v4.33.0`** + **Mathlib `db584cd6`**
-(`lean-toolchain` copied here) — the **same pin the lean-eval harness uses**, so
-the bundled engine compiles against the harness's exact dependencies. Re-check the
-harness's `lean-toolchain` / `lake-manifest` before submitting in case lean-eval
-has since bumped again; if so, re-pin to match. Past bumps have been cheap for the
-bundled engine: `v4.31.0` → `v4.32.0-rc1` needed **zero** code changes, and
-`v4.32.0-rc1` → `v4.32.2` needed none *here* — its only fallout was a mechanical
-`LocPathConnectedSpace` → `LocallyPathConnectedSpace` rename in `Uniformization/`,
-which the Pick engine and bridge do not use.
+The engine + bridge build against **Lean `v4.35.0`** + **Mathlib `56a00585`**
+(`lean-toolchain` copied here), the same pin as the root project. This is no longer
+the lean-eval harness's pin; re-check the harness's `lean-toolchain` /
+`lake-manifest` before submitting there, and re-pin to match if needed. Past bumps
+have been cheap for the bundled engine: `v4.31.0` → `v4.32.0-rc1` needed **zero**
+code changes, `v4.32.0-rc1` → `v4.32.2` needed none *here*, and `v4.33.0` →
+`v4.35.0` needed only deprecation renames (`if_pos` → `ite_eq_left` and kin).

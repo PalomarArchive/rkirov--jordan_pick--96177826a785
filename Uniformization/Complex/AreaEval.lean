@@ -310,12 +310,12 @@ theorem shoelace_eval (hh : AnalyticOnNhd ℂ h (ball 0 1))
       rw [circleIntegral.integral_congr ht0 hcongr, circleIntegral.integral_const_mul]
       by_cases hmn : m = n
       · subst hmn
-        rw [if_pos rfl, show ((m : ℤ) - (m : ℤ) - 1) = (-1 : ℤ) by ring]
+        rw [ite_eq_left rfl, show ((m : ℤ) - (m : ℤ) - 1) = (-1 : ℤ) by ring]
         have hminus : (∮ w in C(0, t), w ^ (-1 : ℤ)) = ∮ w in C(0, t), w⁻¹ :=
           circleIntegral.integral_congr ht0 fun w _ => zpow_neg_one w
         rw [hminus, circleInt_inv htpos]
         ring
-      · rw [if_neg hmn,
+      · rw [ite_eq_right hmn,
           circleInt_zpow_ne ht0 (by omega : ((m : ℤ) - (n : ℤ) - 1) ≠ -1), mul_zero]
     have h0I : HasSum (fun m : ℕ => (∮ w in C(0, t), c m * w ^ m * w ^ (-(n : ℤ) - 1)))
         (2 * ↑π * I * c n) := by

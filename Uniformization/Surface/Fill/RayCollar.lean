@@ -303,18 +303,18 @@ theorem collapse_of_rayCollar {X : Type*} [TopologicalSpace X] [T2Space X]
     if (y : X) ∈ Sm then dm (y : X) else if (y : X) ∈ Sp then dp (y : X) else θ (y : X)
     with hddef
   have hd_Sm : ∀ y : ↥Y, (y : X) ∈ Sm → d y = dm (y : X) := by
-    intro y hy; simp only [hddef]; rw [if_pos hy]
+    intro y hy; simp only [hddef]; rw [ite_eq_left hy]
   have hd_Sp : ∀ y : ↥Y, (y : X) ∈ Sp → (y : X) ∉ Sm → d y = dp (y : X) := by
-    intro y hy hnm; simp only [hddef]; rw [if_neg hnm, if_pos hy]
+    intro y hy hnm; simp only [hddef]; rw [ite_eq_right hnm, ite_eq_left hy]
   have hd_arc : ∀ y : ↥Y, (y : X) ∈ γ '' Set.Icc ε (1 - ε) → d y = θ (y : X) := by
     intro y hy
     have hyCZ : (y : X) ∈ CZ \ {p} := hBigArc_sub hy
     have hyne : (y : X) ≠ p := by simpa using hyCZ.2
     by_cases hySm : (y : X) ∈ Sm
-    · simp only [hddef]; rw [if_pos hySm]; exact hmatch_m (y : X) hySm hyCZ.1 hyne
+    · simp only [hddef]; rw [ite_eq_left hySm]; exact hmatch_m (y : X) hySm hyCZ.1 hyne
     · by_cases hySp : (y : X) ∈ Sp
-      · simp only [hddef]; rw [if_neg hySm, if_pos hySp]; exact hmatch_p (y : X) hySp hyCZ.1 hyne
-      · simp only [hddef]; rw [if_neg hySm, if_neg hySp]
+      · simp only [hddef]; rw [ite_eq_right hySm, ite_eq_left hySp]; exact hmatch_p (y : X) hySp hyCZ.1 hyne
+      · simp only [hddef]; rw [ite_eq_right hySm, ite_eq_right hySp]
   -- closed data set `Bs`
   set P_Sm : Set ↥Y := Subtype.val ⁻¹' Sm with hP_Smdef
   set P_Sp : Set ↥Y := Subtype.val ⁻¹' Sp with hP_Spdef
@@ -355,14 +355,14 @@ theorem collapse_of_rayCollar {X : Type*} [TopologicalSpace X] [T2Space X]
     have heq : Y.domRestrict M = fun y : ↥Y => g y := by
       funext y
       show M (y : X) = g y
-      simp only [hMdef, dif_pos y.2, Subtype.coe_eta]
+      simp only [hMdef, dite_eq_left y.2, Subtype.coe_eta]
     rw [heq]; exact map_continuous g
   have hM_Sm : ∀ x ∈ Sm, x ∉ R → M x = dm x := by
     intro x hx hxR
     have hxY := hSmY x hx hxR
     have hxBs : (⟨x, hxY⟩ : ↥Y) ∈ Bs := Or.inl (Or.inl hx)
     have : g ⟨x, hxY⟩ = dm x := by rw [hgd ⟨x, hxY⟩ hxBs]; exact hd_Sm ⟨x, hxY⟩ hx
-    simp only [hMdef, dif_pos hxY]; exact this
+    simp only [hMdef, dite_eq_left hxY]; exact this
   have hM_Sp : ∀ x ∈ Sp, x ∉ R → M x = dp x := by
     intro x hx hxR
     have hxY := hSpY x hx hxR
@@ -370,33 +370,33 @@ theorem collapse_of_rayCollar {X : Type*} [TopologicalSpace X] [T2Space X]
     have hxBs : (⟨x, hxY⟩ : ↥Y) ∈ Bs := Or.inl (Or.inr hx)
     have : g ⟨x, hxY⟩ = dp x := by
       rw [hgd ⟨x, hxY⟩ hxBs]; exact hd_Sp ⟨x, hxY⟩ hx hxnm
-    simp only [hMdef, dif_pos hxY]; exact this
+    simp only [hMdef, dite_eq_left hxY]; exact this
   have hM_arc : ∀ x ∈ γ '' Set.Icc ε (1 - ε), M x = θ x := by
     intro x hx
     have hxY := hArcY x hx
     have hxBs : (⟨x, hxY⟩ : ↥Y) ∈ Bs := Or.inr hx
     have : g ⟨x, hxY⟩ = θ x := by rw [hgd ⟨x, hxY⟩ hxBs]; exact hd_arc ⟨x, hxY⟩ hx
-    simp only [hMdef, dif_pos hxY]; exact this
+    simp only [hMdef, dite_eq_left hxY]; exact this
   -- the collapse of the closed collar
   set Ψ : X → X := fun x => if x ∈ R then p else γ (M x) with hΨdef
   have hΨCZ : ∀ x, Ψ x ∈ CZ := by
     intro x
     by_cases hxR : x ∈ R
-    · simp only [hΨdef, if_pos hxR]; exact hpCZ
-    · simp only [hΨdef, if_neg hxR, ← hγr]; exact mem_range_self _
+    · simp only [hΨdef, ite_eq_left hxR]; exact hpCZ
+    · simp only [hΨdef, ite_eq_right hxR, ← hγr]; exact mem_range_self _
   have hΨid : ∀ x ∈ CZ, Ψ x = x := by
     intro x hx
     by_cases hxp : x = p
-    · subst hxp; simp only [hΨdef, if_pos hpR]
+    · subst hxp; simp only [hΨdef, ite_eq_left hpR]
     · have hxR : x ∉ R := fun h => hxp (hRCZ x h hx)
-      simp only [hΨdef, if_neg hxR]
+      simp only [hΨdef, ite_eq_right hxR]
       rcases hCZcover hx with hu | hBig
       · rcases hu with hxSm | hxSp
         · rw [hM_Sm x hxSm hxR]; exact hdm_CZ x ⟨hxSm, hx⟩
         · rw [hM_Sp x hxSp hxR]; exact hdp_CZ x ⟨hxSp, hx⟩
       · rw [hM_arc x hBig]; exact (hθval x ⟨hx, by simpa using hxp⟩).1
   have hΨY : Set.EqOn Ψ (fun x => γ (M x)) Y := fun y hy => by
-    simp only [hΨdef, if_neg hy.2]
+    simp only [hΨdef, ite_eq_right hy.2]
   -- neighbourhood coverage of the ray by the two collars (inside `cZ`)
   have hcovR : ∀ r ∈ R, ∀ᶠ x in 𝓝[cZ] r, x ∈ Sm ∪ Sp := by
     intro r hrR
@@ -417,7 +417,7 @@ theorem collapse_of_rayCollar {X : Type*} [TopologicalSpace X] [T2Space X]
   -- continuity of `Ψ` at every ray point (value `p`)
   have hΨR : ∀ r ∈ R, ContinuousWithinAt Ψ cZ r := by
     intro r hrR
-    have hΨr : Ψ r = p := by simp only [hΨdef, if_pos hrR]
+    have hΨr : Ψ r = p := by simp only [hΨdef, ite_eq_left hrR]
     have hrSm : r ∈ Sm := hRSm hrR
     have hrSp : r ∈ Sp := hRSp hrR
     have htend : Filter.Tendsto Ψ (𝓝[cZ] r) (𝓝 p) := by
@@ -439,13 +439,13 @@ theorem collapse_of_rayCollar {X : Type*} [TopologicalSpace X] [T2Space X]
         hp'.filter_mono nhdsWithin_le_nhds] with x hxcov hxm hxp
       show Ψ x ∈ N
       by_cases hxR : x ∈ R
-      · rw [show Ψ x = p from by simp only [hΨdef, if_pos hxR]]; exact hpN
+      · rw [show Ψ x = p from by simp only [hΨdef, ite_eq_left hxR]]; exact hpN
       · rcases hxcov with hxSm | hxSp
         · rw [show Ψ x = γ (dm x) from by
-              simp only [hΨdef, if_neg hxR]; rw [hM_Sm x hxSm hxR]]
+              simp only [hΨdef, ite_eq_right hxR]; rw [hM_Sm x hxSm hxR]]
           exact hxm hxSm
         · rw [show Ψ x = γ (dp x) from by
-              simp only [hΨdef, if_neg hxR]; rw [hM_Sp x hxSp hxR]]
+              simp only [hΨdef, ite_eq_right hxR]; rw [hM_Sp x hxSp hxR]]
           exact hxp hxSp
     rw [ContinuousWithinAt, hΨr]; exact htend
   -- continuity of `Ψ` on `cZ`
@@ -465,13 +465,13 @@ theorem collapse_of_rayCollar {X : Type*} [TopologicalSpace X] [T2Space X]
   have hh_cZ : ContinuousOn h cZ := by
     refine hΨcont.congr (fun x hx => ?_)
     rcases hx with hxZ | hxCZ
-    · simp only [hhdef, if_pos hxZ]
+    · simp only [hhdef, ite_eq_left hxZ]
     · have hxnZ : x ∉ Z := hCZZ x hxCZ
-      simp only [hhdef, if_neg hxnZ]
+      simp only [hhdef, ite_eq_right hxnZ]
       exact (hΨid x hxCZ).symm
   have hh_out : ContinuousOn h (Zᶜ) := by
     refine (continuousOn_id).congr (fun x hx => ?_)
-    simp only [hhdef, if_neg hx, id_eq]
+    simp only [hhdef, ite_eq_right hx, id_eq]
   have hh_cont : Continuous h := by
     have hcov_univ : (Set.univ : Set X) = cZ ∪ Zᶜ := by
       apply Set.Subset.antisymm
@@ -487,9 +487,9 @@ theorem collapse_of_rayCollar {X : Type*} [TopologicalSpace X] [T2Space X]
     exact continuousOn_univ.mp this
   refine ⟨⟨h, hh_cont⟩, ?_, ?_⟩
   · intro y hy
-    simp only [ContinuousMap.coe_mk, hhdef, if_neg hy]
+    simp only [ContinuousMap.coe_mk, hhdef, ite_eq_right hy]
   · intro y hy
-    simp only [ContinuousMap.coe_mk, hhdef, if_pos hy]
+    simp only [ContinuousMap.coe_mk, hhdef, ite_eq_left hy]
     exact hCV (hΨCZ y)
 
 /-! ## Reduction of the per-end collapse to a supply of ray-collar data -/

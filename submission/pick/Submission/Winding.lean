@@ -26,7 +26,7 @@ lemma edgeWind_eq_zero_of_above (a b q : ℝ × ℝ) (ha : a.2 ≤ q.2) (hb : b.
     rintro ⟨_, h, _⟩; linarith
   have h2 : ¬ (b.2 ≤ q.2 ∧ q.2 < a.2 ∧ cross (b - a) (q - a) < 0) := by
     rintro ⟨_, h, _⟩; linarith
-  rw [if_neg h1, if_neg h2]
+  rw [ite_eq_right h1, ite_eq_right h2]
 
 /-- An edge contributes nothing to the winding around `q` if `q` is strictly
 below both its endpoints. -/
@@ -37,7 +37,7 @@ lemma edgeWind_eq_zero_of_below (a b q : ℝ × ℝ) (ha : q.2 < a.2) (hb : q.2 
     rintro ⟨h, _, _⟩; linarith
   have h2 : ¬ (b.2 ≤ q.2 ∧ q.2 < a.2 ∧ cross (b - a) (q - a) < 0) := by
     rintro ⟨h, _, _⟩; linarith
-  rw [if_neg h1, if_neg h2]
+  rw [ite_eq_right h1, ite_eq_right h2]
 
 /-- A **horizontal** edge (both endpoints at the same height) contributes nothing
 to the winding around *any* `q`: neither `edgeWind` branch can fire, since each
@@ -50,7 +50,7 @@ lemma edgeWind_eq_zero_of_eq_height (a b q : ℝ × ℝ) (h : a.2 = b.2) :
     rintro ⟨ha, hb, _⟩; rw [← h] at hb; linarith
   have h2 : ¬ (b.2 ≤ q.2 ∧ q.2 < a.2 ∧ cross (b - a) (q - a) < 0) := by
     rintro ⟨ha, hb, _⟩; rw [h] at hb; linarith
-  rw [if_neg h1, if_neg h2]
+  rw [ite_eq_right h1, ite_eq_right h2]
 
 /-- An edge not spanning `q`'s height contributes nothing to the horizontal-step
 change of the winding (it is `0` at both `q` and `q + (1,0)`, which share their
@@ -95,7 +95,7 @@ lemma edgeWind_eq_zero_of_right (a b q : ℝ × ℝ) (ha : a.1 < q.1) (hb : b.1 
     rintro ⟨ha2, hb2, h3⟩
     nlinarith [mul_nonneg (show (0:ℝ) ≤ q.2 - b.2 by linarith) (show (0:ℝ) ≤ q.1 - a.1 by linarith),
       mul_pos (show (0:ℝ) < a.2 - q.2 by linarith) (show (0:ℝ) < q.1 - b.1 by linarith)]
-  rw [if_neg h1, if_neg h2]
+  rw [ite_eq_right h1, ite_eq_right h2]
 
 /-- An edge entirely to the left of `q` contributes nothing to the horizontal
 step (it stays right of both `q` and `q+(1,0)`). With `edgeWind_hshift_eq_zero_of_out`
@@ -133,14 +133,14 @@ lemma edgeWind_far_left (a b q : ℝ × ℝ) (ha : q.1 < a.1) (hb : q.1 < b.1) :
     nlinarith [mul_pos (show (0:ℝ) < a.2 - q.2 by linarith) (show (0:ℝ) < b.1 - q.1 by linarith),
       mul_nonneg (show (0:ℝ) ≤ q.2 - b.2 by linarith) (show (0:ℝ) ≤ a.1 - q.1 by linarith)]
   by_cases h1 : q.2 < a.2 <;> by_cases h2 : q.2 < b.2
-  · rw [if_neg (by rintro ⟨h, _, _⟩; linarith), if_neg (by rintro ⟨h, _, _⟩; linarith)]
+  · rw [ite_eq_right (by rintro ⟨h, _, _⟩; linarith), ite_eq_right (by rintro ⟨h, _, _⟩; linarith)]
     simp [h1, h2]
-  · rw [if_neg (by rintro ⟨h, _, _⟩; linarith),
-        if_pos ⟨not_lt.mp h2, h1, dn (not_lt.mp h2) h1⟩]
+  · rw [ite_eq_right (by rintro ⟨h, _, _⟩; linarith),
+        ite_eq_left ⟨not_lt.mp h2, h1, dn (not_lt.mp h2) h1⟩]
     simp [h1, h2]
-  · rw [if_pos ⟨not_lt.mp h1, h2, up (not_lt.mp h1) h2⟩]
+  · rw [ite_eq_left ⟨not_lt.mp h1, h2, up (not_lt.mp h1) h2⟩]
     simp [h1, h2]
-  · rw [if_neg (by rintro ⟨_, h, _⟩; linarith), if_neg (by rintro ⟨_, h, _⟩; linarith)]
+  · rw [ite_eq_right (by rintro ⟨_, h, _⟩; linarith), ite_eq_right (by rintro ⟨_, h, _⟩; linarith)]
     simp [h1, h2]
 
 /-- The winding number vanishes for points strictly to the left of every vertex:
@@ -170,10 +170,10 @@ lemma edgeWind_eq_one_imp (a b q : ℝ × ℝ) (h : edgeWind a b q = 1) :
   unfold edgeWind at h
   by_cases h1 : a.2 ≤ q.2 ∧ q.2 < b.2 ∧ 0 < cross (b - a) (q - a)
   · exact ⟨h1.1, h1.2.1⟩
-  · rw [if_neg h1] at h
+  · rw [ite_eq_right h1] at h
     by_cases h2 : b.2 ≤ q.2 ∧ q.2 < a.2 ∧ cross (b - a) (q - a) < 0
-    · rw [if_pos h2] at h; exact absurd h (by decide)
-    · rw [if_neg h2] at h; exact absurd h (by decide)
+    · rw [ite_eq_left h2] at h; exact absurd h (by decide)
+    · rw [ite_eq_right h2] at h; exact absurd h (by decide)
 
 /-- If an edge's contribution is `−1`, the test point is in the (downward)
 `y`-range `[b.2, a.2)`. -/
@@ -181,11 +181,11 @@ lemma edgeWind_eq_neg_one_imp (a b q : ℝ × ℝ) (h : edgeWind a b q = -1) :
     b.2 ≤ q.2 ∧ q.2 < a.2 := by
   unfold edgeWind at h
   by_cases h1 : a.2 ≤ q.2 ∧ q.2 < b.2 ∧ 0 < cross (b - a) (q - a)
-  · rw [if_pos h1] at h; exact absurd h (by decide)
-  · rw [if_neg h1] at h
+  · rw [ite_eq_left h1] at h; exact absurd h (by decide)
+  · rw [ite_eq_right h1] at h
     by_cases h2 : b.2 ≤ q.2 ∧ q.2 < a.2 ∧ cross (b - a) (q - a) < 0
     · exact ⟨h2.1, h2.2.1⟩
-    · rw [if_neg h2] at h; exact absurd h (by decide)
+    · rw [ite_eq_right h2] at h; exact absurd h (by decide)
 
 /-- A point left of an upward edge (within its `y`-range) lies strictly left of
 the edge line, so `cross > 0`. Reusable "side of the edge" criterion for the
@@ -214,8 +214,8 @@ lemma edgeWind_eq_one_iff (a b q : ℝ × ℝ) :
     unfold edgeWind at h
     by_cases h1 : a.2 ≤ q.2 ∧ q.2 < b.2 ∧ 0 < cross (b - a) (q - a)
     · exact h1
-    · rw [if_neg h1] at h; split_ifs at h; simp_all
-  · intro h; unfold edgeWind; rw [if_pos h]
+    · rw [ite_eq_right h1] at h; split_ifs at h; simp_all
+  · intro h; unfold edgeWind; rw [ite_eq_left h]
 
 /-- `edgeWind = −1` exactly characterizes the downward-crossing condition. -/
 lemma edgeWind_eq_neg_one_iff (a b q : ℝ × ℝ) :
@@ -224,16 +224,16 @@ lemma edgeWind_eq_neg_one_iff (a b q : ℝ × ℝ) :
   · intro h
     unfold edgeWind at h
     by_cases h1 : a.2 ≤ q.2 ∧ q.2 < b.2 ∧ 0 < cross (b - a) (q - a)
-    · rw [if_pos h1] at h; exact absurd h (by decide)
-    · rw [if_neg h1] at h
+    · rw [ite_eq_left h1] at h; exact absurd h (by decide)
+    · rw [ite_eq_right h1] at h
       by_cases h2 : b.2 ≤ q.2 ∧ q.2 < a.2 ∧ cross (b - a) (q - a) < 0
       · exact h2
-      · rw [if_neg h2] at h; exact absurd h (by decide)
+      · rw [ite_eq_right h2] at h; exact absurd h (by decide)
   · intro h
     unfold edgeWind
     have h1 : ¬ (a.2 ≤ q.2 ∧ q.2 < b.2 ∧ 0 < cross (b - a) (q - a)) := by
       rintro ⟨_, _, hc⟩; linarith [h.2.2]
-    rw [if_neg h1, if_pos h]
+    rw [ite_eq_right h1, ite_eq_left h]
 
 /-- An edge entirely to the right of the step contributes nothing: `q` and
 `q+(1,0)` are both left of the edge, so the edge gives the same value at each.

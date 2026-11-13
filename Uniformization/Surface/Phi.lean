@@ -94,7 +94,7 @@ theorem exists_phi_of_green [T2Space X] {U : Set X} {x₀ : X} {G : X → ℝ}
     filter_upwards [hWopen.mem_nhds hyW] with x hx
     obtain ⟨a, ha_pre, rfl⟩ := hx
     have hxU : (↑a : X) ∈ U := a.2
-    simp only [hφ_def, dif_pos hxU]
+    simp only [hφ_def, dite_eq_left hxU]
     rw [show (⟨(↑a : X), hxU⟩ : ↥U) = a from Subtype.ext rfl,
       eval_eq_of_mem_sheet ha_pre, hprojF a]
   refine ⟨φ, ?_, ?_, ?_, epole, hepole, hx₀epole, hepole0, ?_⟩
@@ -106,7 +106,7 @@ theorem exists_phi_of_green [T2Space X] {U : Set X} {x₀ : X} {G : X → ℝ}
     exact (hψ.1 y hyV).congr ((hev.symm).comp_tendsto htend)
   · -- value at the pole
     show φ x₀ = 0
-    simp only [hφ_def, dif_pos hx₀]
+    simp only [hφ_def, dite_eq_left hx₀]
     rw [hFa₀, eval_eq_of_mem_sheet he₀sheet]
     exact hpole0
   · -- modulus on `U \ {x₀}`
@@ -127,7 +127,7 @@ theorem exists_phi_of_green [T2Space X] {U : Set X} {x₀ : X} {G : X → ℝ}
       filter_upwards [hWopen.mem_nhds hyW] with x hx
       obtain ⟨a, ha_pre, rfl⟩ := hx
       have hxU : (↑a : X) ∈ U := a.2
-      simp only [hφ_def, dif_pos hxU]
+      simp only [hφ_def, dite_eq_left hxU]
       rw [show (⟨(↑a : X), hxU⟩ : ↥U) = a from Subtype.ext rfl,
         eval_eq_of_mem_sheet ha_pre, hprojF a]
     have h0tgt : (0 : ℂ) ∈ epole.target := hepole0 ▸ epole.map_source hx₀epole

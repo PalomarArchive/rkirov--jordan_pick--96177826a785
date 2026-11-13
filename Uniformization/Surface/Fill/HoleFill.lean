@@ -96,8 +96,8 @@ private theorem exists_isClopen_of_connectedComponent_subset {α : Type*} [Topol
     [T2Space α] [CompactSpace α] {x : α} {W : Set α} (hW : IsOpen W)
     (h : connectedComponent x ⊆ W) :
     ∃ Z : Set α, IsClopen Z ∧ x ∈ Z ∧ Z ⊆ W := by
-  have hint : (Wᶜ ∩ ⋂ Z : { Z : Set α // IsClopen Z ∧ x ∈ Z }, (Z : Set α)) = ∅ := by
-    rw [← connectedComponent_eq_iInter_isClopen x, ← Set.disjoint_iff_inter_eq_empty]
+  have hint : Disjoint Wᶜ (⋂ Z : { Z : Set α // IsClopen Z ∧ x ∈ Z }, (Z : Set α)) := by
+    rw [← connectedComponent_eq_iInter_isClopen x]
     exact disjoint_compl_left_iff_subset.mpr h
   obtain ⟨t, ht⟩ := hW.isClosed_compl.isCompact.elim_finite_subfamily_closed
     (fun Z : { Z : Set α // IsClopen Z ∧ x ∈ Z } => (Z : Set α))
@@ -106,9 +106,7 @@ private theorem exists_isClopen_of_connectedComponent_subset {α : Type*} [Topol
     mem_iInter₂.mpr fun Z _ => Z.2.2, ?_⟩
   intro z hz
   by_contra hzW
-  have : z ∈ (Wᶜ ∩ ⋂ Z ∈ t, (Z : Set α)) := ⟨hzW, hz⟩
-  rw [ht] at this
-  exact this
+  exact Set.disjoint_left.mp ht hzW hz
 
 variable [T2Space Y] [LocallyCompactSpace Y]
 

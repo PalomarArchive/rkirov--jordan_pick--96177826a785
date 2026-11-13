@@ -64,10 +64,10 @@ case (nearest-point projection).
 lake build
 ```
 
-Pinned to **Lean `v4.33.0`** + **Mathlib `db584cd6`** (the `v4.33.0` release tag)
+Pinned to **Lean `v4.35.0`** + **Mathlib `56a00585`** (the `v4.35.0` release tag)
 via `lean-toolchain` / `lakefile.toml`. Mathlib is fetched as a dependency.
 
-`v4.33.0` carries both of the mid-2026 kernel soundness fixes —
+`v4.35.0` carries both of the mid-2026 kernel soundness fixes —
 [#14484](https://github.com/leanprover/lean4/issues/14484) (missing closure check
 on `opaque` declarations), first released in `v4.32.1`, and
 [#14576](https://github.com/leanprover/lean4/issues/14576) (nested inductives with
@@ -87,6 +87,18 @@ polygon's (`shearP`, `linP`, `deleteLast`, `rotateP`). `ZMod (shearP P k).n` and
 to fire silently across that gap stopped firing. The repairs are marked in place;
 alongside them, Mathlib's `Set.setOf` → `Set.ofPred` and `Set.restrict` →
 `Set.domRestrict` renames account for the rest of the diff.
+
+`v4.33.0` → `v4.35.0` was cheap: four proof repairs, all in the unsubmitted
+`Uniformization/` tree, plus deprecation renames. Mathlib's `FundamentalGroup` is now
+a structure wrapper (`End.of`/`asHom`) rather than a synonym for the loop quotient
+(`Pi1Free`); `IsCompact.elim_finite_subfamily_closed` takes a `Disjoint` hypothesis
+(`HoleFill`); `AddSubgroup.dense_or_cyclic` became `dense_or_isCyclic`, concluding
+`IsAddCyclic` (`CircleParam`); and one more reducible-`rw` miss against
+`logDeriv_mul` (`RiemannMapping`). In `JordanPick/` and `Rado/` the only changes are
+core's `if_pos`/`if_neg`/`dif_pos`/`dif_neg`/`if_true`/`if_false` →
+`ite_eq_left`/`ite_eq_right`/`dite_eq_left`/`dite_eq_right`/`ite_true`/`ite_false`
+(same signatures) and `IsQuotientMap.secondCountableTopology` →
+`IsOpenQuotientMap.secondCountableTopology`.
 
 ## Layout
 

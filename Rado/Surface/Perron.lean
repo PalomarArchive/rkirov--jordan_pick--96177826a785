@@ -62,7 +62,7 @@ omit [ChartedSpace ℂ X] [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 theorem surfaceReplace_eqOn_compl :
     EqOn (surfaceReplace g e c r) g (e.symm '' closedBall c r)ᶜ := by
   intro x hx
-  rw [surfaceReplace, dif_neg]
+  rw [surfaceReplace, dite_eq_right]
   rintro ⟨hxs, hxb⟩
   exact hx ⟨e x, hxb, e.left_inv hxs⟩
 
@@ -96,7 +96,7 @@ private theorem le_surfaceReplace_aux (hg : SurfaceSubharmonicOn g s)
     have hew : e (e.symm w) = w := e.right_inv hwt
     have hle := (hg.subMeanOn e hd.mem_atlas).le_poissonExtension_on
       hd.r_pos hd.closedBall_subset_chartImage w hwb
-    rw [surfaceReplace, dif_pos ⟨hxsrc, by rw [hew]; exact hwb⟩, hew]
+    rw [surfaceReplace, dite_eq_left ⟨hxsrc, by rw [hew]; exact hwb⟩, hew]
     exact hle
   · exact (surfaceReplace_eqOn_compl hxD).ge
 
@@ -119,7 +119,7 @@ private theorem surfaceReplace_surfaceHarmonicOn_aux (hg : SurfaceSubharmonicOn 
   filter_upwards [isOpen_ball.mem_nhds hwb] with w' hw'
   have hwt' : w' ∈ e.target := hbt hw'
   simp only [Function.comp_apply]
-  rw [surfaceReplace, dif_pos ⟨e.map_target hwt',
+  rw [surfaceReplace, dite_eq_left ⟨e.map_target hwt',
     by rw [e.right_inv hwt']; exact ball_subset_closedBall hw'⟩, e.right_inv hwt']
 
 omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
@@ -168,10 +168,10 @@ theorem surfaceReplace_surfaceSubharmonicOn [T2Space X] (hs : IsOpen s)
       refine (h2.congr ?_).continuousWithinAt
       filter_upwards [e.open_source.mem_nhds hxsrc] with y hy
       by_cases hyb : e y ∈ closedBall c r
-      · simp only [Function.comp_apply, if_pos hyb]
-        rw [surfaceReplace, dif_pos ⟨hy, hyb⟩]
-      · simp only [Function.comp_apply, if_neg hyb]
-        rw [surfaceReplace, dif_neg fun hcon ↦ hyb hcon.2]
+      · simp only [Function.comp_apply, ite_eq_left hyb]
+        rw [surfaceReplace, dite_eq_left ⟨hy, hyb⟩]
+      · simp only [Function.comp_apply, ite_eq_right hyb]
+        rw [surfaceReplace, dite_eq_right fun hcon ↦ hyb hcon.2]
         simp only [e.left_inv hy]
     · -- off the chart source: the disk is closed (T2), so the replacement
       -- agrees with `g` on a neighbourhood
@@ -215,7 +215,7 @@ theorem surfaceReplace_surfaceSubharmonicOn [T2Space X] (hs : IsOpen s)
           rcases lt_or_eq_of_le (mem_closedBall.mp hw') with hlt | heq'
           · exact absurd ⟨w', mem_ball.mpr hlt, rfl⟩ hxB
           · exact heq'
-        rw [surfaceReplace, dif_pos ⟨hxsrc, by rw [hew]; exact hw'⟩, hew,
+        rw [surfaceReplace, dite_eq_left ⟨hxsrc, by rw [hew]; exact hw'⟩, hew,
           poissonExtension_eqOn_sphere hd.r_pos hgs hsph]
         simp
       · exact surfaceReplace_eqOn_compl hxD
@@ -272,7 +272,7 @@ theorem surfaceReplace_mem_Icc (hg : SurfaceSubharmonicOn g s)
     have hbd : ∀ z ∈ sphere c r, (g ∘ e.symm) z ∈ Icc (0:ℝ) 1 := fun z hz ↦
       hb _ (hd.preimage_subset ⟨z, sphere_subset_closedBall hz, rfl⟩)
     have hval := poissonExtension_mem_Icc hd.r_pos (hd.continuousOn_sphere hg) hbd w hwb
-    rw [surfaceReplace, dif_pos ⟨hxsrc, by rw [hew]; exact hwb⟩, hew]
+    rw [surfaceReplace, dite_eq_left ⟨hxsrc, by rw [hew]; exact hwb⟩, hew]
     exact hval
   · rw [surfaceReplace_eqOn_compl hxD]
     exact hb x hx

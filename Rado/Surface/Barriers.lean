@@ -330,9 +330,9 @@ theorem perronSup_ge_witness [T2Space X] :
   set β : X → ℝ := fun x ↦
     if x ∈ e.source then Max.max 0 ((Real.log 2 - Real.log ‖e x - 4‖) / Real.log 2) else 0
     with hβ_def
-  have hβ0 : ∀ x, x ∉ e.source → β x = 0 := fun x hx ↦ if_neg hx
+  have hβ0 : ∀ x, x ∉ e.source → β x = 0 := fun x hx ↦ ite_eq_right hx
   have hβin : ∀ x ∈ e.source,
-      β x = Max.max 0 ((Real.log 2 - Real.log ‖e x - 4‖) / Real.log 2) := fun x hx ↦ if_pos hx
+      β x = Max.max 0 ((Real.log 2 - Real.log ‖e x - 4‖) / Real.log 2) := fun x hx ↦ ite_eq_left hx
   have hβnn : ∀ x, 0 ≤ β x := by
     intro x
     by_cases hx : x ∈ e.source

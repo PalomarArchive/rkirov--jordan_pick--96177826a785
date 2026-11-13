@@ -329,15 +329,15 @@ theorem winding_jump (h : ℂ → ℂ) (hh : AnalyticOnNhd ℂ h (ball 0 1))
   have hfactor : ∀ z : ℂ, G z - p = (z - w₀) * u z := by
     intro z
     by_cases hz : z = w₀
-    · subst hz; simp only [hudef, if_pos rfl]; rw [hw₀, sub_self, sub_self, zero_mul]
-    · simp only [hudef, if_neg hz]
+    · subst hz; simp only [hudef, ite_eq_left rfl]; rw [hw₀, sub_self, sub_self, zero_mul]
+    · simp only [hudef, ite_eq_right hz]
       rw [← mul_div_assoc, mul_div_cancel_left₀ (G z - p) (sub_ne_zero.mpr hz)]
   have hu_an_ne : ∀ z : ℂ, z ∈ exteriorUnit → z ≠ w₀ → AnalyticAt ℂ u z := by
     intro z hzext hzne
     have hcong : (fun y => (G y - p) / (y - w₀)) =ᶠ[𝓝 z] u := by
       have hne : ∀ᶠ y in 𝓝 z, y ≠ w₀ :=
         isOpen_compl_singleton.mem_nhds (by simpa using hzne)
-      filter_upwards [hne] with y hy; simp only [hudef, if_neg hy]
+      filter_upwards [hne] with y hy; simp only [hudef, ite_eq_right hy]
     exact (((hGA z hzext).sub analyticAt_const).div
       (analyticAt_id.sub analyticAt_const) (sub_ne_zero.mpr hzne)).congr hcong
   have hGmp_an : AnalyticAt ℂ (fun z => G z - p) w₀ := hGw₀.sub analyticAt_const
@@ -362,8 +362,8 @@ theorem winding_jump (h : ℂ → ℂ) (hh : AnalyticOnNhd ℂ h (ball 0 1))
   have hug : u =ᶠ[𝓝 w₀] g := by
     filter_upwards [hgfeq] with z hzeq
     by_cases hz : z = w₀
-    · subst hz; simp only [hudef, if_pos rfl]; exact hgw₀.symm
-    · simp only [hudef, if_neg hz]
+    · subst hz; simp only [hudef, ite_eq_left rfl]; exact hgw₀.symm
+    · simp only [hudef, ite_eq_right hz]
       rw [hzeq, mul_div_cancel_left₀ (g z) (sub_ne_zero.mpr hz)]
   have hu_an_w₀ : AnalyticAt ℂ u w₀ := hgan.congr hug.symm
   have hu_an : ∀ z : ℂ, s ≤ ‖z‖ → ‖z‖ ≤ t → AnalyticAt ℂ u z := by
@@ -375,8 +375,8 @@ theorem winding_jump (h : ℂ → ℂ) (hh : AnalyticOnNhd ℂ h (ball 0 1))
   have hu_ne : ∀ z : ℂ, s ≤ ‖z‖ → ‖z‖ ≤ t → u z ≠ 0 := by
     intro z hz1 hz2
     by_cases hz : z = w₀
-    · subst hz; simp only [hudef, if_pos rfl]; exact hderiv0
-    · simp only [hudef, if_neg hz]
+    · subst hz; simp only [hudef, ite_eq_left rfl]; exact hderiv0
+    · simp only [hudef, ite_eq_right hz]
       refine div_ne_zero ?_ (sub_ne_zero.mpr hz)
       rw [sub_ne_zero]; intro he; exact hz (huniq z hz1 hz2 he)
   have hGfun : G = fun y => (y - w₀) * u y + p := funext fun y => by rw [← hfactor y]; ring

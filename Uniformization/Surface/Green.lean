@@ -829,14 +829,14 @@ private theorem exists_h1_basic [T2Space X]
           with y hyU hyfr
         rcases hfrW_sub hyfr with hyfrU | hySin
         · exact absurd hyU (fun h ↦ (hfrUW y hyfrU).1 ⟨h, (hfrUW y hyfrU).2⟩)
-        · exact if_pos (image_mono sphere_subset_closedBall hySin)
-      have hfξ : f ξ = 1 := if_pos hξDh
+        · exact ite_eq_left (image_mono sphere_subset_closedBall hySin)
+      have hfξ : f ξ = 1 := ite_eq_left hξDh
       rw [ContinuousWithinAt, hfξ]
       exact Tendsto.congr' (by filter_upwards [hev] with y hy using hy.symm) tendsto_const_nhds
     · have hev : ∀ᶠ y in 𝓝[frontier W] ξ, f y = 0 := by
         filter_upwards [nhdsWithin_le_nhds (hDh_cl.isOpen_compl.mem_nhds hξDh)] with y hyDh
-        exact if_neg hyDh
-      have hfξ : f ξ = 0 := if_neg hξDh
+        exact ite_eq_right hyDh
+      have hfξ : f ξ = 0 := ite_eq_right hξDh
       rw [ContinuousWithinAt, hfξ]
       exact Tendsto.congr' (by filter_upwards [hev] with y hy using hy.symm) tendsto_const_nhds
   -- solve the Dirichlet problem on `W`
@@ -858,11 +858,11 @@ private theorem exists_h1_basic [T2Space X]
   have hSin1 : ∀ ξ ∈ Sin, u ξ = 1 := by
     intro ξ hξ
     rw [hufr (hSin_frW hξ)]
-    exact if_pos (image_mono sphere_subset_closedBall hξ)
+    exact ite_eq_left (image_mono sphere_subset_closedBall hξ)
   have hfrU0 : ∀ ξ ∈ frontier U, u ξ = 0 := by
     intro ξ hξ
     rw [hufr (hfrU_sub hξ)]
-    exact if_neg (hfrUW ξ hξ).2
+    exact ite_eq_right (hfrUW ξ hξ).2
   -- extend by `1` across `Dh`
   set h1 : X → ℝ := fun x ↦ if x ∈ Dh then 1 else u x with hh1_def
   have hclU_eq : closure U = closure W ∪ Dh := by
@@ -884,17 +884,17 @@ private theorem exists_h1_basic [T2Space X]
     intro x hx
     by_cases hxDh : x ∈ Dh
     · rw [hh1_def]
-      simp only [if_pos hxDh]
+      simp only [ite_eq_left hxDh]
       exact (hSin1 x (hDh_clW x hxDh hx)).symm
     · rw [hh1_def]
-      simp only [if_neg hxDh]
+      simp only [ite_eq_right hxDh]
   refine ⟨h1, ?_, ?_, ?_, ?_, ?_⟩
   · -- harmonic on `W`
     intro e' he' z hz
     refine (harmonicAt_congr_nhds ?_).mpr (huharm e' he' z hz)
     filter_upwards [(isOpen_chartImage e' hWo).mem_nhds hz] with w hw
     have hwW : e'.symm w ∈ W := mapsTo_symm_chartImage hw
-    simp only [Function.comp_apply, hh1_def, if_neg hwW.2]
+    simp only [Function.comp_apply, hh1_def, ite_eq_right hwW.2]
   · -- continuous on `closure U`
     rw [hclU_eq]
     refine ContinuousOn.union_of_isClosed ?_ ?_ isClosed_closure hDh_cl
@@ -902,24 +902,24 @@ private theorem exists_h1_basic [T2Space X]
     · refine (continuousOn_const (c := (1:ℝ))).congr ?_
       intro x hx
       rw [hh1_def]
-      simp only [if_pos hx]
+      simp only [ite_eq_left hx]
   · -- values in `[0,1]`
     intro x hx
     by_cases hxDh : x ∈ Dh
-    · rw [hh1_def]; simp only [if_pos hxDh]; exact ⟨zero_le_one, le_rfl⟩
+    · rw [hh1_def]; simp only [ite_eq_left hxDh]; exact ⟨zero_le_one, le_rfl⟩
     · have hxW : x ∈ closure W := by
         rcases hclU_eq ▸ hx with h | h
         · exact h
         · exact absurd h hxDh
-      rw [hh1_def]; simp only [if_neg hxDh]
+      rw [hh1_def]; simp only [ite_eq_right hxDh]
       exact hu01 x hxW
   · -- `1` on `Dh`
     intro x hx
-    rw [hh1_def]; simp only [if_pos hx]
+    rw [hh1_def]; simp only [ite_eq_left hx]
   · -- `0` on `frontier U`
     intro ξ hξ
     rw [hh1_def]
-    simp only [if_neg (hfrUW ξ hξ).2]
+    simp only [ite_eq_right (hfrUW ξ hξ).2]
     exact hfrU0 ξ hξ
 
 /-- Affine images of surface-harmonic functions (negated multiple). -/
@@ -1312,15 +1312,15 @@ private theorem exists_comparison [T2Space X]
   set nB : X → ℝ := fun x ↦ -(B * h1 x) with hnB_def
   set h : X → ℝ := fun x ↦
     if x ∈ Dh then lgA x else if x ∈ D then max (nB x) (lgA x) else nB x with hh_def
-  have hh_Dh : ∀ x ∈ Dh, h x = lgA x := fun x hx ↦ if_pos hx
+  have hh_Dh : ∀ x ∈ Dh, h x = lgA x := fun x hx ↦ ite_eq_left hx
   have hh_out : ∀ x, x ∉ D → h x = nB x := by
     intro x hx
     rw [hh_def]
-    simp only [if_neg (fun hc ↦ hx (hDhD hc)), if_neg hx]
+    simp only [ite_eq_right (fun hc ↦ hx (hDhD hc)), ite_eq_right hx]
   have hh_ann : ∀ x, x ∈ D → x ∉ Dh → h x = max (nB x) (lgA x) := by
     intro x hxD hxDh
     rw [hh_def]
-    simp only [if_neg hxDh, if_pos hxD]
+    simp only [ite_eq_right hxDh, ite_eq_left hxD]
   -- continuity of the pieces
   have hcont_h1_at : ∀ y ∈ U, ContinuousAt h1 y := fun y hy ↦
     hcont.continuousAt (mem_of_superset (hUo.mem_nhds hy) subset_closure)
@@ -1622,25 +1622,25 @@ theorem exists_green_function [T2Space X]
     intro x
     rw [hαf_def]
     by_cases hx : x ∈ D
-    · simp only [if_pos hx]; exact le_max_right _ _
-    · simp only [if_neg hx]; exact le_rfl
-  have hα_fr : ∀ ξ ∈ frontier U, αf ξ = 0 := fun ξ hξ ↦ if_neg (hfrU_nD ξ hξ)
-  have hα_out : ∀ x, x ∉ D → αf x = 0 := fun x hx ↦ if_neg hx
+    · simp only [ite_eq_left hx]; exact le_max_right _ _
+    · simp only [ite_eq_right hx]; exact le_rfl
+  have hα_fr : ∀ ξ ∈ frontier U, αf ξ = 0 := fun ξ hξ ↦ ite_eq_right (hfrU_nD ξ hξ)
+  have hα_out : ∀ x, x ∉ D → αf x = 0 := fun x hx ↦ ite_eq_right hx
   have hα_Dh_ge : ∀ x ∈ Dh, -Real.log ‖e x‖ - Real.log 2 ≤ αf x := by
     intro x hx
     rw [hαf_def]
-    simp only [if_pos (hDhD hx)]
+    simp only [ite_eq_left (hDhD hx)]
     exact le_max_left _ _
   have hα_zero_of_norm : ∀ x, 1/2 ≤ ‖e x‖ → αf x = 0 := by
     intro x hxn
     rw [hαf_def]
     by_cases hx : x ∈ D
-    · simp only [if_pos hx]
+    · simp only [ite_eq_left hx]
       refine max_eq_right ?_
       have hlog : Real.log (1/2) ≤ Real.log ‖e x‖ := Real.log_le_log (by norm_num) hxn
       rw [one_div, Real.log_inv] at hlog
       linarith
-    · simp only [if_neg hx]
+    · simp only [ite_eq_right hx]
   -- subharmonicity of `αf`
   have hconst_sub : ∀ V : Set X, SurfaceSubharmonicOn (fun _ ↦ (0:ℝ)) V := fun V ↦
     ⟨continuousOn_const, fun _ _ ↦ SubMeanOn.const⟩
@@ -1665,7 +1665,7 @@ theorem exists_green_function [T2Space X]
         refine surfaceSubharmonicOn_congr
           (hcore.surfaceSubharmonicOn.max (hconst_sub V)) ?_
         intro y hy
-        exact if_pos (hVD hy)
+        exact ite_eq_left (hVD hy)
       · -- on the unit circle: `αf ≡ 0` nearby
         set V := {y | y ∈ e.source ∧ y ∈ U ∧ 1/2 < ‖e y‖} with hV_def
         have hVo : IsOpen V := by
@@ -1716,7 +1716,7 @@ theorem exists_green_function [T2Space X]
         Real.log_nonpos (norm_nonneg _) ((hmem_e x hxDh).2.trans (by norm_num))
       have hαle : αf x ≤ -h x := by
         rw [hαf_def, hheq]
-        simp only [if_pos (hDhD hxDh)]
+        simp only [ite_eq_left (hDhD hxDh)]
         refine max_le (by linarith) (by linarith)
       linarith
     · have hα0 : αf x = 0 := by
@@ -1828,7 +1828,7 @@ theorem exists_green_function [T2Space X]
         have hrep : surfaceReplace g e' c r (e'.symm w₀)
             = poissonExtension (g ∘ e'.symm) c r w₀ := by
           simp only [surfaceReplace, hew]
-          rw [dif_pos ⟨hsrc, hw₀⟩]
+          rw [dite_eq_left ⟨hsrc, hw₀⟩]
         rw [hrep]
         linarith
       refine ⟨hgsub', ?_, ?_, ?_, ?_⟩

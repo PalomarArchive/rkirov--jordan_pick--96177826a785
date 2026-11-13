@@ -233,7 +233,7 @@ theorem exists_harmonicOnNhd_extension_of_bounded {c : ℂ} {R : ℝ} (hR : 0 < 
   have hV_eqOn : EqOn V u (ball c R \ {c}) := by
     intro z hz
     rw [hV_def]
-    simp only [if_neg (fun h => hz.2 (mem_singleton_iff.mpr h))]
+    simp only [ite_eq_right (fun h => hz.2 (mem_singleton_iff.mpr h))]
   have hV_harm : HarmonicOnNhd V (ball c R) := by
     intro z hz
     by_cases hzc : z = c
@@ -243,14 +243,14 @@ theorem exists_harmonicOnNhd_extension_of_bounded {c : ℂ} {R : ℝ} (hR : 0 < 
         by_cases hyc : y = c
         · simp [hV_def, hyc]
         · rw [hV_def]
-          simp only [if_neg hyc]
+          simp only [ite_eq_right hyc]
           exact huv ⟨hy, fun h => hyc (mem_singleton_iff.mp h)⟩
       exact (harmonicAt_congr_nhds hev).2 (hv_harm z hz_mem)
     · have hmem : z ∈ ball c R \ {c} := ⟨hz, fun h => hzc (mem_singleton_iff.mp h)⟩
       have hev : V =ᶠ[nhds z] u := by
         filter_upwards [(isOpen_ball.sdiff isClosed_singleton).mem_nhds hmem] with y hy
         rw [hV_def]
-        simp only [if_neg (fun h => hy.2 (mem_singleton_iff.mpr h))]
+        simp only [ite_eq_right (fun h => hy.2 (mem_singleton_iff.mpr h))]
       exact (harmonicAt_congr_nhds hev).2 (hu z hmem)
   exact ⟨V, hV_harm, hV_eqOn⟩
 

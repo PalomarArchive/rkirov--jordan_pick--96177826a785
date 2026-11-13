@@ -291,8 +291,8 @@ theorem exists_crossingPhase [T2Space X] {V : Set X} (hVo : IsOpen V)
   set τfun : X → Circle :=
     fun x => if x ∈ N then Circle.exp (2 * Real.pi * ramp ((f x - c) / δ)) else 1 with hτdef
   have hτ_on : ∀ x ∈ N, τfun x = Circle.exp (2 * Real.pi * ramp ((f x - c) / δ)) :=
-    fun x hx => if_pos hx
-  have hτ_off : ∀ x ∉ N, τfun x = 1 := fun x hx => if_neg hx
+    fun x hx => ite_eq_left hx
+  have hτ_off : ∀ x ∉ N, τfun x = 1 := fun x hx => ite_eq_right hx
   -- `ramp` saturation: once `|f − c| > δ`, the formula is `1`
   have hg_sat : ∀ y : X, δ < |f y - c| →
       Circle.exp (2 * Real.pi * ramp ((f y - c) / δ)) = 1 := by
@@ -330,7 +330,7 @@ theorem exists_crossingPhase [T2Space X] {V : Set X} (hVo : IsOpen V)
         exact Circle.exp.continuous.continuousAt.comp h2
       refine hform.congr ?_
       filter_upwards [hNopen.mem_nhds hx] with y hy
-      exact (if_pos hy).symm
+      exact (ite_eq_left hy).symm
     · have hxK' : x ∉ K' := fun h => hx (hK'sub h)
       refine (continuousAt_const : ContinuousAt (fun _ : X => (1 : Circle)) x).congr ?_
       filter_upwards [hK'closed.isOpen_compl.mem_nhds hxK'] with y hy

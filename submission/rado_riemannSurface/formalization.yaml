@@ -144,7 +144,7 @@ status:
     The corresponding statement is false for real surfaces — the Prüfer surface is a connected
     Hausdorff real-analytic 2-manifold that is not second countable — so the proof must use
     complex analysis, and this one does.
-    Not present in Mathlib at the pinned revision db584cd6, checked by searching that checkout;
+    Not present in Mathlib at the pinned revision 56a00585, checked by searching that checkout;
     that absence is why the result was posed as a formalization problem. No novelty is claimed
     for the theorem, which is classical, nor for formalizing it in general. We are not aware of
     a prior formalization of Radó's theorem in any proof assistant, and that is the limit of
@@ -295,7 +295,7 @@ review:
   notes: >
     Verification here is by Lean's kernel, not by a human or by peer review. Specifically:
     `#print axioms rado_riemannSurface` reports exactly [propext, Classical.choice, Quot.sound]
-    with no sorryAx; `lake build` of Rado/ and of this workspace is green and warning-free; and
+    with no sorryAx; `lake build` of Rado/ and of this workspace is green and free of Lean warnings (Lake v4.35 also prints a per-file advisory to adopt the module system); and
     a repository-wide sweep confirms no `sorry` outside Uniformization/ and the deliberate
     Challenge hole. Every commit additionally runs Comparator over this workspace in CI with
     the independent NanoDa kernel forced on, so the Solution is replayed by two kernels rather
@@ -360,7 +360,7 @@ alignment:
       note: "The upper envelope of a Perron family on a Riemann surface is harmonic."
 
 acknowledgements: >
-  Built on Mathlib (Lean 4, pin db584cd6d46c92f209a44c0f1c829460d327499d) and released under
+  Built on Mathlib (Lean 4, pin 56a005855ea17e0b0958f73ec801ae140b0a1679) and released under
   Apache-2.0. The development follows the Perron treatment of Anghel and Stan
   (arXiv:2008.12189), with the Poincaré-Volterra lemma and the Dirichlet problem taken in the
   form given by Forster (GTM 81 §22-23, read via Armin Rainer's Vienna lecture notes) and

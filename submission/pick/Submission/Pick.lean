@@ -113,9 +113,9 @@ lemma featureSize_pos (hsimple : P.IsSimple) : 0 < P.featureSize := by
   rw [LatticePolygon.featureSize, Finset.lt_inf'_iff]
   rintro ⟨m, j⟩ _
   by_cases h : m ≠ j ∧ j ≠ m - 1
-  · rw [if_pos h]
+  · rw [ite_eq_left h]
     exact vertex_infDist_pos P hsimple m j (Ne.symm h.1) h.2
-  · rw [if_neg h]; exact one_pos
+  · rw [ite_eq_right h]; exact one_pos
 
 /-- **Feature size bounds each non-incident vertex/edge distance.** For `j ≠ m`,
 `j ≠ m-1`, `featureSize ≤ infDist (vert m) (edgeSeg j)`. -/
@@ -126,7 +126,7 @@ lemma featureSize_le (m j : ZMod P.n) (hjm : j ≠ m) (hjm1 : j ≠ m - 1) :
       then Metric.infDist (toReal (P.vert mj.1)) (P.edgeSeg mj.2) else 1)
     (Finset.mem_univ (m, j))
   rw [LatticePolygon.featureSize]
-  simp only [Ne.symm hjm, hjm1, ne_eq, not_false_eq_true, and_self, if_true] at this
+  simp only [Ne.symm hjm, hjm1, ne_eq, not_false_eq_true, and_self, ite_true] at this
   exact this
 
 /-- **Every off-boundary point reaches the tube.** For `ε > 0`, any `q ∉ boundary`
@@ -737,13 +737,13 @@ lemma edgeClearance_pos (hsimple : P.IsSimple) :
   · rw [gt_iff_lt, Finset.lt_inf'_iff]
     rintro ⟨i, j⟩ _
     by_cases h : i ≠ j ∧ i + 1 ≠ j ∧ j + 1 ≠ i
-    · simp only [hg]; rw [dif_pos h]
+    · simp only [hg]; rw [dite_eq_left h]
       exact (edges_uniformly_separated P hsimple i j h.1 h.2.1 h.2.2).choose_spec.1
-    · simp only [hg]; rw [dif_neg h]; exact one_pos
+    · simp only [hg]; rw [dite_eq_right h]; exact one_pos
   · intro i j hij hij1 hji1 x hx x' hx'
     have hle := Finset.inf'_le g (Finset.mem_univ (i, j))
     have hpos : g (i, j) = (edges_uniformly_separated P hsimple i j hij hij1 hji1).choose := by
-      simp only [hg]; rw [dif_pos (And.intro hij (And.intro hij1 hji1))]
+      simp only [hg]; rw [dite_eq_left (And.intro hij (And.intro hij1 hji1))]
     rw [hpos] at hle
     exact le_trans hle ((edges_uniformly_separated P hsimple i j hij hij1 hji1).choose_spec.2 x hx x' hx')
 
@@ -822,13 +822,13 @@ noncomputable def LatticePolygon.capHeight (i : ZMod P.n) (ε : ℝ) (s : ℝ) :
 
 lemma capHeight_le_self (i : ZMod P.n) (ε : ℝ) (s : ℝ) : P.capHeight i ε s ≤ ε := by
   have := Finset.inf'_le (P.capTerm i ε s) (Finset.mem_univ i)
-  simp only [LatticePolygon.capTerm, if_true] at this
+  simp only [LatticePolygon.capTerm, ite_true] at this
   exact this
 
 lemma capHeight_le_edge (i : ZMod P.n) (ε : ℝ) (s : ℝ) {j : ZMod P.n} (hj : j ≠ i) :
     P.capHeight i ε s ≤ Metric.infDist (P.foot i s) (P.edgeSeg j) := by
   have := Finset.inf'_le (P.capTerm i ε s) (Finset.mem_univ j)
-  simp only [LatticePolygon.capTerm, if_neg hj] at this
+  simp only [LatticePolygon.capTerm, ite_eq_right hj] at this
   exact this
 
 lemma continuous_capHeight (i : ZMod P.n) (ε : ℝ) : Continuous (P.capHeight i ε) := by
@@ -841,8 +841,8 @@ lemma continuous_capHeight (i : ZMod P.n) (ε : ℝ) : Continuous (P.capHeight i
   intro j _
   unfold LatticePolygon.capTerm
   by_cases hj : j = i
-  · simp only [if_pos hj]; exact continuousAt_const
-  · simp only [if_neg hj]
+  · simp only [ite_eq_left hj]; exact continuousAt_const
+  · simp only [ite_eq_right hj]
     exact ((Metric.continuous_infDist_pt (P.edgeSeg j)).comp (continuous_foot P i)).continuousAt
 
 /-- The foot of an interior parameter is distinct from the start vertex. -/
@@ -908,8 +908,8 @@ lemma capHeight_pos (hsimple : P.IsSimple) (i : ZMod P.n) {ε : ℝ} (hε : 0 < 
   intro j _
   unfold LatticePolygon.capTerm
   by_cases hj : j = i
-  · simp only [if_pos hj]; exact hε
-  · simp only [if_neg hj]
+  · simp only [ite_eq_left hj]; exact hε
+  · simp only [ite_eq_right hj]
     rw [← ((isCompact_edgeSeg P j).isClosed).notMem_iff_infDist_pos
         ⟨toReal (P.vert j), by rw [LatticePolygon.edgeSeg]; exact left_mem_segment ℝ _ _⟩]
     exact foot_notMem_edgeSeg P hsimple i j hj hs
@@ -2637,8 +2637,8 @@ theorem mem_leftRegion_of_nearFoot (hsimple : P.IsSimple) (i : ZMod P.n) {s : �
     intro j _
     unfold LatticePolygon.capTerm
     by_cases hj : j = i
-    · simp only [if_pos hj]; linarith [htle, heps]
-    · simp only [if_neg hj]
+    · simp only [ite_eq_left hj]; linarith [htle, heps]
+    · simp only [ite_eq_right hj]
       have htri : Metric.infDist (P.foot i s) (P.edgeSeg j)
           ≤ Metric.infDist (P.foot i s') (P.edgeSeg j) + dist (P.foot i s) (P.foot i s') :=
         Metric.infDist_le_infDist_add_dist
@@ -2708,8 +2708,8 @@ theorem mem_rightRegion_of_nearFoot (hsimple : P.IsSimple) (i : ZMod P.n) {s : �
     intro j _
     unfold LatticePolygon.capTerm
     by_cases hj : j = i
-    · simp only [if_pos hj]; linarith [htle, heps]
-    · simp only [if_neg hj]
+    · simp only [ite_eq_left hj]; linarith [htle, heps]
+    · simp only [ite_eq_right hj]
       have htri : Metric.infDist (P.foot i s) (P.edgeSeg j)
           ≤ Metric.infDist (P.foot i s') (P.edgeSeg j) + dist (P.foot i s) (P.foot i s') :=
         Metric.infDist_le_infDist_add_dist
@@ -4852,7 +4852,7 @@ lemma winding_of_cross_pos_real (P : LatticePolygon) (q : ℝ × ℝ)
   unfold LatticePolygon.edgeWind
   have hc : ¬ cross (toReal (P.vert (j + 1)) - toReal (P.vert j)) (q - toReal (P.vert j)) < 0 :=
     not_lt.mpr hpos.le
-  simp only [hpos, hc, and_true, and_false, if_false]
+  simp only [hpos, hc, and_true, and_false, ite_false]
 
 /-- Indicator identity (subtraction form): the directed crossing difference equals the
 `≤`-indicator difference. Abstract over three reals to keep the context clean. -/
@@ -4908,16 +4908,16 @@ lemma sum_crossing_eq_two_real (P : LatticePolygon) (hn : P.n = 3) (q : ℝ × �
       ∨ (if (toReal (P.vert 1)).2 ≤ q.2 then (1 : ℤ) else 0) = 1
       ∨ (if (toReal (P.vert 2)).2 ≤ q.2 then (1 : ℤ) else 0) = 1 := by
     rcases zmodPn_cases P hn jlo with h | h | h <;> subst h
-    · exact Or.inl (if_pos hjlo)
-    · exact Or.inr (Or.inl (if_pos hjlo))
-    · exact Or.inr (Or.inr (if_pos hjlo))
+    · exact Or.inl (ite_eq_left hjlo)
+    · exact Or.inr (Or.inl (ite_eq_left hjlo))
+    · exact Or.inr (Or.inr (ite_eq_left hjlo))
   have hz : (if (toReal (P.vert 0)).2 ≤ q.2 then (1 : ℤ) else 0) = 0
       ∨ (if (toReal (P.vert 1)).2 ≤ q.2 then (1 : ℤ) else 0) = 0
       ∨ (if (toReal (P.vert 2)).2 ≤ q.2 then (1 : ℤ) else 0) = 0 := by
     rcases zmodPn_cases P hn jhi with h | h | h <;> subst h
-    · exact Or.inl (if_neg (not_le.mpr hjhi))
-    · exact Or.inr (Or.inl (if_neg (not_le.mpr hjhi)))
-    · exact Or.inr (Or.inr (if_neg (not_le.mpr hjhi)))
+    · exact Or.inl (ite_eq_right (not_le.mpr hjhi))
+    · exact Or.inr (Or.inl (ite_eq_right (not_le.mpr hjhi)))
+    · exact Or.inr (Or.inr (ite_eq_right (not_le.mpr hjhi)))
   rw [sum_zmodPn P hn (fun j => |(if (toReal (P.vert j)).2 ≤ q.2 then (1 : ℤ) else 0)
       - (if (toReal (P.vert (j + 1))).2 ≤ q.2 then (1 : ℤ) else 0)|), e1, e2, e3]
   exact indicator_diff_abs_sum _ _ _ (by split_ifs <;> simp) (by split_ifs <;> simp)
@@ -5467,29 +5467,29 @@ lemma first_exit_affine_three (α β : Fin 3 → ℝ) (hα : ∀ i, 0 < α i) (h
   -- there is an index with β < 0 and root < 1, so the minimal root is < 1
   obtain ⟨k, hk⟩ := hβ
   have hrk : r k < 1 := by
-    rw [hr]; simp only; rw [if_pos hk]
+    rw [hr]; simp only; rw [ite_eq_left hk]
     rw [div_lt_one (by linarith [hα k])]; linarith
   have hri0_lt : r i₀ < 1 := lt_of_le_of_lt (hmin k (Finset.mem_univ k)) hrk
   -- so β i₀ < 0
   have hbi0 : β i₀ < 0 := by
     by_contra hc; push Not at hc
-    rw [hr] at hri0_lt; simp only at hri0_lt; rw [if_neg (not_lt.mpr hc)] at hri0_lt; norm_num at hri0_lt
+    rw [hr] at hri0_lt; simp only at hri0_lt; rw [ite_eq_right (not_lt.mpr hc)] at hri0_lt; norm_num at hri0_lt
   set u := r i₀ with hu
   have hupos : 0 < u := by
-    rw [hu, hr]; simp only; rw [if_pos hbi0]
+    rw [hu, hr]; simp only; rw [ite_eq_left hbi0]
     exact div_pos (hα i₀) (by have := hα i₀; linarith)
   refine ⟨u, i₀, hupos, le_of_lt hri0_lt, ?_, ?_⟩
   · intro j
     by_cases hbj : β j < 0
     · have hule : u ≤ α j / (α j - β j) := by
-        have := hmin j (Finset.mem_univ j); rw [hr] at this; simp only at this; rwa [if_pos hbj] at this
+        have := hmin j (Finset.mem_univ j); rw [hr] at this; simp only at this; rwa [ite_eq_left hbj] at this
       have hden : 0 < α j - β j := by linarith [hα j]
       rw [le_div_iff₀ hden] at hule; nlinarith
     · push Not at hbj
       have : 0 ≤ (1 - u) * α j := mul_nonneg (by linarith [hri0_lt]) (hα j).le
       have : 0 ≤ u * β j := mul_nonneg hupos.le hbj
       nlinarith [mul_nonneg (by linarith [hri0_lt] : (0:ℝ) ≤ 1 - u) (hα j).le]
-  · rw [hu, hr]; simp only; rw [if_pos hbi0]
+  · rw [hu, hr]; simp only; rw [ite_eq_left hbi0]
     have hden : α i₀ - β i₀ ≠ 0 := ne_of_gt (by have := hα i₀; linarith)
     field_simp; ring
 
@@ -6097,7 +6097,7 @@ lemma exists_leftRegion_winding_one (hS : P.IsSimple) {εreg : ℝ} (hεregpos :
     rw [spanning_at_lowest_band P m hlex y hlo hhi]
     exact Or.inl ⟨rfl, ne_of_gt hbc⟩
   have hsign : P.edgeSign y (m - 1) = -1 := by
-    unfold LatticePolygon.edgeSign; rw [sub_add_cancel, if_neg (not_lt.mpr (le_of_lt hlo))]
+    unfold LatticePolygon.edgeSign; rw [sub_add_cancel, ite_eq_right (not_lt.mpr (le_of_lt hlo))]
   have hmin : ∀ i ∈ P.spanningSet y, i ≠ m - 1 → P.edgeThr y (m - 1) < P.edgeThr y i := by
     intro i hiS hine
     by_cases him : i = m
@@ -6309,7 +6309,7 @@ lemma exists_leftRegion_winding_one_general (hS : P.IsSimple) (hO : P.Positively
   -- decode the down-edge geometry
   have hbelow : (toReal (P.vert (iL + 1))).2 < y := by
     have hnlt : ¬ (y < (toReal (P.vert (iL + 1))).2) := by
-      intro h; unfold LatticePolygon.edgeSign at hsign; rw [if_pos h] at hsign; norm_num at hsign
+      intro h; unfold LatticePolygon.edgeSign at hsign; rw [ite_eq_left h] at hsign; norm_num at hsign
     exact lt_of_le_of_ne (not_lt.mp hnlt) (hgen (iL + 1))
   have hyA : y < (toReal (P.vert iL)).2 := by
     rcases hiLraw with ⟨_, h2⟩ | ⟨_, h2⟩
@@ -7322,28 +7322,28 @@ private lemma first_exit_two_affine' (α1 β1 α2 β2 : ℝ)
     intro u hu0 huu
     rcases le_or_gt (0:ℝ) β1 with hb | hb
     · nlinarith [hu0]
-    · rw [hu1, if_pos hb] at huu
+    · rw [hu1, ite_eq_left hb] at huu
       have hden : 0 < α1 - β1 := by linarith
       rw [le_div_iff₀ hden] at huu; nlinarith
   have hval2 : ∀ u, 0 ≤ u → u ≤ u2 → 0 ≤ (1 - u) * α2 + u * β2 := by
     intro u hu0 huu
     rcases le_or_gt (0:ℝ) β2 with hb | hb
     · nlinarith [hu0]
-    · rw [hu2, if_pos hb] at huu
+    · rw [hu2, ite_eq_left hb] at huu
       have hden : 0 < α2 - β2 := by linarith
       rw [le_div_iff₀ hden] at huu; nlinarith
   have hz1 : β1 < 0 → (1 - u1) * α1 + u1 * β1 = 0 := by
-    intro hb; rw [hu1, if_pos hb]
+    intro hb; rw [hu1, ite_eq_left hb]
     have hden : α1 - β1 ≠ 0 := ne_of_gt (by linarith)
     field_simp; ring
   have hz2 : β2 < 0 → (1 - u2) * α2 + u2 * β2 = 0 := by
-    intro hb; rw [hu2, if_pos hb]
+    intro hb; rw [hu2, ite_eq_left hb]
     have hden : α2 - β2 ≠ 0 := ne_of_gt (by linarith)
     field_simp; ring
   rcases le_total u1 u2 with hle | hle
   · rcases le_or_gt (0:ℝ) β1 with hb1 | hb1
     · have hb2 : β2 < 0 := hβ.resolve_left (by simpa using hb1)
-      have hu1one : u1 = 1 := by rw [hu1, if_neg (by simpa using hb1)]
+      have hu1one : u1 = 1 := by rw [hu1, ite_eq_right (by simpa using hb1)]
       have : u2 = 1 := le_antisymm hu2le (hu1one ▸ hle)
       refine ⟨u2, hu2pos, hu2le, ?_, ?_, Or.inr (hz2 hb2)⟩
       · exact hval1 u2 hu2pos.le (by rw [this, hu1one])
@@ -7351,7 +7351,7 @@ private lemma first_exit_two_affine' (α1 β1 α2 β2 : ℝ)
     · refine ⟨u1, hu1pos, hu1le, le_of_eq (hz1 hb1).symm, hval2 u1 hu1pos.le hle, Or.inl (hz1 hb1)⟩
   · rcases le_or_gt (0:ℝ) β2 with hb2 | hb2
     · have hb1 : β1 < 0 := hβ.resolve_right (by simpa using hb2)
-      have hu2one : u2 = 1 := by rw [hu2, if_neg (by simpa using hb2)]
+      have hu2one : u2 = 1 := by rw [hu2, ite_eq_right (by simpa using hb2)]
       have : u1 = 1 := le_antisymm hu1le (hu2one ▸ hle)
       refine ⟨u1, hu1pos, hu1le, ?_, ?_, Or.inl (hz1 hb1)⟩
       · exact hval1 u1 hu1pos.le (le_refl u1)
@@ -7630,7 +7630,7 @@ inheritance is deferred. -/
 /-- A small `ZMod` fact: for a nonzero element, the values of `x` and `-x` sum to `n`. -/
 lemma val_add_val_neg (n : ℕ) [NeZero n] (x : ZMod n) (hx : x ≠ 0) :
     x.val + (-x).val = n := by
-  rw [ZMod.neg_val, if_neg hx]
+  rw [ZMod.neg_val, ite_eq_right hx]
   have : x.val < n := ZMod.val_lt x
   omega
 
@@ -8458,8 +8458,8 @@ lemma winding_sub_edge_eventually_eq (q₀ : ℝ × ℝ) (e : ZMod P.n)
   set bad : ZMod P.n → ℤ := fun k => if (toReal (P.vert k)).2 = H then 1 else 0 with hbad
   set f : ZMod P.n → ℝ × ℝ → ℤ :=
     fun i q => edgeWind (toReal (P.vert i)) (toReal (P.vert (i + 1))) q with hf
-  have hbade : bad e = 0 := by simp only [hbad]; exact if_neg (by rw [hH]; exact h1e)
-  have hbade1 : bad (e + 1) = 0 := by simp only [hbad]; exact if_neg (by rw [hH]; exact h2e)
+  have hbade : bad e = 0 := by simp only [hbad]; exact ite_eq_right (by rw [hH]; exact h1e)
+  have hbade1 : bad (e + 1) = 0 := by simp only [hbad]; exact ite_eq_right (by rw [hH]; exact h2e)
   -- For each vertex `k` at height `H`, its two incident edges cancel near `q₀`.
   have hpair : ∀ k ∈ (Finset.univ : Finset (ZMod P.n)),
       (toReal (P.vert k)).2 = H → ∀ᶠ q in nhds q₀,
@@ -8495,11 +8495,11 @@ lemma winding_sub_edge_eventually_eq (q₀ : ℝ × ℝ) (e : ZMod P.n)
   have hgood : ∀ i, i ≠ e → bad i + bad (i + 1) = 0 → ∀ᶠ q in nhds q₀, f i q = f i q₀ := by
     intro i hie hi0
     have hbi : (toReal (P.vert i)).2 ≠ H := by
-      intro h; simp only [hbad, if_pos h] at hi0
+      intro h; simp only [hbad, ite_eq_left h] at hi0
       have hb1 : (0:ℤ) ≤ bad (i + 1) := by simp only [hbad]; split_ifs <;> norm_num
       omega
     have hbi1 : (toReal (P.vert (i + 1))).2 ≠ H := by
-      intro h; simp only [hbad, if_pos h] at hi0
+      intro h; simp only [hbad, ite_eq_left h] at hi0
       have hb0 : (0:ℤ) ≤ bad i := by simp only [hbad]; split_ifs <;> norm_num
       omega
     exact edgeWind_eventually_eq_of_not_mem_seg _ _ _
@@ -8510,7 +8510,7 @@ lemma winding_sub_edge_eventually_eq (q₀ : ℝ × ℝ) (e : ZMod P.n)
     by_cases hkH : (toReal (P.vert k)).2 = H
     · filter_upwards [hpair k hk hkH] with q hq _; exact hq
     · refine Filter.Eventually.of_forall (fun q hbk => ?_)
-      have : bad k = 0 := by simp only [hbad, if_neg hkH]
+      have : bad k = 0 := by simp only [hbad, ite_eq_right hkH]
       rw [this] at hbk; exact absurd hbk (by norm_num)
   have evG : ∀ᶠ q in nhds q₀, ∀ i ∈ (Finset.univ : Finset (ZMod P.n)),
       i ≠ e → bad i + bad (i + 1) = 0 → f i q = f i q₀ := by
@@ -8538,11 +8538,11 @@ lemma winding_sub_edge_eventually_eq (q₀ : ℝ × ℝ) (e : ZMod P.n)
       · exfalso
         have hbi : (toReal (P.vert i)).2 = H := by
           by_contra hc
-          have : bad i = 0 := by simp only [hbad, if_neg hc]
+          have : bad i = 0 := by simp only [hbad, ite_eq_right hc]
           rw [this] at hi; exact absurd hi (by norm_num)
         have hbi1 : (toReal (P.vert (i + 1))).2 = H := by
           by_contra hc
-          have : bad (i + 1) = 0 := by simp only [hbad, if_neg hc]
+          have : bad (i + 1) = 0 := by simp only [hbad, ite_eq_right hc]
           rw [this] at hi1; exact absurd hi1 (by norm_num)
         exact hnh i ⟨hbi, hbi1⟩
   have hstep2 : (∑ i, (bad i + bad (i + 1)) * D i) = ∑ k, bad k * (D (k - 1) + D k) := by
@@ -8649,7 +8649,7 @@ lemma winding_sub_edge_eventually_eq_full (q₀ : ℝ × ℝ) (e : ZMod P.n)
     by_cases hTF : tFwd i
     · have hbi : ¬ bad i := hTF.1
       have hbi1 : bad (i + 1) := hTF.2
-      have hgi : g i = i + ((fwd (i + 1) : ℕ) : ZMod P.n) := by rw [hg]; simp only [if_pos hTF]
+      have hgi : g i = i + ((fwd (i + 1) : ℕ) : ZMod P.n) := by rw [hg]; simp only [ite_eq_left hTF]
       set F := fwd (i + 1) with hF
       have hF1 : 1 ≤ F := by
         rw [Nat.one_le_iff_ne_zero]; intro h
@@ -8682,7 +8682,7 @@ lemma winding_sub_edge_eventually_eq_full (q₀ : ℝ × ℝ) (e : ZMod P.n)
       · have hbi : bad i := hTB.1
         have hbi1 : ¬ bad (i + 1) := hTB.2
         have hgi : g i = i - ((bwd i : ℕ) : ZMod P.n) := by
-          rw [hg]; simp only [if_neg hTF, if_pos hTB]
+          rw [hg]; simp only [ite_eq_right hTF, ite_eq_left hTB]
         set B := bwd i with hB
         have hB1 : 1 ≤ B := by
           rw [Nat.one_le_iff_ne_zero]; intro h
@@ -8725,7 +8725,7 @@ lemma winding_sub_edge_eventually_eq_full (q₀ : ℝ × ℝ) (e : ZMod P.n)
             (toReal (P.vert (i - (B : ZMod P.n) + 1))) q₀ := by
           rw [hgi, hf]
         rw [hgf, hgf₀, hf]; simp only; linarith [hq]
-      · have hgi : g i = i := by rw [hg]; simp only [if_neg hTF, if_neg hTB]
+      · have hgi : g i = i := by rw [hg]; simp only [ite_eq_right hTF, ite_eq_right hTB]
         rw [hgi]
         by_cases hbi : bad i
         · have hbi1 : bad (i + 1) := by
@@ -8748,7 +8748,7 @@ lemma winding_sub_edge_eventually_eq_full (q₀ : ℝ × ℝ) (e : ZMod P.n)
     · have hbi : ¬ bad a := hTF.1
       have hbi1 : bad (a + 1) := hTF.2
       set F := fwd (a + 1) with hFdef
-      have hga : g a = a + (F : ZMod P.n) := by rw [hg]; simp only [if_pos hTF, ← hFdef]
+      have hga : g a = a + (F : ZMod P.n) := by rw [hg]; simp only [ite_eq_left hTF, ← hFdef]
       have hF1 : 1 ≤ F := by
         rw [Nat.one_le_iff_ne_zero]; intro h
         have hs := hfwd_spec (a + 1); rw [← hFdef, h] at hs
@@ -8774,13 +8774,13 @@ lemma winding_sub_edge_eventually_eq_full (q₀ : ℝ × ℝ) (e : ZMod P.n)
           have he : (a + 1) + ((F - 1 - s : ℕ) : ZMod P.n) = a + (F : ZMod P.n) - (s : ZMod P.n) := by
             rw [Nat.cast_sub (by omega), Nat.cast_sub hF1]; push_cast; ring
           rw [he] at hb; exact hns hb
-      rw [hga, hg]; simp only [if_neg hTFga, if_pos hTBga, hbwdF]; ring
+      rw [hga, hg]; simp only [ite_eq_right hTFga, ite_eq_left hTBga, hbwdF]; ring
     · by_cases hTB : tBwd a
       · have hbi : bad a := hTB.1
         have hbi1 : ¬ bad (a + 1) := hTB.2
         set B := bwd a with hBdef
         have hga : g a = a - (B : ZMod P.n) := by
-          rw [hg]; simp only [if_neg hTF, if_pos hTB, ← hBdef]
+          rw [hg]; simp only [ite_eq_right hTF, ite_eq_left hTB, ← hBdef]
         have hB1 : 1 ≤ B := by
           rw [Nat.one_le_iff_ne_zero]; intro h
           have hs := hbwd_spec a; rw [← hBdef, h] at hs
@@ -8803,8 +8803,8 @@ lemma winding_sub_edge_eventually_eq_full (q₀ : ℝ × ℝ) (e : ZMod P.n)
                 = a - (B : ZMod P.n) + 1 + (s : ZMod P.n) := by
               rw [Nat.cast_sub (by omega), Nat.cast_sub hB1]; push_cast; ring
             rw [he] at hb; exact hns hb
-        rw [hga, hg]; simp only [if_pos hTFga, hfwdB]; ring
-      · rw [hg]; simp only [if_neg hTF, if_neg hTB]
+        rw [hga, hg]; simp only [ite_eq_left hTFga, hfwdB]; ring
+      · rw [hg]; simp only [ite_eq_right hTF, ite_eq_right hTB]
   have hgne : ∀ i, i ≠ e → g i ≠ e := by
     intro i hie0
     by_cases hTF : tFwd i
@@ -8819,7 +8819,7 @@ lemma winding_sub_edge_eventually_eq_full (q₀ : ℝ × ℝ) (e : ZMod P.n)
         have he : (i + 1) + (((F - 1 : ℕ)) : ZMod P.n) = i + (F : ZMod P.n) := by
           rw [Nat.cast_sub hF1]; push_cast; ring
         rwa [he] at hb
-      have hgi : g i = i + (F : ZMod P.n) := by rw [hg]; simp only [if_pos hTF, ← hFg]
+      have hgi : g i = i + (F : ZMod P.n) := by rw [hg]; simp only [ite_eq_left hTF, ← hFg]
       rw [hgi]; intro h; exact hnbe (h ▸ hlast_bad)
     · by_cases hTB : tBwd i
       · have hbi : bad i := hTB.1
@@ -8833,10 +8833,10 @@ lemma winding_sub_edge_eventually_eq_full (q₀ : ℝ × ℝ) (e : ZMod P.n)
           have he : i - ((B - 1 : ℕ) : ZMod P.n) = i - (B : ZMod P.n) + 1 := by
             rw [Nat.cast_sub hB1]; push_cast; ring
           rwa [he] at hb
-        have hgi : g i = i - (B : ZMod P.n) := by rw [hg]; simp only [if_neg hTF, if_pos hTB, ← hBg]
+        have hgi : g i = i - (B : ZMod P.n) := by rw [hg]; simp only [ite_eq_right hTF, ite_eq_left hTB, ← hBg]
         rw [hgi]; intro h
         apply hnbe1; rw [← h]; exact hentry_bad1
-      · rw [hg]; simp only [if_neg hTF, if_neg hTB]; exact hie0
+      · rw [hg]; simp only [ite_eq_right hTF, ite_eq_right hTB]; exact hie0
   filter_upwards [hpair] with q hq
   have hsum : (∑ i ∈ Finset.univ.erase e, (f i q - f i q₀)) = 0 := by
     refine Finset.sum_involution (fun i _ => g i)
@@ -8908,22 +8908,22 @@ lemma edgeWind_jump_one (a b pL pR : ℝ × ℝ) (hne : a.2 ≠ b.2)
   · rw [min_eq_left hab.le] at hLlo hRlo
     rw [max_eq_right hab.le] at hLhi hRhi
     have hL : edgeWind a b pL = 1 := by
-      unfold edgeWind; rw [if_pos ⟨hLlo.le, hLhi, hLcross⟩]
+      unfold edgeWind; rw [ite_eq_left ⟨hLlo.le, hLhi, hLcross⟩]
     have hR : edgeWind a b pR = 0 := by
       unfold edgeWind
-      rw [if_neg (fun h => absurd h.2.2 (by linarith)),
-          if_neg (fun h => absurd h.1 (by linarith))]
+      rw [ite_eq_right (fun h => absurd h.2.2 (by linarith)),
+          ite_eq_right (fun h => absurd h.1 (by linarith))]
     rw [hL, hR]; ring
   · rw [min_eq_right hab.le] at hLlo hRlo
     rw [max_eq_left hab.le] at hLhi hRhi
     have hL : edgeWind a b pL = 0 := by
       unfold edgeWind
-      rw [if_neg (fun h => absurd h.1 (by linarith)),
-          if_neg (fun h => absurd h.2.2 (by linarith))]
+      rw [ite_eq_right (fun h => absurd h.1 (by linarith)),
+          ite_eq_right (fun h => absurd h.2.2 (by linarith))]
     have hR : edgeWind a b pR = -1 := by
       unfold edgeWind
-      rw [if_neg (fun h => absurd h.2.2 (by linarith)),
-          if_pos ⟨hRlo.le, hRhi, hRcross⟩]
+      rw [ite_eq_right (fun h => absurd h.2.2 (by linarith)),
+          ite_eq_left ⟨hRlo.le, hRhi, hRcross⟩]
     rw [hL, hR]; ring
 
 /-- **Tasks 2–3 packaged — a foot-matched left/right pair pins the windings.** For a

@@ -79,10 +79,11 @@ theorem simplyConnectedSpace_of_subsingleton_fundamentalGroup {X : Type*} [Topol
   have : Subsingleton (FundamentalGroup X x₀) := h
   have hx : Subsingleton (FundamentalGroup X x) :=
     (FundamentalGroup.fundamentalGroupMulEquivOfPathConnected x₀ x).symm.injective.subsingleton
-  -- `FundamentalGroup X x` is the endomorphism monoid of `x` in the fundamental groupoid,
-  -- i.e. `Path.Homotopic.Quotient x x`, but only up to unfolding.
+  -- `FundamentalGroup X x` wraps `Path.Homotopic.Quotient x x` (via `End.of`/`asHom`), so
+  -- compare the two loops inside the group and unwrap with `toPath`.
   have hq : (⟦γ⟧ : Path.Homotopic.Quotient x x) = ⟦Path.refl x⟧ :=
-    @Subsingleton.elim (FundamentalGroup X x) hx _ _
+    congrArg FundamentalGroup.toPath
+      (Subsingleton.elim (FundamentalGroup.fromPath ⟦γ⟧) (FundamentalGroup.fromPath ⟦Path.refl x⟧))
   exact Quotient.eq.mp hq
 
 end Uniformization

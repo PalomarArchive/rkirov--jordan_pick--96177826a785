@@ -435,7 +435,7 @@ theorem exists_evIm_section (hCY : connectedComponentIn (frontier V) x₀ ⊆ Y)
   -- unfold `P` on the interval
   have hPeq : ∀ s (h : arc (s - t) ∈ W ∩ Y),
       P s = etaleSec hWYo Set.inter_subset_right hψconj ⟨arc (s - t), h⟩ := by
-    intro s h; simp only [hP]; rw [dif_pos h]
+    intro s h; simp only [hP]; rw [dite_eq_left h]
   -- evIm of the section
   have hevσ : ∀ s ∈ Set.Ioo a' b', evIm (σ s) = s := by
     intro s hs
@@ -898,7 +898,7 @@ theorem margin_at {ξ' : X}
     fun s hs => harc_WY _ (hshiftmem s hs)
   have hPeq : ∀ s (h : arc (s - t) ∈ W ∩ Y),
       Pf s = etaleSec hWYo Set.inter_subset_right hψconj ⟨arc (s - t), h⟩ := by
-    intro s h; simp only [hPf]; rw [dif_pos h]
+    intro s h; simp only [hPf]; rw [dite_eq_left h]
   have hevσ : ∀ s ∈ Set.Ioo a' b', evIm (σ s) = s := by
     intro s hs
     have hin : s - t ∈ Set.Ioo a b := hshiftmem s hs
@@ -1195,7 +1195,7 @@ theorem reach_extend {q₀ : ConjEtale f Y} {ℓ : ℝ} (hℓpos : 0 < ℓ)
       · intro u hu; exact ⟨by linarith [hu.1], by linarith [hu.2]⟩
       · intro u hu
         show (if u ≤ v₀ - n then σL u else _) = σL u
-        rw [if_pos hu.2]
+        rw [ite_eq_left hu.2]
     have hgIM : ContinuousOn (fun u => if u ≤ v₀ - n then σL u else
         if u ≤ v₀ + n then σ u else σR u) (Set.Icc (v₀ - n) (v₀ + n)) := by
       refine hσcont.congr ?_
@@ -1203,8 +1203,8 @@ theorem reach_extend {q₀ : ConjEtale f Y} {ℓ : ℝ} (hℓpos : 0 < ℓ)
       show (if u ≤ v₀ - n then σL u else if u ≤ v₀ + n then σ u else σR u) = σ u
       by_cases hle : u ≤ v₀ - n
       · have hueq : u = v₀ - n := le_antisymm hle hu.1
-        rw [if_pos hle, hueq, hσLq]
-      · rw [if_neg hle, if_pos hu.2]
+        rw [ite_eq_left hle, hueq, hσLq]
+      · rw [ite_eq_right hle, ite_eq_left hu.2]
     have hgIR : ContinuousOn (fun u => if u ≤ v₀ - n then σL u else
         if u ≤ v₀ + n then σ u else σR u) (Set.Icc (v₀ + n) (v₀ + (n + ℓ / 2))) := by
       refine (hσRcont.mono ?_).congr ?_
@@ -1214,34 +1214,34 @@ theorem reach_extend {q₀ : ConjEtale f Y} {ℓ : ℝ} (hℓpos : 0 < ℓ)
         have hle : ¬ u ≤ v₀ - n := by push Not; linarith [hu.1]
         by_cases hle2 : u ≤ v₀ + n
         · have hueq : u = v₀ + n := le_antisymm hle2 hu.1
-          rw [if_neg hle, if_pos hle2, hueq, hσRq]
-        · rw [if_neg hle, if_neg hle2]
+          rw [ite_eq_right hle, ite_eq_left hle2, hueq, hσRq]
+        · rw [ite_eq_right hle, ite_eq_right hle2]
     exact (hgIL.union_of_isClosed hgIM isClosed_Icc isClosed_Icc).union_of_isClosed
       hgIR (isClosed_Icc.union isClosed_Icc) isClosed_Icc
   · -- evIm ∘ section = id
     intro u hu
     show evIm (if u ≤ v₀ - n then σL u else if u ≤ v₀ + n then σ u else σR u) = u
     by_cases hle : u ≤ v₀ - n
-    · rw [if_pos hle]
+    · rw [ite_eq_left hle]
       exact hσLev u ⟨by linarith [hu.1], by linarith⟩
-    · rw [if_neg hle]
+    · rw [ite_eq_right hle]
       by_cases hle2 : u ≤ v₀ + n
-      · rw [if_pos hle2]; push Not at hle; exact hσev u ⟨le_of_lt hle, hle2⟩
-      · rw [if_neg hle2]; push Not at hle2; exact hσRev u ⟨by linarith, by linarith [hu.2]⟩
+      · rw [ite_eq_left hle2]; push Not at hle; exact hσev u ⟨le_of_lt hle, hle2⟩
+      · rw [ite_eq_right hle2]; push Not at hle2; exact hσRev u ⟨by linarith, by linarith [hu.2]⟩
   · -- projection lands in `C`
     intro u hu
     show ConjEtale.proj (if u ≤ v₀ - n then σL u else if u ≤ v₀ + n then σ u else σR u)
       ∈ connectedComponentIn (frontier V) x₀
     by_cases hle : u ≤ v₀ - n
-    · rw [if_pos hle]
+    · rw [ite_eq_left hle]
       exact hσLproj u ⟨by linarith [hu.1], by linarith⟩
-    · rw [if_neg hle]
+    · rw [ite_eq_right hle]
       by_cases hle2 : u ≤ v₀ + n
-      · rw [if_pos hle2]; push Not at hle; exact hσproj u ⟨le_of_lt hle, hle2⟩
-      · rw [if_neg hle2]; push Not at hle2; exact hσRproj u ⟨by linarith, by linarith [hu.2]⟩
+      · rw [ite_eq_left hle2]; push Not at hle; exact hσproj u ⟨le_of_lt hle, hle2⟩
+      · rw [ite_eq_right hle2]; push Not at hle2; exact hσRproj u ⟨by linarith, by linarith [hu.2]⟩
   · -- value at `v₀`
     show (if v₀ ≤ v₀ - n then σL v₀ else if v₀ ≤ v₀ + n then σ v₀ else σR v₀) = q₀
-    rw [if_neg (by linarith), if_pos (by linarith)]; exact hσv₀
+    rw [ite_eq_right (by linarith), ite_eq_left (by linarith)]; exact hσv₀
 
 include hVo hdich hfc hchart hYo hCY in
 /-- **Reachability at every radius (C2).**  Through `q₀` there is, for every radius
@@ -1784,7 +1784,10 @@ theorem exists_periodic_param_aux (hVcl : IsCompact (closure V))
     apply hne12
     rw [← hu₁, ← hu₂, hconst u₁, hconst u₂]
   -- G is cyclic with positive generator t₀
-  obtain ⟨g, hGg⟩ := (AddSubgroup.dense_or_cyclic G).resolve_left hnotdense
+  obtain ⟨g, hGg⟩ : ∃ g : ℝ, G = AddSubgroup.closure {g} := by
+    obtain ⟨g, hg⟩ := G.isAddCyclic_iff_exists_zmultiples_eq_top.mp
+      ((AddSubgroup.dense_or_isCyclic G).resolve_left hnotdense)
+    exact ⟨g, by rw [← hg, AddSubgroup.zmultiples_eq_closure]⟩
   have hgne : g ≠ 0 := by
     rintro rfl
     obtain ⟨r, hrG, hrne⟩ := hGne

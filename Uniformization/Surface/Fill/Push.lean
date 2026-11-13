@@ -290,8 +290,8 @@ theorem exists_push_of_chart [T2Space X] {V : Set X} (hVo : IsOpen V)
     · have hnotcb : ψ x ∉ Metric.closedBall q (ρ/2) := fun hcb => hxC ⟨ψ x, hcb, hWli x hxW⟩
       have hd : ρ/2 ≤ dist (ψ x) q := by
         rw [Metric.mem_closedBall] at hnotcb; exact (not_le.mp hnotcb).le
-      simp only [hg0, if_pos hxW]; rw [pushz, bump_eq_zero hρ hd]; simp [hWli x hxW]
-    · simp only [hg0, if_neg hxW]
+      simp only [hg0, ite_eq_left hxW]; rw [pushz, bump_eq_zero hρ hd]; simp [hWli x hxW]
+    · simp only [hg0, ite_eq_right hxW]
   have hF1onW : ContinuousOn (fun x => ψ.symm (pushz q ρ δ c (ψ x))) W := by
     have hψW : ContinuousOn ψ W := ψ.continuousOn.mono hWsource
     have hpush : ContinuousOn (fun x => pushz q ρ δ c (ψ x)) W :=
@@ -304,7 +304,7 @@ theorem exists_push_of_chart [T2Space X] {V : Set X} (hVo : IsOpen V)
     intro x
     by_cases hx : x ∈ W
     · have heq : g₀ =ᶠ[nhds x] (fun y => ψ.symm (pushz q ρ δ c (ψ y))) := by
-        filter_upwards [hWopen.mem_nhds hx] with y hy; simp only [hg0, if_pos hy]
+        filter_upwards [hWopen.mem_nhds hx] with y hy; simp only [hg0, ite_eq_left hy]
       exact (hF1onW.continuousAt (hWopen.mem_nhds hx)).congr heq.symm
     · have hxC : x ∈ Cᶜ := fun h => hx (hCW h)
       have heq : g₀ =ᶠ[nhds x] id := by
@@ -314,31 +314,31 @@ theorem exists_push_of_chart [T2Space X] {V : Set X} (hVo : IsOpen V)
   · intro x hxV
     by_cases hxW : x ∈ W
     · show g₀ x ∈ V
-      simp only [hg0, if_pos hxW]
+      simp only [hg0, ite_eq_left hxW]
       rw [hWdich _ (hg1 x hxW), hfpush x hxW]
       have h1 : c < f x := (hWdich x hxW).mp hxV
       have h2 : 0 ≤ bump q ρ (ψ x) * defic δ c (ψ x) := mul_nonneg (bump_nonneg _) (defic_nonneg _)
       linarith
-    · show g₀ x ∈ V; simp only [hg0, if_neg hxW]; exact hxV
+    · show g₀ x ∈ V; simp only [hg0, ite_eq_right hxW]; exact hxV
   · intro x hxF
     by_cases hxW : x ∈ W
     · have hfxc : f x = c := hfc x hxF
       have hrexc : (ψ x).re = c := by rw [hWre x hxW, hfxc]
       by_cases hb : bump q ρ (ψ x) = 0
       · left; show g₀ x = x
-        simp only [hg0, if_pos hxW]; rw [pushz, hb]; simp [hWli x hxW]
+        simp only [hg0, ite_eq_left hxW]; rw [pushz, hb]; simp [hWli x hxW]
       · right; show g₀ x ∈ V
-        simp only [hg0, if_pos hxW]
+        simp only [hg0, ite_eq_left hxW]
         rw [hWdich _ (hg1 x hxW), hfpush x hxW, hfxc, defic_eq_delta hδ (le_of_eq hrexc)]
         have hbpos : 0 < bump q ρ (ψ x) := lt_of_le_of_ne (bump_nonneg _) (Ne.symm hb)
         nlinarith
-    · left; show g₀ x = x; simp only [hg0, if_neg hxW]
+    · left; show g₀ x = x; simp only [hg0, ite_eq_right hxW]
   · rintro x ⟨hxF, hxcore⟩
     have hxW : x ∈ W := by
       obtain ⟨w, hw, rfl⟩ := hxcore
       exact ⟨w, Metric.ball_subset_ball (by linarith) hw, rfl⟩
     show g₀ x ∈ V
-    simp only [hg0, if_pos hxW]
+    simp only [hg0, ite_eq_left hxW]
     have hfxc : f x = c := hfc x hxF
     have hb1 : bump q ρ (ψ x) = 1 := by
       obtain ⟨w, hw, hwx⟩ := hxcore
@@ -353,7 +353,7 @@ theorem exists_push_of_chart [T2Space X] {V : Set X} (hVo : IsOpen V)
     by_cases hxW : x ∈ W
     · have hneq : pushz q ρ δ c (ψ x) ≠ ψ x := by
         intro h; apply hne; show g₀ x = x
-        simp only [hg0, if_pos hxW, h]; exact hWli x hxW
+        simp only [hg0, ite_eq_left hxW, h]; exact hWli x hxW
       have hbd : bump q ρ (ψ x) * defic δ c (ψ x) ≠ 0 := by
         intro h; apply hneq; rw [pushz, h]; simp
       have hbne : bump q ρ (ψ x) ≠ 0 := fun h => hbd (by rw [h]; ring)
@@ -365,7 +365,7 @@ theorem exists_push_of_chart [T2Space X] {V : Set X} (hVo : IsOpen V)
       · have hre : (ψ x).re < c + δ := by
           by_contra hc; exact hdne (defic_eq_zero hδ.le (not_lt.mp hc))
         rw [← hWre x hxW]; exact hre
-    · exact absurd (show g₀ x = x by simp only [hg0, if_neg hxW]) hne
+    · exact absurd (show g₀ x = x by simp only [hg0, ite_eq_right hxW]) hne
 
 /-- **Straightening chart at a frontier point.**  From the germ payload
 (`hchart`) and the local dichotomy (`hdich`), each frontier point `ξ` acquires a

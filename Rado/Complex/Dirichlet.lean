@@ -56,7 +56,7 @@ private theorem poissonExtension_eq_choose (hR : 0 < R) (hf : ContinuousOn f (sp
     EqOn (poissonExtension f c R) (exists_harmonic_extension hR hf).choose (closedBall c R) := by
   intro z hz
   have hcond : 0 < R ∧ ContinuousOn f (sphere c R) := ⟨hR, hf⟩
-  simp only [poissonExtension, dif_pos hcond, if_pos hz]
+  simp only [poissonExtension, dite_eq_left hcond, ite_eq_left hz]
 
 theorem poissonExtension_continuousOn (hR : 0 < R) (hf : ContinuousOn f (sphere c R)) :
     ContinuousOn (poissonExtension f c R) (closedBall c R) :=
@@ -81,7 +81,7 @@ theorem poissonExtension_eqOn_compl (hR : 0 < R) (hf : ContinuousOn f (sphere c 
   intro z hz
   have hz' : z ∉ closedBall c R := hz
   have hcond : 0 < R ∧ ContinuousOn f (sphere c R) := ⟨hR, hf⟩
-  simp only [poissonExtension, dif_pos hcond, if_neg hz']
+  simp only [poissonExtension, dite_eq_left hcond, ite_eq_right hz']
 
 /-- Harmonic functions satisfy the mean-value property (helper; the openness
 hypothesis of `HarmonicOnNhd.meanEqOn` below is not needed). -/

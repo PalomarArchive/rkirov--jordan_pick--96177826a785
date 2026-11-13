@@ -7,7 +7,7 @@ name: Comparator
 # workspace runs `WorkspaceTest.lean`, which reads the committed `config.json`,
 # overrides `enable_nanoda := true`, and hands the result to comparator. Every
 # Solution is therefore replayed through nanoda's independent kernel, not just
-# Lean's own. That matters here: this repository is pinned to Lean v4.33.0, which
+# Lean's own. That matters here: this repository is pinned to Lean v4.35.0, which
 # carries the two mid-2026 kernel soundness fixes (leanprover/lean4 #14484 and
 # #14576, first released in v4.32.1/v4.32.2), and an independent kernel is what
 # turns "our kernel accepted it" into "two kernels accepted it".
@@ -84,14 +84,12 @@ jobs:
           set -euo pipefail
           git clone https://github.com/leanprover/lean4export.git .ci/lean4export
           cd .ci/lean4export
-          # lean4export's own v4.33.0 tag, matching this repository's toolchain.
+          # lean4export's own v4.35.0 tag, matching this repository's toolchain.
           # comparator writes Challenge.olean with the workspace toolchain and
           # reads it back with lean4export, and olean headers are version-specific,
-          # so the two must agree. While this repo was on v4.32.2 that required
-          # overwriting lean4export's lean-toolchain, because lean4export tags only
-          # minor releases and never published a v4.32.2. On v4.33.0 the tag exists
-          # and already declares v4.33.0, so no override is needed.
-          git checkout 15f6055e299ad5b89345e533cc2192f4cc00f659
+          # so the two must agree. lean4export tags only minor releases (there was
+          # never a v4.32.2), so stay on .0 releases to avoid a toolchain override.
+          git checkout 5a9a355dc6c5fd82b69058d433e2ae2e8dfbf8fe
           lake build lean4export
           echo "$PWD/.lake/build/bin" >> "$GITHUB_PATH"
 

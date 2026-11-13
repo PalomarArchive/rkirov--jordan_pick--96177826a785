@@ -896,7 +896,7 @@ lemma exists_winding_eq_one_of_cornerCross (hS : P.IsSimple)
     rw [spanning_at_lowest_band P m hlex y hlo hhi]
     exact Or.inl ⟨rfl, ne_of_gt hbc⟩
   have hsign : P.edgeSign y (m - 1) = -1 := by
-    unfold LatticePolygon.edgeSign; rw [sub_add_cancel, if_neg (not_lt.mpr (le_of_lt hlo))]
+    unfold LatticePolygon.edgeSign; rw [sub_add_cancel, ite_eq_right (not_lt.mpr (le_of_lt hlo))]
   -- `edgeThr (m-1)` strictly below every other spanning threshold
   have hmin : ∀ i ∈ P.spanningSet y, i ≠ m - 1 → P.edgeThr y (m - 1) < P.edgeThr y i := by
     intro i hiS hine

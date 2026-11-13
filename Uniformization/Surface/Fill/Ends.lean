@@ -267,7 +267,7 @@ theorem finite_ends [T2Space X] [ConnectedSpace X] {V : Set X} (hVo : IsOpen V)
   have hpS : p ∈ S := connectedComponentIn_subset _ _ hpZ
   have hpH : p ∈ Wf ξ ∩ S := ⟨hpW, hpS⟩
   have hgH : g ξ ∈ Wf ξ ∩ S := by
-    rw [hgdef]; simp only [dif_pos (htsub hξt)]; exact (hHne ξ (htsub hξt)).some_mem
+    rw [hgdef]; simp only [dite_eq_left (htsub hξt)]; exact (hHne ξ (htsub hξt)).some_mem
   -- both `p` and `g ξ` lie in the preconnected lower half ⊆ `S`
   have hHpre : IsPreconnected (Wf ξ ∩ S) := hWpre ξ (htsub hξt)
   have hHZg : Wf ξ ∩ S ⊆ connectedComponentIn S (g ξ) :=

@@ -532,8 +532,8 @@ private theorem dirichlet_lower [T2Space X] {W : Set X} (hWo : IsOpen W)
       (e.symm.continuousOn.mono (by simpa using hK₀t))).isClosed
   -- the member function
   set gstar : X → ℝ := fun x ↦ if x ∈ e.source then max 0 (Hfun (e x)) else 0 with hgstar_def
-  have hg0 : ∀ x, x ∉ e.source → gstar x = 0 := fun x hx ↦ if_neg hx
-  have hgin : ∀ x, x ∈ e.source → gstar x = max 0 (Hfun (e x)) := fun x hx ↦ if_pos hx
+  have hg0 : ∀ x, x ∉ e.source → gstar x = 0 := fun x hx ↦ ite_eq_right hx
+  have hgin : ∀ x, x ∈ e.source → gstar x = max 0 (Hfun (e x)) := fun x hx ↦ ite_eq_left hx
   have hgnn : ∀ x, 0 ≤ gstar x := by
     intro x; by_cases hx : x ∈ e.source
     · rw [hgin x hx]; exact le_max_left _ _
@@ -760,8 +760,8 @@ theorem exists_dirichlet_solution [T2Space X]
       hPF.perronSup_le (fun g hg ↦ (hPF.bounds g hg x hx).2)
     -- the rescaled solution
     set u : X → ℝ := fun x ↦ if x ∈ W then m + (M - m) * u₀ x else f x with hudef
-    have huW : ∀ x ∈ W, u x = m + (M - m) * u₀ x := fun x hx ↦ if_pos hx
-    have huFr : ∀ x ∈ frontier W, u x = f x := fun x hx ↦ if_neg (hξnotW x hx)
+    have huW : ∀ x ∈ W, u x = m + (M - m) * u₀ x := fun x hx ↦ ite_eq_left hx
+    have huFr : ∀ x ∈ frontier W, u x = f x := fun x hx ↦ ite_eq_right (hξnotW x hx)
     have hφeq : ∀ ξ ∈ frontier W, m + (M - m) * φ ξ = f ξ := by
       intro ξ hξ
       rw [hφdef]

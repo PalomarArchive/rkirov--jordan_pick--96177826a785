@@ -89,14 +89,14 @@ theorem card_up_eq_card_down (P : LatticePolygon) (y : ℝ) :
           (if y < (toReal (P.vert i)).2 then 1 else 0) := by
       intro i
       by_cases hai : (toReal (P.vert i)).2 ≤ y <;> by_cases hbi : (toReal (P.vert (i + 1))).2 ≤ y
-      · rw [if_neg fun h => absurd h.2 (not_lt.mpr hbi), if_neg fun h => absurd h.2 (not_lt.mpr hai),
-          if_neg (not_lt.mpr hbi), if_neg (not_lt.mpr hai)]
-      · rw [if_pos ⟨hai, not_le.mp hbi⟩, if_neg fun h => absurd h.1 hbi,
-          if_pos (not_le.mp hbi), if_neg (not_lt.mpr hai)]
-      · rw [if_neg fun h => absurd h.1 hai, if_pos ⟨hbi, not_le.mp hai⟩,
-          if_neg (not_lt.mpr hbi), if_pos (not_le.mp hai)]
-      · rw [if_neg fun h => absurd h.1 hai, if_neg fun h => absurd h.1 hbi,
-          if_pos (not_le.mp hbi), if_pos (not_le.mp hai)]
+      · rw [ite_eq_right fun h => absurd h.2 (not_lt.mpr hbi), ite_eq_right fun h => absurd h.2 (not_lt.mpr hai),
+          ite_eq_right (not_lt.mpr hbi), ite_eq_right (not_lt.mpr hai)]
+      · rw [ite_eq_left ⟨hai, not_le.mp hbi⟩, ite_eq_right fun h => absurd h.1 hbi,
+          ite_eq_left (not_le.mp hbi), ite_eq_right (not_lt.mpr hai)]
+      · rw [ite_eq_right fun h => absurd h.1 hai, ite_eq_left ⟨hbi, not_le.mp hai⟩,
+          ite_eq_right (not_lt.mpr hbi), ite_eq_left (not_le.mp hai)]
+      · rw [ite_eq_right fun h => absurd h.1 hai, ite_eq_right fun h => absurd h.1 hbi,
+          ite_eq_left (not_le.mp hbi), ite_eq_left (not_le.mp hai)]
         norm_num
     rw [Finset.sum_congr rfl fun i _ => per i, Finset.sum_sub_distrib]
     have reindex :
@@ -288,10 +288,10 @@ the sorted-threshold/alternation argument manipulates. -/
 lemma edgeWind_eq_indicator_up (a b : ℝ × ℝ) (y x : ℝ) (h1 : a.2 < y) (h2 : y < b.2) :
     edgeWind a b (x, y) = if x < crossThreshold a b y then 1 else 0 := by
   by_cases hx : x < crossThreshold a b y
-  · rw [if_pos hx]
+  · rw [ite_eq_left hx]
     exact (edgeWind_eq_one_iff a b (x, y)).mpr
       ⟨le_of_lt h1, h2, (cross_pos_iff_lt_threshold a b y x (by linarith)).mpr hx⟩
-  · rw [if_neg hx]
+  · rw [ite_eq_right hx]
     rcases edgeWind_mem a b (x, y) with h | h | h
     · exfalso
       have hh : y < a.2 := (edgeWind_eq_neg_one_imp a b (x, y) h).2
@@ -306,10 +306,10 @@ lemma edgeWind_eq_indicator_up (a b : ℝ × ℝ) (y x : ℝ) (h1 : a.2 < y) (h2
 lemma edgeWind_eq_indicator_down (a b : ℝ × ℝ) (y x : ℝ) (h1 : b.2 < y) (h2 : y < a.2) :
     edgeWind a b (x, y) = if x < crossThreshold a b y then -1 else 0 := by
   by_cases hx : x < crossThreshold a b y
-  · rw [if_pos hx]
+  · rw [ite_eq_left hx]
     exact (edgeWind_eq_neg_one_iff a b (x, y)).mpr
       ⟨le_of_lt h1, h2, (cross_neg_iff_lt_threshold a b y x (by linarith)).mpr hx⟩
-  · rw [if_neg hx]
+  · rw [ite_eq_right hx]
     rcases edgeWind_mem a b (x, y) with h | h | h
     · exfalso
       have hc : cross (b - a) ((x, y) - a) < 0 := ((edgeWind_eq_neg_one_iff a b (x, y)).mp h).2.2
@@ -343,8 +343,8 @@ lemma edgeWind_spanning_eq (a b : ℝ × ℝ) (x y : ℝ)
     edgeWind a b (x, y)
       = (if y < b.2 then (1 : ℤ) else -1) * (if x < crossThreshold a b y then 1 else 0) := by
   rcases h with ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · rw [if_pos h2, edgeWind_eq_indicator_up a b y x h1 h2, one_mul]
-  · rw [if_neg (not_lt.mpr (le_of_lt h1)), edgeWind_eq_indicator_down a b y x h1 h2]
+  · rw [ite_eq_left h2, edgeWind_eq_indicator_up a b y x h1 h2, one_mul]
+  · rw [ite_eq_right (not_lt.mpr (le_of_lt h1)), edgeWind_eq_indicator_down a b y x h1 h2]
     split_ifs <;> ring
 
 /-- The crossing `x` lies within the edge's `x`-extent: `(x*−a.1)(x*−b.1) ≤ 0`,
@@ -379,8 +379,8 @@ lemma edgeWind_generic (a b : ℝ × ℝ) (x y : ℝ) (ha : a.2 ≠ y) (hb : b.2
         (if y < b.2 then (1 : ℤ) else -1) * (if x < crossThreshold a b y then 1 else 0)
       else 0 := by
   by_cases hspan : (a.2 < y ∧ y < b.2) ∨ (b.2 < y ∧ y < a.2)
-  · rw [if_pos hspan]; exact edgeWind_spanning_eq a b x y hspan
-  · rw [if_neg hspan]
+  · rw [ite_eq_left hspan]; exact edgeWind_spanning_eq a b x y hspan
+  · rw [ite_eq_right hspan]
     by_contra hne
     apply hspan
     rcases edgeWind_ne_zero_imp_span a b x y hne with ⟨h1, h2⟩ | ⟨h1, h2⟩
@@ -799,10 +799,10 @@ lemma continuousAt_step (g : ℝ → ℝ) (y₀ x c : ℝ) (hg : ContinuousAt g 
     (hne : x ≠ g y₀) : ContinuousAt (fun y => if x < g y then c else (0 : ℝ)) y₀ := by
   rcases lt_or_gt_of_ne hne with h | h
   · exact continuousAt_const.congr
-      ((continuousAt_const.eventually_lt hg h).mono fun y hy => (if_pos hy).symm)
+      ((continuousAt_const.eventually_lt hg h).mono fun y hy => (ite_eq_left hy).symm)
   · exact continuousAt_const.congr
       ((hg.eventually_lt continuousAt_const h).mono fun y hy =>
-        (if_neg (not_lt.mpr (le_of_lt hy))).symm)
+        (ite_eq_right (not_lt.mpr (le_of_lt hy))).symm)
 
 /-- An **integer-valued continuous** function is locally constant: if `↑g` is
 continuous at `y₀` then `g = g y₀` near `y₀`. (Applied to `winding(x, ·)`: it
@@ -825,9 +825,9 @@ lemma eventually_step_eq (g : ℝ → ℝ) (y₀ x c : ℝ) (hg : ContinuousAt g
     ∀ᶠ y in nhds y₀, (if x < g y then c else (0 : ℝ)) = (if x < g y₀ then c else 0) := by
   rcases lt_or_gt_of_ne hne with h | h
   · filter_upwards [continuousAt_const.eventually_lt hg h] with y hy
-    rw [if_pos hy, if_pos h]
+    rw [ite_eq_left hy, ite_eq_left h]
   · filter_upwards [hg.eventually_lt continuousAt_const h] with y hy
-    rw [if_neg (not_lt.mpr (le_of_lt hy)), if_neg (not_lt.mpr (le_of_lt h))]
+    rw [ite_eq_right (not_lt.mpr (le_of_lt hy)), ite_eq_right (not_lt.mpr (le_of_lt h))]
 
 /-- **Per-edge vertical continuity (spanning up-edge).** For `a.2 < y₀ < b.2` and
 `x ≠ crossThreshold a b y₀`, the cast contribution `y ↦ edgeWind a b (x,y)` is
@@ -1538,15 +1538,15 @@ lemma sum_sign_eq_zero (P : LatticePolygon) (y : ℝ)
     have ha := hy i
     have hb := hy (i + 1)
     by_cases hup : (toReal (P.vert i)).2 < y ∧ y < (toReal (P.vert (i + 1))).2
-    · rw [if_pos (Or.inl hup), if_pos hup.2, if_pos ⟨le_of_lt hup.1, hup.2⟩,
-        if_neg (fun h => absurd h.2 (not_lt.mpr (le_of_lt hup.1)))]; ring
+    · rw [ite_eq_left (Or.inl hup), ite_eq_left hup.2, ite_eq_left ⟨le_of_lt hup.1, hup.2⟩,
+        ite_eq_right (fun h => absurd h.2 (not_lt.mpr (le_of_lt hup.1)))]; ring
     · by_cases hdn : (toReal (P.vert (i + 1))).2 < y ∧ y < (toReal (P.vert i)).2
-      · rw [if_pos (Or.inr hdn), if_neg (not_lt.mpr (le_of_lt hdn.1)),
-          if_neg (fun h => absurd h.2 (not_lt.mpr (le_of_lt hdn.1))),
-          if_pos ⟨le_of_lt hdn.1, hdn.2⟩]; ring
-      · rw [if_neg (by tauto),
-          if_neg (fun h => hup ⟨lt_of_le_of_ne h.1 ha, h.2⟩),
-          if_neg (fun h => hdn ⟨lt_of_le_of_ne h.1 hb, h.2⟩)]; ring
+      · rw [ite_eq_left (Or.inr hdn), ite_eq_right (not_lt.mpr (le_of_lt hdn.1)),
+          ite_eq_right (fun h => absurd h.2 (not_lt.mpr (le_of_lt hdn.1))),
+          ite_eq_left ⟨le_of_lt hdn.1, hdn.2⟩]; ring
+      · rw [ite_eq_right (by tauto),
+          ite_eq_right (fun h => hup ⟨lt_of_le_of_ne h.1 ha, h.2⟩),
+          ite_eq_right (fun h => hdn ⟨lt_of_le_of_ne h.1 hb, h.2⟩)]; ring
   rw [Finset.sum_congr rfl fun i _ => key i, Finset.sum_sub_distrib]
   have e : ∀ (p : ZMod P.n → Prop) (_ : DecidablePred p),
       (∑ i, (if p i then (1 : ℝ) else 0)) = ((Finset.univ.filter p).card : ℝ) := by
@@ -1597,9 +1597,9 @@ lemma integral_adjusted_term (c : Prop) [Decidable c] (s a r : ℝ) :
               - (Set.Iio r).indicator (fun _ => (1 : ℝ)) x) else 0))
     = (if c then s * (a - r) else 0) := by
   by_cases hc : c
-  · simp only [hc, if_true]
+  · simp only [hc, ite_true]
     rw [MeasureTheory.integral_const_mul, integral_Iio_indicator_sub']
-  · simp only [hc, if_false, MeasureTheory.integral_zero]
+  · simp only [hc, ite_false, MeasureTheory.integral_zero]
 
 /-- The cast winding equals a sum of **cancellation-adjusted** indicator terms
 (reference `0`): subtracting `sign·[x<0]` per edge changes nothing (their sum is
@@ -1660,9 +1660,9 @@ theorem crossSection_value (P : LatticePolygon) (y : ℝ)
     intro i _
     by_cases hsp : ((toReal (P.vert i)).2 < y ∧ y < (toReal (P.vert (i + 1))).2) ∨
         ((toReal (P.vert (i + 1))).2 < y ∧ y < (toReal (P.vert i)).2)
-    · simp only [hsp, if_true]
+    · simp only [hsp, ite_true]
       exact (integrable_Iio_indicator_sub' _ _).const_mul _
-    · simp only [hsp, if_false]
+    · simp only [hsp, ite_false]
       exact MeasureTheory.integrable_zero _ _ _
   rw [show (fun x => (P.winding (x, y) : ℝ)) = _ from
     funext fun x => winding_eq_adjusted_sum P x y hy,
@@ -1688,7 +1688,7 @@ lemma edge_term_indicator_up (a b : ℝ × ℝ) (hlt : a.2 < b.2) :
   by_cases hy : a.2 < y ∧ y < b.2
   · rw [Set.indicator_of_mem (Set.mem_Ioo.mpr hy)]
     have hspan : (a.2 < y ∧ y < b.2) ∨ (b.2 < y ∧ y < a.2) := Or.inl hy
-    rw [if_pos hspan, if_pos hy.2, one_mul]
+    rw [ite_eq_left hspan, ite_eq_left hy.2, one_mul]
   · rw [Set.indicator_of_notMem (fun h => hy (Set.mem_Ioo.mp h))]
     have hneg : ¬((a.2 < y ∧ y < b.2) ∨ (b.2 < y ∧ y < a.2)) := by
       rintro (h | h)
@@ -1705,13 +1705,13 @@ lemma edge_term_indicator_down (a b : ℝ × ℝ) (hgt : b.2 < a.2) :
   by_cases hy : b.2 < y ∧ y < a.2
   · rw [Set.indicator_of_mem (Set.mem_Ioo.mpr hy)]
     have hspan : (a.2 < y ∧ y < b.2) ∨ (b.2 < y ∧ y < a.2) := Or.inr hy
-    rw [if_pos hspan, if_neg (not_lt.mpr (le_of_lt hy.1))]; ring
+    rw [ite_eq_left hspan, ite_eq_right (not_lt.mpr (le_of_lt hy.1))]; ring
   · rw [Set.indicator_of_notMem (fun h => hy (Set.mem_Ioo.mp h))]
     have hneg : ¬((a.2 < y ∧ y < b.2) ∨ (b.2 < y ∧ y < a.2)) := by
       rintro (h | h)
       · linarith [h.1, h.2]
       · exact hy h
-    rw [if_neg hneg]
+    rw [ite_eq_right hneg]
 
 /-- **Green's theorem, per-edge `y`-integral (up-edge).** For `a.2 < b.2`, the
 cross-section term integrated over `y` gives the edge's shoelace contribution
@@ -1745,7 +1745,7 @@ lemma edge_term_y_integrable (a b : ℝ × ℝ) :
     exact (hcont.integrableOn_Icc).mono_set Set.Ioo_subset_Icc_self
   · rw [show (fun y => if (a.2 < y ∧ y < b.2) ∨ (b.2 < y ∧ y < a.2) then
         (if y < b.2 then (1 : ℝ) else -1) * crossThreshold a b y else 0) = fun _ => (0 : ℝ) from by
-      funext y; rw [if_neg (by rintro (h | h) <;> linarith [h.1, h.2])]]
+      funext y; rw [ite_eq_right (by rintro (h | h) <;> linarith [h.1, h.2])]]
     exact MeasureTheory.integrable_zero _ _ _
   · rw [edge_term_indicator_down a b hgt, MeasureTheory.integrable_indicator_iff measurableSet_Ioo]
     exact (hcont.neg.integrableOn_Icc).mono_set Set.Ioo_subset_Icc_self
@@ -1762,7 +1762,7 @@ lemma edge_y_integral (a b : ℝ × ℝ) :
   · have hfun : (fun y => if (a.2 < y ∧ y < b.2) ∨ (b.2 < y ∧ y < a.2) then
           (if y < b.2 then (1 : ℝ) else -1) * crossThreshold a b y else 0) = fun _ => (0 : ℝ) := by
       funext y
-      rw [if_neg (by rintro (h | h) <;> linarith [h.1, h.2])]
+      rw [ite_eq_right (by rintro (h | h) <;> linarith [h.1, h.2])]
     rw [hfun, MeasureTheory.integral_zero, heq]; ring
   · exact edge_y_integral_down a b hgt
 
@@ -2149,7 +2149,7 @@ lemma crossSection_band1_eq (P : LatticePolygon) (hn : P.n = 3) (ℓ : ZMod P.n)
     exact one_ne_zero
   have hab : ℓ - 1 ≠ ℓ := fun h => hone (sub_eq_self.mp h)
   rw [crossSection_value_two_spanning P y hy (ℓ - 1) ℓ hab hspan, sub_add_cancel,
-    if_neg (not_lt.mpr hL.le), if_pos hp1]
+    ite_eq_right (not_lt.mpr hL.le), ite_eq_left hp1]
   ring
 
 /-- **Cross-section value at the middle height `m = M.2`.** Passing the band-1 width
@@ -3026,11 +3026,11 @@ lemma winding_eventually_eq (P : LatticePolygon) (q₀ : ℝ × ℝ)
       bad i + bad (i + 1) = 0 → ∀ᶠ q in nhds q₀, f i q = f i q₀ := by
     intro i _ hi0
     have hbi : (toReal (P.vert i)).2 ≠ H := by
-      intro h; simp only [hbad, if_pos h] at hi0
+      intro h; simp only [hbad, ite_eq_left h] at hi0
       have hb1 : (0:ℤ) ≤ bad (i + 1) := by simp only [hbad]; split_ifs <;> norm_num
       omega
     have hbi1 : (toReal (P.vert (i + 1))).2 ≠ H := by
-      intro h; simp only [hbad, if_pos h] at hi0
+      intro h; simp only [hbad, ite_eq_left h] at hi0
       have hb0 : (0:ℤ) ≤ bad i := by simp only [hbad]; split_ifs <;> norm_num
       omega
     exact edgeWind_eventually_eq_of_not_mem_seg _ _ _
@@ -3043,7 +3043,7 @@ lemma winding_eventually_eq (P : LatticePolygon) (q₀ : ℝ × ℝ)
     by_cases hkH : (toReal (P.vert k)).2 = H
     · filter_upwards [hpair k hk hkH] with q hq _; exact hq
     · refine Filter.Eventually.of_forall (fun q hbk => ?_)
-      have : bad k = 0 := by simp only [hbad, if_neg hkH]
+      have : bad k = 0 := by simp only [hbad, ite_eq_right hkH]
       rw [this] at hbk; exact absurd hbk (by norm_num)
   have evG : ∀ᶠ q in nhds q₀, ∀ i ∈ (Finset.univ : Finset (ZMod P.n)),
       bad i + bad (i + 1) = 0 → f i q = f i q₀ := by
@@ -3075,11 +3075,11 @@ lemma winding_eventually_eq (P : LatticePolygon) (q₀ : ℝ × ℝ)
         exfalso
         have hbi : (toReal (P.vert i)).2 = H := by
           by_contra hc
-          have : bad i = 0 := by simp only [hbad, if_neg hc]
+          have : bad i = 0 := by simp only [hbad, ite_eq_right hc]
           rw [this] at hi; exact absurd hi (by norm_num)
         have hbi1 : (toReal (P.vert (i + 1))).2 = H := by
           by_contra hc
-          have : bad (i + 1) = 0 := by simp only [hbad, if_neg hc]
+          have : bad (i + 1) = 0 := by simp only [hbad, ite_eq_right hc]
           rw [this] at hi1; exact absurd hi1 (by norm_num)
         exact hnh i ⟨hbi, hbi1⟩
   -- Sum the termwise identity and reorganize by the shift `k ↦ k - 1`.
@@ -3239,7 +3239,7 @@ lemma winding_eventually_eq_full (P : LatticePolygon) (q₀ : ℝ × ℝ)
       · -- entering edge `i`: partner `i + fwd (i+1)` (a leaving edge).
         have hbi : ¬ bad i := hTF.1
         have hbi1 : bad (i + 1) := hTF.2
-        have hgi : g i = i + ((fwd (i + 1) : ℕ) : ZMod P.n) := by rw [hg]; simp only [if_pos hTF]
+        have hgi : g i = i + ((fwd (i + 1) : ℕ) : ZMod P.n) := by rw [hg]; simp only [ite_eq_left hTF]
         -- run: vertices `i+1, …, i + fwd (i+1)` are bad, `i + fwd (i+1) + 1` is not.
         set F := fwd (i + 1) with hF
         have hF1 : 1 ≤ F := by
@@ -3275,7 +3275,7 @@ lemma winding_eventually_eq_full (P : LatticePolygon) (q₀ : ℝ × ℝ)
           have hbi : bad i := hTB.1
           have hbi1 : ¬ bad (i + 1) := hTB.2
           have hgi : g i = i - ((bwd i : ℕ) : ZMod P.n) := by
-            rw [hg]; simp only [if_neg hTF, if_pos hTB]
+            rw [hg]; simp only [ite_eq_right hTF, ite_eq_left hTB]
           set B := bwd i with hB
           have hB1 : 1 ≤ B := by
             rw [Nat.one_le_iff_ne_zero]; intro h
@@ -3315,7 +3315,7 @@ lemma winding_eventually_eq_full (P : LatticePolygon) (q₀ : ℝ × ℝ)
             rw [hgi, hf]
           rw [hgf, hgf₀, hf]; simp only; linarith [hq]
         · -- non-transition edge: `g i = i`, and `f i` is locally constant (D = 0 nearby).
-          have hgi : g i = i := by rw [hg]; simp only [if_neg hTF, if_neg hTB]
+          have hgi : g i = i := by rw [hg]; simp only [ite_eq_right hTF, ite_eq_right hTB]
           rw [hgi]
           -- both endpoints same `bad` status; if both bad ⇒ horizontal (f ≡ 0); else good.
           by_cases hbi : bad i
@@ -3342,7 +3342,7 @@ lemma winding_eventually_eq_full (P : LatticePolygon) (q₀ : ℝ × ℝ)
         have hbi : ¬ bad a := hTF.1
         have hbi1 : bad (a + 1) := hTF.2
         set F := fwd (a + 1) with hFdef
-        have hga : g a = a + (F : ZMod P.n) := by rw [hg]; simp only [if_pos hTF, ← hFdef]
+        have hga : g a = a + (F : ZMod P.n) := by rw [hg]; simp only [ite_eq_left hTF, ← hFdef]
         have hF1 : 1 ≤ F := by
           rw [Nat.one_le_iff_ne_zero]; intro h
           have hs := hfwd_spec (a + 1); rw [← hFdef, h] at hs
@@ -3370,14 +3370,14 @@ lemma winding_eventually_eq_full (P : LatticePolygon) (q₀ : ℝ × ℝ)
             have he : (a + 1) + ((F - 1 - s : ℕ) : ZMod P.n) = a + (F : ZMod P.n) - (s : ZMod P.n) := by
               rw [Nat.cast_sub (by omega), Nat.cast_sub hF1]; push_cast; ring
             rw [he] at hb; exact hns hb
-        rw [hga, hg]; simp only [if_neg hTFga, if_pos hTBga, hbwdF]; ring
+        rw [hga, hg]; simp only [ite_eq_right hTFga, ite_eq_left hTBga, hbwdF]; ring
       · by_cases hTB : tBwd a
         · -- leaving edge: `g a = a - B`, an entering edge whose `fwd = B`.
           have hbi : bad a := hTB.1
           have hbi1 : ¬ bad (a + 1) := hTB.2
           set B := bwd a with hBdef
           have hga : g a = a - (B : ZMod P.n) := by
-            rw [hg]; simp only [if_neg hTF, if_pos hTB, ← hBdef]
+            rw [hg]; simp only [ite_eq_right hTF, ite_eq_left hTB, ← hBdef]
           have hB1 : 1 ≤ B := by
             rw [Nat.one_le_iff_ne_zero]; intro h
             have hs := hbwd_spec a; rw [← hBdef, h] at hs
@@ -3401,8 +3401,8 @@ lemma winding_eventually_eq_full (P : LatticePolygon) (q₀ : ℝ × ℝ)
                   = a - (B : ZMod P.n) + 1 + (s : ZMod P.n) := by
                 rw [Nat.cast_sub (by omega), Nat.cast_sub hB1]; push_cast; ring
               rw [he] at hb; exact hns hb
-          rw [hga, hg]; simp only [if_pos hTFga, hfwdB]; ring
-        · rw [hg]; simp only [if_neg hTF, if_neg hTB]
+          rw [hga, hg]; simp only [ite_eq_left hTFga, hfwdB]; ring
+        · rw [hg]; simp only [ite_eq_right hTF, ite_eq_right hTB]
     -- Assemble via `Finset.sum_involution` on the difference `D`.
     filter_upwards [hpair] with q hq
     have hsum : (∑ i, (f i q - f i q₀)) = 0 := by

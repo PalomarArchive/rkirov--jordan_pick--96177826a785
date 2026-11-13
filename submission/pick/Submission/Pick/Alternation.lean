@@ -63,15 +63,15 @@ lemma sum_edgeSign_spanning_eq_zero (y : ℝ) (hy : ∀ i, (toReal (P.vert i)).2
     have ha := hy i
     have hb := hy (i + 1)
     by_cases hup : (toReal (P.vert i)).2 < y ∧ y < (toReal (P.vert (i + 1))).2
-    · rw [if_pos (Or.inl hup), if_pos hup.2, if_pos ⟨le_of_lt hup.1, hup.2⟩,
-        if_neg (fun h => absurd h.1 (not_le.mpr hup.2))]; ring
+    · rw [ite_eq_left (Or.inl hup), ite_eq_left hup.2, ite_eq_left ⟨le_of_lt hup.1, hup.2⟩,
+        ite_eq_right (fun h => absurd h.1 (not_le.mpr hup.2))]; ring
     · by_cases hdn : (toReal (P.vert (i + 1))).2 < y ∧ y < (toReal (P.vert i)).2
-      · rw [if_pos (Or.inr hdn), if_neg (not_lt.mpr (le_of_lt hdn.1)),
-          if_neg (fun h => absurd h.1 (not_le.mpr hdn.2)),
-          if_pos ⟨le_of_lt hdn.1, hdn.2⟩]; ring
-      · rw [if_neg (by tauto)]
-        rw [if_neg (fun h => hup ⟨lt_of_le_of_ne h.1 ha, h.2⟩),
-          if_neg (fun h => hdn ⟨lt_of_le_of_ne h.1 hb, h.2⟩)]
+      · rw [ite_eq_left (Or.inr hdn), ite_eq_right (not_lt.mpr (le_of_lt hdn.1)),
+          ite_eq_right (fun h => absurd h.1 (not_le.mpr hdn.2)),
+          ite_eq_left ⟨le_of_lt hdn.1, hdn.2⟩]; ring
+      · rw [ite_eq_right (by tauto)]
+        rw [ite_eq_right (fun h => hup ⟨lt_of_le_of_ne h.1 ha, h.2⟩),
+          ite_eq_right (fun h => hdn ⟨lt_of_le_of_ne h.1 hb, h.2⟩)]
         ring
   rw [Finset.sum_congr rfl fun i _ => per i, Finset.sum_sub_distrib]
   have e1 : (∑ i, if (toReal (P.vert i)).2 ≤ y ∧ y < (toReal (P.vert (i + 1))).2 then (1:ℤ) else 0)
@@ -102,7 +102,7 @@ lemma winding_eq_sum_spanning (x y : ℝ) (hy : ∀ i, (toReal (P.vert i)).2 ≠
   by_cases hsp : ((toReal (P.vert i)).2 < y ∧ y < (toReal (P.vert (i + 1))).2) ∨
       ((toReal (P.vert (i + 1))).2 < y ∧ y < (toReal (P.vert i)).2) <;>
     by_cases hx : x < crossThreshold (toReal (P.vert i)) (toReal (P.vert (i + 1))) y <;>
-    simp only [hsp, hx, and_true, and_false, if_true, if_false,
+    simp only [hsp, hx, and_true, and_false, ite_true, ite_false,
       mul_one, mul_zero]
 
 end Pick

@@ -151,6 +151,11 @@ theorem circleIntegral_logDeriv_eq_finsum_analyticOrderNatAdd {f : ℂ → ℂ} 
     intro z hz
     conv_lhs => rw [hfg]
     simp only [smul_eq_mul]
+    -- Lean 4.35 matches `rw` patterns reducibly, so put the function in the `F * G` /
+    -- `∏ i ∈ s, F i` shape `logDeriv_mul` / `logDeriv_prod` are stated for.
+    rw [show (fun z ↦ (∏ x ∈ t, (z - x) ^ analyticOrderNatAt f x) * g z) =
+        (∏ x ∈ t, fun z ↦ (z - x) ^ analyticOrderNatAt f x) * g by
+      ext; simp [Finset.prod_apply]]
     rw [logDeriv_mul, logDeriv_prod]
     · congr 1
       refine Finset.sum_congr rfl fun w hw ↦ ?_
@@ -161,7 +166,7 @@ theorem circleIntegral_logDeriv_eq_finsum_analyticOrderNatAdd {f : ℂ → ℂ} 
       exact hne z hz w hw
     · intros
       fun_prop
-    · rw [Finset.prod_ne_zero_iff]
+    · rw [Finset.prod_apply, Finset.prod_ne_zero_iff]
       exact fun w hw ↦ pow_ne_zero _ (hne z hz w hw)
     · exact hg₀ z (sphere_subset_closedBall hz)
     · fun_prop

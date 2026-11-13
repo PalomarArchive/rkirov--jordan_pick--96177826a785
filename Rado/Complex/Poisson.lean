@@ -401,7 +401,7 @@ theorem exists_harmonic_extension {c : ℂ} {R : ℝ} (hR : 0 < R) {f : ℂ → 
       have heqv : (fun w ↦ (schwarzIntegral f c R w).re) =ᶠ[𝓝 x]
           (fun w ↦ if w ∈ ball c R then (schwarzIntegral f c R w).re else f w) := by
         filter_upwards [isOpen_ball.mem_nhds hxball] with y hy
-        rw [if_pos hy]
+        rw [ite_eq_left hy]
       exact (hS_cont.congr heqv).continuousWithinAt
     · -- boundary point
       have hxsph : x ∈ sphere c R := mem_sphere.2 heq2
@@ -415,13 +415,13 @@ theorem exists_harmonic_extension {c : ℂ} {R : ℝ} (hR : 0 < R) {f : ℂ → 
         have heqv : (fun w ↦ (schwarzIntegral f c R w).re) =ᶠ[𝓝[ball c R] x]
             (fun w ↦ if w ∈ ball c R then (schwarzIntegral f c R w).re else f w) := by
           filter_upwards [self_mem_nhdsWithin] with y hy
-          rw [if_pos hy]
+          rw [ite_eq_left hy]
         have h2 := h1.congr' heqv
         show Filter.Tendsto
           (fun w ↦ if w ∈ ball c R then (schwarzIntegral f c R w).re else f w)
           (𝓝[ball c R] x)
           (𝓝 (if x ∈ ball c R then (schwarzIntegral f c R x).re else f x))
-        rw [if_neg hxnb]
+        rw [ite_eq_right hxnb]
         exact h2
       · -- approach along the sphere: the function agrees with `f` there
         apply (hf x hxsph).congr
@@ -431,8 +431,8 @@ theorem exists_harmonic_extension {c : ℂ} {R : ℝ} (hR : 0 < R) {f : ℂ → 
             rw [mem_sphere] at hy
             rw [hy]
             exact lt_irrefl R
-          exact if_neg hynb
-        · exact if_neg hxnb
+          exact ite_eq_right hynb
+        · exact ite_eq_right hxnb
   · -- harmonicity on the open ball
     intro x hx
     have hxan : AnalyticAt ℂ (schwarzIntegral f c R) x :=
@@ -440,7 +440,7 @@ theorem exists_harmonic_extension {c : ℂ} {R : ℝ} (hR : 0 < R) {f : ℂ → 
     have heqv : (fun w ↦ if w ∈ ball c R then (schwarzIntegral f c R w).re else f w)
         =ᶠ[𝓝 x] (fun w ↦ (schwarzIntegral f c R w).re) := by
       filter_upwards [isOpen_ball.mem_nhds hx] with y hy
-      exact if_pos hy
+      exact ite_eq_left hy
     exact (harmonicAt_congr_nhds heqv).2 hxan.harmonicAt_re
   · -- boundary values
     intro z hz
@@ -449,6 +449,6 @@ theorem exists_harmonic_extension {c : ℂ} {R : ℝ} (hR : 0 < R) {f : ℂ → 
       rw [mem_sphere] at hz
       rw [hz]
       exact lt_irrefl R
-    exact if_neg hznb
+    exact ite_eq_right hznb
 
 end Rado

@@ -962,7 +962,7 @@ lemma crossSection_unique_lowest (P : LatticePolygon) (m : ZMod P.n)
   have hm1ne : (toReal (P.vert (m + 1))).2 ≠ (toReal (P.vert m)).2 := ne_of_gt hbc
   have hsign2 : y < (toReal (P.vert (m + 1))).2 :=
     lowest_band_above_of_ne_min P m hlex y hhi (m + 1) hm1ne
-  rw [if_neg hsign1, if_pos hsign2]
+  rw [ite_eq_right hsign1, ite_eq_left hsign2]
   simp only [LatticePolygon.edgeThr, sub_add_cancel]
   ring
 

@@ -572,11 +572,11 @@ theorem exists_retraction_onto_closure [T2Space X] [ConnectedSpace X]
     fun Z => if hZ : Z ∈ Ends then (hcollapse Z hZ).choose else ContinuousMap.id X with hHdef
   have hHid : ∀ Z ∈ Ends, ∀ y ∉ Z, H Z y = y := by
     intro Z hZ y hy
-    simp only [hHdef, dif_pos hZ]
+    simp only [hHdef, dite_eq_left hZ]
     exact (hcollapse Z hZ).choose_spec.1 y hy
   have hHmap : ∀ Z ∈ Ends, ∀ y ∈ Z, H Z y ∈ closure V := by
     intro Z hZ y hy
-    simp only [hHdef, dif_pos hZ]
+    simp only [hHdef, dite_eq_left hZ]
     exact (hcollapse Z hZ).choose_spec.2 y hy
   -- The list of (collapse, end) pairs.
   set l : List (C(X, X) × Set X) := hEfin.toFinset.toList.map (fun Z => (H Z, Z)) with hl
