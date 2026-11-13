@@ -36,8 +36,8 @@ project:
 repository:
   role: "substantive-development"
   # The substantive development is JordanPick/PicksTheorem/ in this repository.
-  # submission/pick/ is a thin Challenge/Solution workspace vendored from it by
-  # submission/bundle-engine.sh so it compiles against Mathlib alone.
+  # submission/pick/ is a thin Challenge/Solution workspace that requires the root
+  # package by path and imports the library directly.
 
 classification:
   # Classifies the submitted result — Pick's theorem — and nothing else here.
@@ -86,7 +86,7 @@ sources:
     author_endorsement: "not-contacted"
     note: >
       Supplies the discrete-angle-weight device used on the count side: `latWeight` in
-      Submission/Weight.lean is that paper's `dang`, and `latWeightSum` plays the role of its
+      JordanPick/PicksTheorem/Weight.lean is that paper's `dang`, and `latWeightSum` plays the role of its
       `Welp`. The per-edge identity is proved independently here, by a column decomposition
       rather than a four-box partition with a reflection involution — see the Weight.lean
       module header. This paper is also a prior Lean formalization and is recorded again under
@@ -161,10 +161,10 @@ status:
       literature_dependencies: []
       note: >
         Mathlib's `Polygon`, the topological interior, and no orientation hypothesis. Bridged
-        to LeanEval.Geometry.PicksTheorem.pick in Submission/EvalBridgeMain.lean, thence to
+        to LeanEval.Geometry.PicksTheorem.pick in JordanPick/PicksTheorem/EvalBridgeMain.lean, thence to
         Pick.pick.
     - declaration: "Pick.pick"
-      file: "Submission/Pick.lean"
+      file: "JordanPick/PicksTheorem/Pick.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: ""
@@ -174,7 +174,7 @@ status:
         Lebesgue measure of the winding interior. The submitted `pick` needs no orientation
         hypothesis; the bridge supplies it.
     - declaration: "Pick.compl_boundary_atMost_two"
-      file: "Submission/Pick.lean"
+      file: "JordanPick/PicksTheorem/Pick.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: ""
@@ -212,12 +212,12 @@ automation:
     human reading — see `review`. The Pick development is sorry-free, with no custom axioms, no
     `native_decide` or other compiled-evaluation escape hatch, and no compiler warnings; no file
     in it or in this workspace contains a `maxHeartbeats` override, so every proof elaborates
-    inside Lean's default 200k budget. The workspace is mechanically generated from the library
-    by submission/bundle-engine.sh, which rewrites module prefixes so it compiles against
-    Mathlib alone. Its one substantive edit is in Submission/EvalBridge.lean, which drops the
-    library's own copy of the eight helper definitions and takes them from ChallengeDeps
-    instead, so the Solution is built from declarations identical to the ones Challenge.lean
-    states the theorem with.
+    inside Lean's default 200k budget. The workspace contains no proof text of its own: it
+    requires the root package by path, and Solution.lean imports
+    JordanPick/PicksTheorem/EvalBridgeMain.lean and delegates to it. The eight helper
+    definitions the Solution is built from are the library's own copy in
+    JordanPick/PicksTheorem/EvalBridge.lean, byte-identical to the ones Challenge.lean states
+    the theorem with; Comparator checks that the two sets of declarations agree.
 
 fidelity:
   divergences: >
@@ -290,7 +290,7 @@ alignment:
         hypothesis; at least three vertices and simplicity are the only hypotheses.
     - source: "Polygonal Jordan curve theorem"
       lean: "Pick.compl_boundary_atMost_two"
-      module: "Submission/Pick.lean"
+      module: "JordanPick/PicksTheorem/Pick.lean"
       status: "proved"
       note: >
         The complement of a simple polygon's boundary is covered by two preconnected pieces,

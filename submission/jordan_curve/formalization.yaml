@@ -35,8 +35,8 @@ project:
 repository:
   role: "substantive-development"
   # The substantive development is JordanPick/JordanCurve.lean and JordanPick/JordanCurve/ in
-  # this repository. submission/jordan_curve/ is a thin Challenge/Solution workspace vendored
-  # from it by scripts/make_jordan_submission.sh so it compiles against Mathlib alone.
+  # this repository. submission/jordan_curve/ is a thin Challenge/Solution workspace that
+  # requires the root package by path and imports the library directly.
 
 classification:
   # Classifies the submitted result — the Jordan curve theorem — and nothing else here.
@@ -138,9 +138,9 @@ status:
       note: >
         `Nat.card (ConnectedComponents (Set.range r)ᶜ) = 2` for a continuous injection
         r : Metric.sphere (0 : EuclideanSpace ℝ (Fin 2)) 1 → EuclideanSpace ℝ (Fin 2).
-        Bridged to Submission.jordan_curve (JordanCurve.jordan_curve in the library).
+        Solution.lean delegates to JordanCurve.jordan_curve in JordanPick/JordanCurve.lean.
     - declaration: "JordanCurve.Brouwer.brouwerFPT"
-      file: "Submission/Brouwer.lean"
+      file: "JordanPick/JordanCurve/Brouwer.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: ""
@@ -177,9 +177,9 @@ automation:
     human reading — see `review`. The JordanCurve development is sorry-free, with no custom
     axioms, no `native_decide` or other compiled-evaluation escape hatch, and no compiler
     warnings; no file in it or in this workspace contains a `maxHeartbeats` override, so every
-    proof elaborates inside Lean's default 200k budget. The workspace is mechanically generated
-    from the library by scripts/make_jordan_submission.sh, which rewrites module prefixes so it
-    compiles against Mathlib alone; the proof text is otherwise the library text.
+    proof elaborates inside Lean's default 200k budget. The workspace contains no proof text of
+    its own: it requires the root package by path, and Solution.lean imports the library and
+    delegates to it.
 
 fidelity:
   divergences: >
@@ -238,7 +238,7 @@ alignment:
       note: "Bridged to JordanCurve.jordan_curve in the library."
     - source: "Brouwer fixed point theorem in dimension 2 (nonempty compact convex sets)"
       lean: "JordanCurve.Brouwer.brouwerFPT"
-      module: "Submission/Brouwer.lean"
+      module: "JordanPick/JordanCurve/Brouwer.lean"
       status: "proved"
       note: >
         Built from scratch against Mathlib, which has no Brouwer fixed point theorem at the

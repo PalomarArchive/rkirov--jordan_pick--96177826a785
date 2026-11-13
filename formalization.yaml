@@ -445,15 +445,11 @@ automation:
     so every proof behind the three submitted results elaborates inside Lean's default 200k
     budget. The unfinished Uniformization/ development, which is not submitted and is not covered
     by any claim here, does raise the limit in eleven places.
-    Each submission workspace is mechanically generated from the libraries by a checked-in
-    script — submission/bundle-engine.sh for pick, scripts/make_jordan_submission.sh and
-    scripts/make_rado_submission.sh for the other two. The scripts rewrite module prefixes so the
-    workspace compiles against Mathlib alone without importing this repository; the proof text is
-    otherwise the library text. The one substantive edit any of them makes is in
-    submission/pick/Submission/EvalBridge.lean, which drops the library's own copy of the eight
-    lean-eval helper definitions and takes them from the trusted ChallengeDeps module instead, so
-    that the Solution is built from declarations identical to the ones Challenge.lean states the
-    theorem with.
+    The submission workspaces contain no proof text of their own: each requires the root package
+    by path, and its Solution.lean imports the library and delegates to it. For pick, the eight
+    lean-eval helper definitions the Solution is built from are the library's own copy in
+    JordanPick/PicksTheorem/EvalBridge.lean, byte-identical to the ones Challenge.lean states the
+    theorem with; Comparator checks that the two sets of declarations agree.
 
 fidelity:
   divergences: >

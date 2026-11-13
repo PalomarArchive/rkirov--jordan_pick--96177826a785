@@ -31,8 +31,8 @@ from Pick/Jordan: Perron's method on an explicit two-disk configuration
 produces a nonconstant harmonic function; the étale space of its
 harmonic-conjugate germs has an evaluation map with discrete fibers; the
 Poincaré–Volterra lemma plus descent give second countability. Plan and
-module map: `Rado/PLAN.md`; submission workspace:
-`submission/rado_riemannSurface/` (`scripts/make_rado_submission.sh`).
+module map: `Rado/PLAN.md`; comparator workspace:
+`submission/rado_riemannSurface/`.
 
 ## Approach
 
@@ -108,15 +108,16 @@ JordanPick/PicksTheorem/
   Pick/ Reductions Alternation Corners BoundaryArcs Slab Routing EarClip
   Pick.lean                                    -- the JCT + ear-clipping + Pick.pick
   EvalBridge*                                  -- the bridge to the lean-eval statement
-submission/                                    -- self-contained lean-eval submission scaffold
+submission/                                    -- comparator workspaces (one per result)
 ```
 
-## lean-eval submission
+## Comparator workspaces
 
-`submission/` holds a turnkey scaffold for the lean-eval Pick problem:
-`bundle-engine.sh` bundles the engine + bridge into a self-contained
-`Submission/Engine/` tree (no external project import), and `README.md` there
-documents the assembly. See it for the (logistics-only) remaining steps.
+`submission/` holds one comparator workspace per result (`pick`,
+`jordan_curve`, `rado_riemannSurface`). Each one pairs the lean-eval statement
+(`Challenge.lean`) with a `Solution.lean` that imports this repository's
+libraries by path. CI checks them with comparator and the nanoda kernel; see
+`submission/README.md`.
 
 ## Notes
 

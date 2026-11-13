@@ -242,10 +242,11 @@ Compact-surface statements need adapting.
 
 ## Submission mechanics
 
-Same as Radó: bundle a workspace with `Submission.lean` declaring the theorem;
-comparator restricts to `propext, Quot.sound, Classical.choice`. See
-`generated/uniformization/` in `leanprover/lean-eval` and
-`scripts/make_rado_submission.sh`. Note `uniformization_key`'s manifest
+Same as Radó: add a comparator workspace under `submission/` whose
+`Solution.lean` requires the root package by path and delegates to the
+library; comparator restricts to `propext, Quot.sound, Classical.choice`. See
+`generated/uniformization/` in `leanprover/lean-eval` for the statement, and
+`submission/rado_riemannSurface/` for the workspace pattern. Note `uniformization_key`'s manifest
 (`manifests/problems/uniformization_key.toml`, in the vendored diff) — once PR
 #473 lands, the problem id is `uniformization_key`, module
 `LeanEval.Geometry.Uniformization`, hole `uniformization_key`.

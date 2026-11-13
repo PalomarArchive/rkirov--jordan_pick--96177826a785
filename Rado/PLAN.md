@@ -81,8 +81,8 @@ closed annuli. Let `Y := X ∖ (K₀ ∪ K₁)`, open, connected, nonempty.
 
 **STATUS (2026-07-10): COMPLETE.** All modules sorry-free;
 `#print axioms rado_riemannSurface = [propext, Classical.choice, Quot.sound]`.
-Submission workspace: `submission/rado_riemannSurface/`
-(regenerate with `scripts/make_rado_submission.sh`).
+Comparator workspace: `submission/rado_riemannSurface/` (its `Solution.lean`
+imports `Rado/` by path; nothing to regenerate).
 
 | file | content | status |
 |---|---|---|
@@ -125,12 +125,11 @@ Estimated total ≈ 3–5k LOC. Highest-risk items: Poisson boundary continuity
 (1), subharmonic gluing bookkeeping (2), étale-space topology (6). Pure
 topology (7, 8) is low-risk and independent — good parallel work.
 
-## Submission mechanics (when sorry-free)
+## Verification mechanics
 
-Bundle into a workspace `rado_riemannSurface/` with `lakefile.toml`
-(`name = "rado_riemannSurface"`), `Submission.lean` declaring
-`Submission.rado_riemannSurface`, helpers under `Submission/`; submit via
-issue at `leanprover/lean-eval` (template `submit.yml`). Comparator rejects
-any axiom beyond `propext, Quot.sound, Classical.choice`. See
-`reference/rado/harness/` and `scripts/make_jordan_submission.sh` for the
-prior bundling pattern.
+`submission/rado_riemannSurface/` is a comparator workspace: the lean-eval
+`Challenge.lean` plus a `Solution.lean` that requires the root package by path
+and delegates to `Rado.secondCountableTopology_of_riemannSurface`. Comparator
+rejects any axiom beyond `propext, Quot.sound, Classical.choice`. (It was
+originally submitted to lean-eval as a vendored `Submission/` bundle; that
+bundle and its generator script are gone.)

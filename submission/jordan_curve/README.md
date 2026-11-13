@@ -9,17 +9,15 @@ Jordan curve theorem
 - Source: C. Jordan, *Cours d'analyse* (1887, 2nd ed.; first statement and a famously gap-laden proof). The first rigorous proof is by O. Veblen, *Theory on plane curves in non-metrical analysis situs*, Trans. AMS 6 (1905). Listed as §48 in O. Knill, *Some Fundamental Theorems in Mathematics* (https://people.math.harvard.edu/~knill/graphgeometry/papers/fundamental.pdf). Formalized in Mizar (Korniłowicz et al., 2005) and HOL Light (Hales, 2007); not in Lean or Coq mathlib-equivalents.
 - Informal solution: Modern proofs use either singular homology of the complement (Alexander duality H̃_0(ℝ² ∖ C) ≅ H̃¹(S¹) = ℤ giving exactly two components) or planar combinatorics (approximate by polygonal Jordan curves, use winding-number parity to define inside/outside, transfer to the continuous curve via uniform convergence).
 
-Do not modify `Challenge.lean` or `Solution.lean`. Those files are part of the
-trusted benchmark and fixed by the repository.
+## Workspace layout
 
-Write your solution in `Submission.lean` and any additional local modules under
-`Submission/`.
+This is a Comparator workspace, not a lean-eval submission. `Challenge.lean`
+holds the problem statement exactly as lean-eval posed it. `Solution.lean`
+restates it and proves it by delegating to the library in the root package,
+which `lakefile.toml` requires by path (`../..`). There is no vendored copy of
+the proof.
 
-Participants may use Mathlib freely. Any helper code not already available in
-Mathlib must be inlined into the submission workspace.
-
-Multi-file submissions are allowed through `Submission.lean` and additional local
-modules under `Submission/`.
-
-`lake test` runs comparator for this problem. The command expects a comparator
-binary in `PATH`, or in the `COMPARATOR_BIN` environment variable.
+`lake build && lake test` builds both files and runs comparator (with the
+nanoda kernel forced on) via `WorkspaceTest.lean` and `config.json`. The command
+expects a `comparator` binary in `PATH`, or in the `COMPARATOR_BIN` environment
+variable. CI runs this in `.github/workflows/comparator.yml`.

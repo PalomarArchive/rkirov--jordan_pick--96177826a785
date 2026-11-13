@@ -1,6 +1,6 @@
 name = "jordan_curve"
 testDriver = "workspace_test"
-defaultTargets = ["Challenge", "Solution", "Submission"]
+defaultTargets = ["Challenge", "Solution"]
 
 [leanOptions]
 autoImplicit = false
@@ -10,6 +10,11 @@ name = "mathlib"
 git = "https://github.com/leanprover-community/mathlib4"
 rev = "56a005855ea17e0b0958f73ec801ae140b0a1679"
 
+# The proof itself: the root jordan_pick package (its JordanPick / Rado libraries).
+[[require]]
+name = "jordan_pick"
+path = "../.."
+
 [[lean_lib]]
 name = "Challenge"
 roots = ["Challenge"]
@@ -17,10 +22,6 @@ roots = ["Challenge"]
 [[lean_lib]]
 name = "Solution"
 roots = ["Solution"]
-
-[[lean_lib]]
-name = "Submission"
-roots = ["Submission"]
 
 [[lean_exe]]
 name = "workspace_test"

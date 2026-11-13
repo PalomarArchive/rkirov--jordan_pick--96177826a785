@@ -45,8 +45,8 @@ project:
 repository:
   role: "substantive-development"
   # The substantive development is Rado/ in this repository. submission/rado_riemannSurface/
-  # is a thin Challenge/Solution workspace that re-exposes it to Comparator, vendored from
-  # Rado/ by scripts/make_rado_submission.sh so it compiles against Mathlib alone.
+  # is a thin Challenge/Solution workspace that re-exposes it to Comparator; it requires the
+  # root package by path and imports Rado/ directly.
 
 classification:
   # Classifies the submitted result — Radó's theorem — and nothing else in the repository.
@@ -180,9 +180,9 @@ status:
                                            # assumed from the literature
       note: >
         Bridged to Rado.secondCountableTopology_of_riemannSurface in
-        Submission/Surface/Assembly.lean (Rado/Surface/Assembly.lean in the library).
+        Rado/Surface/Assembly.lean.
     - declaration: "isManifold_omega_of_one"
-      file: "Submission/Surface/HolomorphicCompat.lean"
+      file: "Rado/Surface/HolomorphicCompat.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: ""
@@ -192,21 +192,21 @@ status:
         the Riemann-surface hypothesis: over ℂ, `C^1` chart compatibility implies analytic
         compatibility. See `fidelity.definitions`.
     - declaration: "Rado.poincare_volterra"
-      file: "Submission/Topology/PoincareVolterra.lean"
+      file: "Rado/Topology/PoincareVolterra.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: ""
       literature_dependencies: []
       note: "Forster 23.2, proved from scratch; the counting step of the proof."
     - declaration: "Rado.exists_harmonic_extension"
-      file: "Submission/Complex/Poisson.lean"
+      file: "Rado/Complex/Poisson.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: ""
       literature_dependencies: []
       note: "Forster 22.3 (Dirichlet problem on a disk, via the Poisson kernel), from scratch."
     - declaration: "Rado.IsPerronFamily.surfaceHarmonicOn_perronSup"
-      file: "Submission/Surface/Perron.lean"
+      file: "Rado/Surface/Perron.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: ""
@@ -243,10 +243,9 @@ automation:
     custom axioms, no `native_decide` or other compiled-evaluation escape hatch, no compiler
     warnings, `autoImplicit false` throughout, and `#lint` clean. No file in Rado/ or in this
     workspace contains a `maxHeartbeats` override, so every proof elaborates inside Lean's
-    default 200k budget. The workspace is mechanically generated from Rado/ by
-    scripts/make_rado_submission.sh, which rewrites module prefixes so it compiles against
-    Mathlib alone without importing the rest of the repository; the proof text is otherwise
-    the library text.
+    default 200k budget. The workspace contains no proof text of its own: it requires the root
+    package by path, and Solution.lean imports Rado/Surface/Assembly.lean (plus
+    Rado/Surface/HolomorphicCompat.lean, so it is compiled and checked there) and delegates.
 
 fidelity:
   divergences: >
@@ -274,7 +273,7 @@ fidelity:
     `IsManifold I 0 X` is exactly a topological manifold and carries no analytic content. And
     since `1 ≤ ω`, assuming `1` is the weaker hypothesis, so proving Radó's theorem from it is
     strictly stronger than proving it from `ω`.
-    This is proved rather than asserted. Submission/Surface/HolomorphicCompat.lean contains
+    This is proved rather than asserted. Rado/Surface/HolomorphicCompat.lean contains
     `contDiffGroupoid_one_le_omega_complex` (over ℂ the `C^1` transition groupoid is contained
     in the analytic one) and `isManifold_omega_of_one` (hence any `X` satisfying the Challenge
     hypothesis is an analytic manifold). The two hypotheses are therefore equivalent here, and
@@ -332,7 +331,7 @@ alignment:
         -> descent (route A', Rado/PLAN.md).
     - source: "The surface hypothesis is holomorphic, not topological"
       lean: "isManifold_omega_of_one"
-      module: "Submission/Surface/HolomorphicCompat.lean"
+      module: "Rado/Surface/HolomorphicCompat.lean"
       status: "proved"
       note: >
         Over ℂ, `C^1` chart compatibility implies analytic compatibility, so the Challenge
@@ -340,7 +339,7 @@ alignment:
         `contDiffGroupoid_one_le_omega_complex`.
     - source: "Forster, Lectures on Riemann Surfaces §23.2 (Poincaré-Volterra lemma)"
       lean: "Rado.poincare_volterra"
-      module: "Submission/Topology/PoincareVolterra.lean"
+      module: "Rado/Topology/PoincareVolterra.lean"
       status: "proved"
       note: >
         A connected, Hausdorff, locally compact, locally connected, locally second-countable
@@ -348,14 +347,14 @@ alignment:
         second countable. Proved from scratch, not assumed.
     - source: "Forster, Lectures on Riemann Surfaces §22.3 (Dirichlet problem on a disk)"
       lean: "Rado.exists_harmonic_extension"
-      module: "Submission/Complex/Poisson.lean"
+      module: "Rado/Complex/Poisson.lean"
       status: "proved"
       note: >
         Continuous boundary data on a circle extends continuously to the closed disk and
         harmonically inside. Proved from scratch, not assumed.
     - source: "Anghel-Stan, Uniformization of Riemann surfaces revisited, Proposition 3 (Perron's principle)"
       lean: "Rado.IsPerronFamily.surfaceHarmonicOn_perronSup"
-      module: "Submission/Surface/Perron.lean"
+      module: "Rado/Surface/Perron.lean"
       status: "proved"
       note: "The upper envelope of a Perron family on a Riemann surface is harmonic."
 

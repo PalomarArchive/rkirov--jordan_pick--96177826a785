@@ -16,11 +16,6 @@ build/
 # redistributed. Keep this out of the repo.
 /reference/
 
-# Generated lean-eval submission bundle — regenerate with
-# `submission/bundle-engine.sh`. The script + README + toolchain are tracked;
-# the bundled copy of the engine is not.
-/submission/Submission/
-
 # Local build artifacts of the submission verification workspaces. Each workspace's
 # `.lake/packages` is a symlink to the root `/.lake/packages`, so all three share the
 # single Mathlib checkout instead of fetching ~7 GB apiece — they pin the same Mathlib

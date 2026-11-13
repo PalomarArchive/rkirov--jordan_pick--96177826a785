@@ -36,7 +36,7 @@ Mathlib proves `contDiffGroupoid_zero_eq : contDiffGroupoid 0 I = continuousGrou
 since `1 ≤ ω`, assuming `1` is the *weaker* hypothesis, so proving Radó's theorem from it
 is strictly stronger than proving it from `ω`.
 
-The development proves this rather than asserting it. `Submission/Surface/HolomorphicCompat.lean`
+The development proves this rather than asserting it. `Rado/Surface/HolomorphicCompat.lean`
 contains
 
 * `contDiffGroupoid_one_le_omega_complex` — over `ℂ` the `C^1` transition groupoid is
