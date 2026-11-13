@@ -411,8 +411,8 @@ an artefact of the collar encoding: in the paper the two arcs are just the two s
    `re = c` of the half-disk chart (`exists_gamma_vertical`), and the corner box
    (`corner_facts`, `Fill/TubeCorner.lean`) meets the circle exactly in `γ '' [-ε, ε]`.  The
    coordinates `sm, sp` come from Tietze (`nonempty_tubeData_of_tubeSets`). -/
-theorem exists_end_collapse [T2Space X] [ConnectedSpace X] [SimplyConnectedSpace X]
-    {V : Set X} (hVo : IsOpen V) (hVconn : IsConnected V) (hVcl : IsCompact (closure V))
+theorem exists_end_collapse_of_circleLiftsClose [T2Space X] [ConnectedSpace X]
+    (hX : CircleLiftsClose X) {V : Set X} (hVo : IsOpen V) (hVconn : IsConnected V) (hVcl : IsCompact (closure V))
     {f : X → ℝ} {c : ℝ} {A : Set X} (hAo : IsOpen A) (hfrA : frontier V ⊆ A)
     (hharm : SurfaceHarmonicOn f A)
     (hfc : ∀ ξ ∈ frontier V, f ξ = c)
@@ -425,8 +425,8 @@ theorem exists_end_collapse [T2Space X] [ConnectedSpace X] [SimplyConnectedSpace
     ∃ h : C(X, X),
       (∀ y ∉ connectedComponentIn (closure V)ᶜ x, h y = y) ∧
       (∀ y ∈ connectedComponentIn (closure V)ᶜ x, h y ∈ closure V) :=
-  exists_end_collapse_of_rayCollar hVo hVconn hVcl hAo hfrA hharm hfc hchart hdich hx
-    (nonempty_rayCollar_of_end hVo hVcl hfc hchart hdich hx hWnc)
+  exists_end_collapse_of_rayCollar_of_circleLiftsClose hX hVo hVconn hVcl hAo hfrA hharm hfc
+    hchart hdich hx (nonempty_rayCollar_of_end hVo hVcl hfc hchart hdich hx hWnc)
 
 /-- **The end-collapse retraction onto `closure V`.**  On a noncompact simply
 connected surface, a relatively compact open connected `V` with exterior-disk
@@ -437,8 +437,8 @@ retraction `r : X → X` of the whole surface onto `closure V`: `r` fixes
 This is the Anghel–Stan retraction (W7 steps L5.5–L8): collapse each complement
 end onto its frontier circle (`exists_end_collapse`), then compose the finitely
 many collapses (`finite_ends`, `compList_collapse`). -/
-theorem exists_retraction_onto_closure [T2Space X] [ConnectedSpace X]
-    [SimplyConnectedSpace X] {V : Set X} (hVo : IsOpen V) (hVconn : IsConnected V)
+theorem exists_retraction_onto_closure_of_circleLiftsClose [T2Space X] [ConnectedSpace X]
+    (hX : CircleLiftsClose X) {V : Set X} (hVo : IsOpen V) (hVconn : IsConnected V)
     (hVcl : IsCompact (closure V))
     (hVnc : ∀ x ∉ V, ¬ IsCompact (connectedComponentIn Vᶜ x))
     {f : X → ℝ} {c : ℝ} {A : Set X} (hAo : IsOpen A) (hfrA : frontier V ⊆ A)
@@ -458,8 +458,8 @@ theorem exists_retraction_onto_closure [T2Space X] [ConnectedSpace X]
       (∀ y ∉ Z, h y = y) ∧ (∀ y ∈ Z, h y ∈ closure V) := by
     rintro Z ⟨z, hz, rfl⟩
     have hzV : z ∉ V := fun hzV => hz (subset_closure hzV)
-    exact exists_end_collapse hVo hVconn hVcl hAo hfrA hharm hfc hchart hdich hz
-      (hVnc z hzV)
+    exact exists_end_collapse_of_circleLiftsClose hX hVo hVconn hVcl hAo hfrA hharm hfc hchart
+      hdich hz (hVnc z hzV)
   set H : Set X → C(X, X) :=
     fun Z => if hZ : Z ∈ Ends then (hcollapse Z hZ).choose else ContinuousMap.id X with hHdef
   have hHid : ∀ Z ∈ Ends, ∀ y ∉ Z, H Z y = y := by
@@ -505,6 +505,42 @@ theorem exists_retraction_onto_closure [T2Space X] [ConnectedSpace X]
     have hZyEnds : Zy ∈ Ends := ⟨y, hyc, rfl⟩
     have hyZy : y ∈ Zy := mem_connectedComponentIn hyc
     exact hinto y (Or.inr ⟨(H Zy, Zy), hmemZ Zy hZyEnds, hyZy⟩)
+
+/-- **The per-end collapse** on a simply connected surface: the special case
+`CircleLiftsClose X` of `exists_end_collapse_of_circleLiftsClose`. -/
+theorem exists_end_collapse [T2Space X] [ConnectedSpace X] [SimplyConnectedSpace X]
+    {V : Set X} (hVo : IsOpen V) (hVconn : IsConnected V) (hVcl : IsCompact (closure V))
+    {f : X → ℝ} {c : ℝ} {A : Set X} (hAo : IsOpen A) (hfrA : frontier V ⊆ A)
+    (hharm : SurfaceHarmonicOn f A)
+    (hfc : ∀ ξ ∈ frontier V, f ξ = c)
+    (hchart : ∀ ξ ∈ frontier V, ∃ e ∈ riemannAtlas X, ξ ∈ e.source ∧
+        ∃ F : ℂ → ℂ, AnalyticAt ℂ F (e ξ) ∧
+          (∀ᶠ z in 𝓝 (e ξ), (F z).re = f (e.symm z)) ∧ deriv F (e ξ) ≠ 0)
+    (hdich : ∀ ξ ∈ frontier V, ∀ᶠ x in 𝓝 ξ, (x ∈ V ↔ c < f x))
+    {x : X} (hx : x ∈ (closure V)ᶜ)
+    (hWnc : ¬ IsCompact (connectedComponentIn Vᶜ x)) :
+    ∃ h : C(X, X),
+      (∀ y ∉ connectedComponentIn (closure V)ᶜ x, h y = y) ∧
+      (∀ y ∈ connectedComponentIn (closure V)ᶜ x, h y ∈ closure V) :=
+  exists_end_collapse_of_circleLiftsClose circleLiftsClose_of_simplyConnected hVo hVconn hVcl hAo
+    hfrA hharm hfc hchart hdich hx hWnc
+
+/-- **The end-collapse retraction onto `closure V`** on a noncompact simply connected surface:
+the special case `CircleLiftsClose X` of `exists_retraction_onto_closure_of_circleLiftsClose`. -/
+theorem exists_retraction_onto_closure [T2Space X] [ConnectedSpace X]
+    [SimplyConnectedSpace X] {V : Set X} (hVo : IsOpen V) (hVconn : IsConnected V)
+    (hVcl : IsCompact (closure V))
+    (hVnc : ∀ x ∉ V, ¬ IsCompact (connectedComponentIn Vᶜ x))
+    {f : X → ℝ} {c : ℝ} {A : Set X} (hAo : IsOpen A) (hfrA : frontier V ⊆ A)
+    (hharm : SurfaceHarmonicOn f A)
+    (hfc : ∀ ξ ∈ frontier V, f ξ = c)
+    (hchart : ∀ ξ ∈ frontier V, ∃ e ∈ riemannAtlas X, ξ ∈ e.source ∧
+        ∃ F : ℂ → ℂ, AnalyticAt ℂ F (e ξ) ∧
+          (∀ᶠ z in 𝓝 (e ξ), (F z).re = f (e.symm z)) ∧ deriv F (e ξ) ≠ 0)
+    (hdich : ∀ ξ ∈ frontier V, ∀ᶠ x in 𝓝 ξ, (x ∈ V ↔ c < f x)) :
+    ∃ r : C(X, X), (∀ x, r x ∈ closure V) ∧ (∀ a ∈ closure V, r a = a) :=
+  exists_retraction_onto_closure_of_circleLiftsClose circleLiftsClose_of_simplyConnected hVo
+    hVconn hVcl hVnc hAo hfrA hharm hfc hchart hdich
 
 end Uniformization
 

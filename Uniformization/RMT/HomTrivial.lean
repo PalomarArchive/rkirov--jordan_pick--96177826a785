@@ -81,7 +81,7 @@ theorem liftPath_apply_one_of_exp_eq (γ : C(I, {z : ℂ // z ≠ 0})) (e e' : �
   rw [← this]
 
 /-- The endpoint of the lift of (a representative of) `ζ` starting at `e₀`. -/
-private noncomputable def windEnd (b : {z : ℂ // z ≠ 0}) (e₀ : ℂ) (he : expCovMap e₀ = b)
+noncomputable def windEnd (b : {z : ℂ // z ≠ 0}) (e₀ : ℂ) (he : expCovMap e₀ = b)
     (ζ : FundamentalGroup {z : ℂ // z ≠ 0} b) : ℂ :=
   (isCoveringMap_expCovMap.monodromy (FundamentalGroup.toPath ζ) ⟨e₀, he⟩).1
 
@@ -96,8 +96,8 @@ theorem monodromy_val_sub (ζ : Path.Homotopic.Quotient b b) (e e' : ℂ)
     (he : expCovMap e = b) (he' : expCovMap e' = b) :
     (isCoveringMap_expCovMap.monodromy ζ ⟨e', he'⟩).1 - e'
       = (isCoveringMap_expCovMap.monodromy ζ ⟨e, he⟩).1 - e := by
-  induction ζ using Quotient.ind with
-  | _ γ =>
+  induction ζ using Path.Homotopic.Quotient.ind with
+  | mk γ =>
     have hexp : Complex.exp e' = Complex.exp e := by
       have h2 : expCovMap e' = expCovMap e := by rw [he, he']
       simpa [expCovMap] using congr_arg Subtype.val h2
@@ -171,25 +171,26 @@ theorem mem_range_mapOfEq_of_windingHom_eq_zero
     (h : windingHom b e₀ he (Additive.ofMul ζ) = 0) :
     ζ ∈ (FundamentalGroup.mapOfEq ⟨expCovMap, isCoveringMap_expCovMap.continuous⟩ he).range := by
   set cov := isCoveringMap_expCovMap
-  induction ζ using Quotient.ind with
-  | _ γ =>
+  obtain ⟨ζ⟩ := ζ
+  induction ζ using Path.Homotopic.Quotient.ind with
+  | mk γ =>
     -- extract vanishing of the imaginary part of the gap
     have hpi : (2 * π) ≠ 0 := by positivity
     rw [windingHom_apply, toMul_ofMul, div_eq_zero_iff, or_iff_left hpi] at h
     -- the gap has `exp = 1`, hence both its real and imaginary parts vanish
-    have hexp1 : Complex.exp (windEnd b e₀ he ⟦γ⟧ - e₀) = 1 := by
+    have hexp1 : Complex.exp (windEnd b e₀ he (.of (.mk γ)) - e₀) = 1 := by
       rw [Complex.exp_sub]
-      have h2 : expCovMap (windEnd b e₀ he ⟦γ⟧) = expCovMap e₀ := by
+      have h2 : expCovMap (windEnd b e₀ he (.of (.mk γ))) = expCovMap e₀ := by
         rw [expCovMap_windEnd he, he]
       have h3 := congr_arg Subtype.val h2
       simp only [expCovMap_coe] at h3
       rw [h3, div_self (Complex.exp_ne_zero e₀)]
-    have hend : windEnd b e₀ he ⟦γ⟧ = e₀ := by
-      have hre : (windEnd b e₀ he ⟦γ⟧ - e₀).re = 0 := by
-        have hnorm : ‖Complex.exp (windEnd b e₀ he ⟦γ⟧ - e₀)‖ = 1 := by rw [hexp1]; simp
+    have hend : windEnd b e₀ he (.of (.mk γ)) = e₀ := by
+      have hre : (windEnd b e₀ he (.of (.mk γ)) - e₀).re = 0 := by
+        have hnorm : ‖Complex.exp (windEnd b e₀ he (.of (.mk γ)) - e₀)‖ = 1 := by rw [hexp1]; simp
         rw [Complex.norm_exp] at hnorm
         exact (Real.exp_eq_one_iff _).1 hnorm
-      have hz : windEnd b e₀ he ⟦γ⟧ - e₀ = 0 := Complex.ext hre h
+      have hz : windEnd b e₀ he (.of (.mk γ)) - e₀ = 0 := Complex.ext hre h
       linear_combination hz
     -- the lift of `γ` from `e₀` is a loop in `ℂ`
     have hΓend : cov.liftPath (γ : C(I, {z : ℂ // z ≠ 0})) e₀
@@ -207,8 +208,7 @@ theorem mem_range_mapOfEq_of_windingHom_eq_zero
           (ContinuousMap.continuous ⟨expCovMap, cov.continuous⟩)).cast he.symm he.symm = γ := by
       ext t
       exact congr_arg Subtype.val (hlift t)
-    rw [hpaths]
-    rfl
+    exact congrArg (fun q ↦ FundamentalGroup.fromPath (Path.Homotopic.Quotient.mk q)) hpaths
 
 end Complex
 
@@ -264,7 +264,9 @@ theorem exists_branch_log_of_homTrivial {X : Type*} [TopologicalSpace X] [Locall
     isCoveringMap_expCovMap.existsUnique_continuousMap_lifts_of_range_le he hrange
   have hFg : ∀ x : ↥U, Complex.exp (F x) = g ↑x := fun x ↦ by
     have := congr_fun hF x
-    simpa [expCovMap, hfC] using congr_arg Subtype.val this
+    have h2 := congr_arg Subtype.val this
+    simp only [Function.comp_apply, expCovMap_coe] at h2
+    rw [h2, hfC]; rfl
   obtain ⟨f, hf⟩ : ∃ f : X → ℂ, ∀ z : ↥U, f ↑z = F z :=
     ⟨fun z ↦ if hz : z ∈ U then F ⟨z, hz⟩ else 0, by intro z; simp⟩
   refine ⟨f, ?_, ?_⟩
@@ -317,16 +319,16 @@ theorem homTrivialSpace_of_retract {A X : Type*} [TopologicalSpace A] [Topologic
   have retr : ∀ ξ : FundamentalGroup A a,
       FundamentalGroup.mapOfEq r (hri a) (FundamentalGroup.map ι a ξ) = ξ := by
     intro ξ
-    induction ξ using Quotient.ind with
-    | _ γ =>
-      rw [show FundamentalGroup.map ι a ⟦γ⟧
+    obtain ⟨ξ⟩ := ξ
+    induction ξ using Path.Homotopic.Quotient.ind with
+    | mk γ =>
+      rw [show FundamentalGroup.map ι a (.of (.mk γ))
             = FundamentalGroup.fromPath (Path.Homotopic.Quotient.mk (γ.map ι.continuous)) from rfl,
           FundamentalGroup.mapOfEq_apply]
       have hpaths :
           ((γ.map ι.continuous).map r.continuous).cast (hri a).symm (hri a).symm = γ := by
         ext t; exact hri (γ t)
-      rw [hpaths]
-      rfl
+      exact congrArg (fun q ↦ FundamentalGroup.fromPath (Path.Homotopic.Quotient.mk q)) hpaths
   haveI := hX (ι a)
   have hfg : f.comp (FundamentalGroup.mapOfEq r (hri a)).toAdditive
       = g.comp (FundamentalGroup.mapOfEq r (hri a)).toAdditive := Subsingleton.elim _ _

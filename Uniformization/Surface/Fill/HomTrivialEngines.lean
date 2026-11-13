@@ -239,8 +239,9 @@ theorem homTrivialLoops_of_closure_push [T2Space X] {V : Set X} {f : X → ℝ} 
     rw [hzero φ, hzero ψ]
   intro χ
   obtain ⟨ζ, rfl⟩ := (Additive.ofMul (α := FundamentalGroup ↥V a)).surjective α
-  induction ζ using Quotient.ind with
-  | _ γ =>
+  obtain ⟨ζ⟩ := ζ
+  induction ζ using Path.Homotopic.Quotient.ind with
+  | mk γ =>
     -- the push fixing the loop `γ`
     set L : Set X := Set.range (fun t : I => ((γ t : ↥V) : X)) with hL
     have hLcont : Continuous (fun t : I => ((γ t : ↥V) : X)) :=
@@ -262,20 +263,19 @@ theorem homTrivialLoops_of_closure_push [T2Space X] {V : Set X} {f : X → ℝ} 
       show g v₀ = v₀
       exact hgv0
     -- the composite `(closure-push) ∘ (inclusion)` fixes the class of `γ`
-    have key : FundamentalGroup.mapOfEq Gmap hGa (FundamentalGroup.map ιmap a ⟦γ⟧) = ⟦γ⟧ := by
-      rw [show FundamentalGroup.map ιmap a ⟦γ⟧
+    have key : FundamentalGroup.mapOfEq Gmap hGa (FundamentalGroup.map ιmap a (.of (.mk γ))) = .of (.mk γ) := by
+      rw [show FundamentalGroup.map ιmap a (.of (.mk γ))
             = FundamentalGroup.fromPath (Path.Homotopic.Quotient.mk (γ.map ιmap.continuous)) from
           rfl, FundamentalGroup.mapOfEq_apply]
       have hpaths :
           ((γ.map ιmap.continuous).map Gmap.continuous).cast hGa.symm hGa.symm = γ := by
         ext t
         exact hgloop t
-      rw [hpaths]
-      rfl
+      exact congrArg (fun q ↦ FundamentalGroup.fromPath (Path.Homotopic.Quotient.mk q)) hpaths
     -- pull an arbitrary hom back along the closure-push and kill it
     haveI := hclV (ιmap a)
     have hpull : χ.comp (FundamentalGroup.mapOfEq Gmap hGa).toAdditive = 0 := Subsingleton.elim _ _
-    have hstep := DFunLike.congr_fun hpull (Additive.ofMul (FundamentalGroup.map ιmap a ⟦γ⟧))
+    have hstep := DFunLike.congr_fun hpull (Additive.ofMul (FundamentalGroup.map ιmap a (.of (.mk γ))))
     simp only [AddMonoidHom.coe_comp, Function.comp_apply, MonoidHom.coe_toAdditive,
       toMul_ofMul, AddMonoidHom.zero_apply] at hstep
     rw [key] at hstep

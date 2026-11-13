@@ -66,11 +66,12 @@ variable {A B : Type*} [TopologicalSpace A] [TopologicalSpace B]
 /-- `mapOfEq f rfl` is the plain induced map `map f x`. -/
 theorem mapOfEq_rfl (f : C(A, B)) (x : A) :
     FundamentalGroup.mapOfEq f (rfl : f x = f x) = FundamentalGroup.map f x := by
-  ext ζ
-  obtain ⟨p, rfl⟩ := Quot.exists_rep ζ
-  rw [show (Quot.mk _ p : FundamentalGroup A x) = fromPath (Path.Homotopic.Quotient.mk p) from rfl,
-    mapOfEq_apply, map_apply]
-  rfl
+  refine MonoidHom.ext fun ζ ↦ ?_
+  obtain ⟨ζ⟩ := ζ
+  induction ζ using Path.Homotopic.Quotient.ind with
+  | mk p =>
+    rw [mapOfEq_apply]
+    rfl
 
 /-- If the covering-induced map `map f x` is surjective, then `mapOfEq f h` has full range. -/
 theorem range_mapOfEq_eq_top {f : C(A, B)} {x : A} {y : B} (h : f x = y)

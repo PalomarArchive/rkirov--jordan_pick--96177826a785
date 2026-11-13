@@ -212,8 +212,13 @@ theorem crossing_data [T2Space X] {V : Set X} (hVo : IsOpen V) {f : X → ℝ} {
 /-- **Preconnected frontier of a complement end.**  Under the piece hypotheses,
 with `V` connected and the ambient space simply connected, every complement end
 `Z = connectedComponentIn (closure V)ᶜ x` has preconnected frontier.  This is the
-crossing-parity capstone (W7 step L5.4c). -/
-theorem isPreconnected_frontier_component_compl_closure [T2Space X] [SimplyConnectedSpace X]
+crossing-parity capstone (W7 step L5.4c).
+
+This is the general form: the ambient hypothesis is only `CircleLiftsClose X` (real lifts of
+circle phases along loops close up), which follows from simple connectivity or from
+hom-triviality of `π₁`. -/
+theorem isPreconnected_frontier_component_compl_closure_of_circleLiftsClose [T2Space X]
+    (hX : CircleLiftsClose X)
     {V : Set X} (hVo : IsOpen V) (hVcl : IsCompact (closure V)) (hVconn : IsConnected V)
     {f : X → ℝ} {c : ℝ}
     (hdich : ∀ ξ ∈ frontier V, ∀ᶠ x in 𝓝 ξ, (x ∈ V ↔ c < f x))
@@ -500,10 +505,27 @@ theorem isPreconnected_frontier_component_compl_closure [T2Space X] [SimplyConne
     · exact hexpZ _
     · exact hexpV _
   -- the abstract lifting engine
-  have hend := lift_endpoint_eq_of_simplyConnected P.τ.continuous L Λ.toContinuousMap hlift
+  have hend := hX P.τ.continuous L Λ.toContinuousMap hlift
   rw [show Λ.toContinuousMap 1 = liftV z₀ from Λ.target,
     show Λ.toContinuousMap 0 = liftZ z₀ from Λ.source] at hend
   rw [hZV] at hend
   linarith [hend, hπ]
+
+/-- **Preconnected frontier of a complement end.**  Under the piece hypotheses,
+with `V` connected and the ambient space simply connected, every complement end
+`Z = connectedComponentIn (closure V)ᶜ x` has preconnected frontier.  This is the
+crossing-parity capstone (W7 step L5.4c). -/
+theorem isPreconnected_frontier_component_compl_closure [T2Space X] [SimplyConnectedSpace X]
+    {V : Set X} (hVo : IsOpen V) (hVcl : IsCompact (closure V)) (hVconn : IsConnected V)
+    {f : X → ℝ} {c : ℝ}
+    (hdich : ∀ ξ ∈ frontier V, ∀ᶠ x in 𝓝 ξ, (x ∈ V ↔ c < f x))
+    (hfc : ∀ ξ ∈ frontier V, f ξ = c)
+    (hchart : ∀ ξ ∈ frontier V, ∃ e ∈ riemannAtlas X, ξ ∈ e.source ∧
+        ∃ F : ℂ → ℂ, AnalyticAt ℂ F (e ξ) ∧
+          (∀ᶠ z in 𝓝 (e ξ), (F z).re = f (e.symm z)) ∧ deriv F (e ξ) ≠ 0)
+    {x : X} (hx : x ∈ (closure V)ᶜ) :
+    IsPreconnected (frontier (connectedComponentIn (closure V)ᶜ x)) :=
+  isPreconnected_frontier_component_compl_closure_of_circleLiftsClose
+    circleLiftsClose_of_simplyConnected hVo hVcl hVconn hdich hfc hchart hx
 
 end Uniformization

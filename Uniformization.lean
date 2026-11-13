@@ -62,5 +62,11 @@ public import Uniformization.Surface.Limit
 public import Uniformization.Surface.Dichotomy
 public import Uniformization.Pi1Free
 public import Uniformization.Main
+public import Uniformization.RMT.HomTrivial
+public import Uniformization.RMT.HomTrivialRMT
+public import Uniformization.Surface.Fill.HomTrivialEngines
+public import Uniformization.Surface.PhiHomTrivial
+public import Uniformization.Surface.Fill.HomTrivialFill
+public import Uniformization.Surface.Vortex
 
 @[expose] public section

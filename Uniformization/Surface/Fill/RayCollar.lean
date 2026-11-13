@@ -515,9 +515,11 @@ preconnected — the crossing-parity capstone — and a union of whole component
 `exists_periodic_param` supplies the parametrisation; `collapse_of_rayCollar` then
 turns the ray-collar datum into the collapse.  So `exists_end_collapse` reduces to
 `hA` (the geometric construction of the cutting ray with a two-sided collar), which is
-`nonempty_rayCollar_of_end` (`Fill/EndCollapse.lean`). -/
-theorem exists_end_collapse_of_rayCollar [T2Space X] [ConnectedSpace X]
-    [SimplyConnectedSpace X] {V : Set X} (hVo : IsOpen V) (hVconn : IsConnected V)
+`nonempty_rayCollar_of_end` (`Fill/EndCollapse.lean`).
+
+General form: the ambient hypothesis is only `CircleLiftsClose X`. -/
+theorem exists_end_collapse_of_rayCollar_of_circleLiftsClose [T2Space X] [ConnectedSpace X]
+    (hX : CircleLiftsClose X) {V : Set X} (hVo : IsOpen V) (hVconn : IsConnected V)
     (hVcl : IsCompact (closure V)) {f : X → ℝ} {c : ℝ} {A : Set X} (hAo : IsOpen A)
     (hfrA : frontier V ⊆ A) (hharm : SurfaceHarmonicOn f A)
     (hfc : ∀ ξ ∈ frontier V, f ξ = c)
@@ -542,7 +544,8 @@ theorem exists_end_collapse_of_rayCollar [T2Space X] [ConnectedSpace X]
   obtain ⟨ξ₀, hξ₀⟩ := nonempty_frontier_component_compl_closure hVconn.nonempty hx
   have hξ₀frV : ξ₀ ∈ frontier V := frontier_component_compl_closure_subset hξ₀
   have hfrZpre : IsPreconnected (frontier Z) :=
-    isPreconnected_frontier_component_compl_closure hVo hVcl hVconn hdich hfc hchart hx
+    isPreconnected_frontier_component_compl_closure_of_circleLiftsClose hX hVo hVcl hVconn hdich hfc
+      hchart hx
   have hCZeq : frontier Z = connectedComponentIn (frontier V) ξ₀ := by
     apply Set.Subset.antisymm
     · exact hfrZpre.subset_connectedComponentIn hξ₀
@@ -555,6 +558,38 @@ theorem exists_end_collapse_of_rayCollar [T2Space X] [ConnectedSpace X]
   have hCV : frontier Z ⊆ closure V :=
     (frontier_component_compl_closure_subset).trans frontier_subset_closure
   exact collapse_of_rayCollar hZo rfl hCV hγc hγp hγrZ hγi rfl rc
+
+/-- **The per-end collapse reduces to a ray-collar supply.**  Under the standard
+per-end hypotheses of `exists_end_collapse`, if for the end
+`Z = connectedComponentIn (closure V)ᶜ x` *every* periodic parametrisation `γ` of
+its frontier circle admits a `RayCollar`, then the per-end collapse exists.
+
+The frontier `frontier Z` is a single connected component of `frontier V` (it is
+preconnected — the crossing-parity capstone — and a union of whole components), so
+`exists_periodic_param` supplies the parametrisation; `collapse_of_rayCollar` then
+turns the ray-collar datum into the collapse.  So `exists_end_collapse` reduces to
+`hA` (the geometric construction of the cutting ray with a two-sided collar), which is
+`nonempty_rayCollar_of_end` (`Fill/EndCollapse.lean`). -/
+theorem exists_end_collapse_of_rayCollar [T2Space X] [ConnectedSpace X]
+    [SimplyConnectedSpace X] {V : Set X} (hVo : IsOpen V) (hVconn : IsConnected V)
+    (hVcl : IsCompact (closure V)) {f : X → ℝ} {c : ℝ} {A : Set X} (hAo : IsOpen A)
+    (hfrA : frontier V ⊆ A) (hharm : SurfaceHarmonicOn f A)
+    (hfc : ∀ ξ ∈ frontier V, f ξ = c)
+    (hchart : ∀ ξ ∈ frontier V, ∃ e ∈ riemannAtlas X, ξ ∈ e.source ∧
+        ∃ F : ℂ → ℂ, AnalyticAt ℂ F (e ξ) ∧
+          (∀ᶠ z in 𝓝 (e ξ), (F z).re = f (e.symm z)) ∧ deriv F (e ξ) ≠ 0)
+    (hdich : ∀ ξ ∈ frontier V, ∀ᶠ x in 𝓝 ξ, (x ∈ V ↔ c < f x))
+    {x : X} (hx : x ∈ (closure V)ᶜ)
+    (hA : ∀ γ : ℝ → X, Continuous γ → Function.Periodic γ 1 →
+        Set.range γ = frontier (connectedComponentIn (closure V)ᶜ x) →
+        Set.InjOn γ (Set.Ico (0 : ℝ) 1) →
+        Nonempty (RayCollar X (connectedComponentIn (closure V)ᶜ x)
+          (frontier (connectedComponentIn (closure V)ᶜ x)) γ (γ 0))) :
+    ∃ h : C(X, X),
+      (∀ y ∉ connectedComponentIn (closure V)ᶜ x, h y = y) ∧
+      (∀ y ∈ connectedComponentIn (closure V)ᶜ x, h y ∈ closure V) :=
+  exists_end_collapse_of_rayCollar_of_circleLiftsClose circleLiftsClose_of_simplyConnected hVo hVconn
+    hVcl hAo hfrA hharm hfc hchart hdich hx hA
 
 end Reduction
 

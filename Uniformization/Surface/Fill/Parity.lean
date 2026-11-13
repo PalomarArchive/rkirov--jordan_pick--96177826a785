@@ -91,4 +91,16 @@ theorem lift_endpoint_eq_of_simplyConnected [SimplyConnectedSpace X]
     _ = (ContinuousMap.const I e) 1 := by rw [hRHS]
     _ = Λ 0 := rfl
 
+/-- **Real lifts of circle phases along loops close up.**  `CircleLiftsClose X` says: for every
+continuous `τ : X → Circle`, every loop `δ` in `X` and every continuous real lift `Λ` of `τ ∘ δ`,
+`Λ 1 = Λ 0`.  This is the only consequence of simple connectivity that the crossing-parity and
+end-collapse layer uses; it also follows from hom-triviality of `π₁`
+(`circleLiftsClose_of_homTrivial`, `Fill/HomTrivialFill.lean`). -/
+def CircleLiftsClose (X : Type*) [TopologicalSpace X] : Prop :=
+  ∀ ⦃τ : X → Circle⦄, Continuous τ → ∀ ⦃x : X⦄ (δ : Path x x) (Λ : C(I, ℝ)),
+    (∀ t, Circle.exp (Λ t) = τ (δ t)) → Λ 1 = Λ 0
+
+theorem circleLiftsClose_of_simplyConnected [SimplyConnectedSpace X] : CircleLiftsClose X :=
+  fun _ hτ _ δ Λ hlift ↦ lift_endpoint_eq_of_simplyConnected hτ δ Λ hlift
+
 end Uniformization
