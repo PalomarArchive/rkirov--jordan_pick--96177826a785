@@ -219,6 +219,9 @@ theorem closure_end_eq_component_compl [T2Space X] [ConnectedSpace X]
 neighbourhood of `frontier Z`, the slab `closure Z ∩ L \ U` is compact *and* contained in
 `Z`.
 
+(Historical: the strengthened escape clause was eventually proved without an exhaustion of
+`Z` — `nonempty_properRayData`, `Fill/ProperRay.lean`, recurses in the ambient `X`.)
+
 The strengthened escape clause needs a compact exhaustion of `Z` whose members are bounded
 away from `frontier Z` — so that the complement components split into collar pieces inside
 `U` and far pieces outside `L`, the first kind being excluded by
@@ -249,8 +252,8 @@ theorem isCompact_slab_and_subset {Z L U : Set X} (hZo : IsOpen Z)
 relatively compact open set and `C ⊆ Z` has noncompact closure in `X`, then `C` must meet
 `Z \ U`.
 
-This is the crux of the strengthened escape clause (see `SimpleRayData`'s docstring in
-`Fill/PolyRay.lean`).  With the exhaustion chosen so that the complement components of `Z`
+This was planned as the crux of the strengthened escape clause (see `SimpleRayData`'s
+docstring in `Fill/PolyRay.lean`); the proved route, `Fill/ProperRay.lean`, does not use it.  With the exhaustion chosen so that the complement components of `Z`
 split into *collar* pieces inside `U` and *far* pieces outside a compact of `X`, this lemma
 says the collar pieces are exactly the ones the `X`-closure invariant excludes: anything
 trapped in `U` has closure inside the compact `closure U`.  So a ray carrying that invariant
@@ -293,7 +296,9 @@ theorem not_isCompact_closure_end [T2Space X] [ConnectedSpace X]
 compact open neighbourhood of `frontier Z`, then `Z \ U` is closed in `X` and still
 noncompact.
 
-This is the geometric fact the *strengthened* escape clause rests on.  `SimpleRayData.hesc`
+This was planned as the geometric fact behind the *strengthened* escape clause (the proved
+route, `nonempty_properRayData` in `Fill/ProperRay.lean`, uses `not_isCompact_closure_end`
+instead).  `SimpleRayData.hesc`
 only asks the ray to leave every compact subset of `Z`, which a ray running into the
 frontier circle already does — so it does not force the ray edge `R` to be closed in `X`
 (see the note on `exists_end_collapse`).  What is needed is a ray escaping every compact of
@@ -402,7 +407,9 @@ closure of the open half-disk `{re < c}`, and the latter lies in `Z`.
 Everything downstream of the geometry is now built and sorry-free:
 
 * `Uniformization/Surface/Fill/PolyRay.lean` — `nonempty_simpleRayData` supplies the
-  embedded, proper, shell-separated cutting ray (this was W7-P1/P2/P3, closed);
+  embedded, proper, shell-separated cutting ray (this was W7-P1/P2/P3, closed), and
+  `Fill/ProperRay.lean`'s `nonempty_properRayData` strengthens it to escape every compact
+  of `X` (item 1 below);
 * `RayBuild.lean` — `nonempty_rayCollar_of_tubeData` turns raw tube coordinates into
   a `RayCollar`, discharging all collar-coordinate bookkeeping;
 * `RayCollar.lean` — `exists_end_collapse_of_rayCollar` turns a `RayCollar` for the
@@ -497,20 +504,17 @@ advance.  Second, the "circle-edge termination in exactly two `ε`-arcs" below i
 an artefact of the collar encoding: in the paper the two arcs are just the two sides `δ′`,
 `δ″` of the cut, and there is no `ε`.
 
-**What remains.**  Three things, all still open:
+**What remains.**  Item 1 is now done; items 2 and 3 are open.
 
-1. **`SimpleRayData` is not strong enough as stated.**  Its escape clause is
-   `hesc : ∀ K, IsCompact K → K ⊆ Z → ∃ N, ∀ n ≥ N, Disjoint (segment n) K` — escape from
-   the compacts *of `Z`*, i.e. properness of the ray as a map into `Z`.  But `TubeData`
-   asks for `hRcl : IsClosed R` with `R` closed *in `X`*.  Properness in `Z` permits the
-   ray to accumulate on `frontier Z`: a ray running into the boundary circle does leave
-   every compact subset of `Z` (points near the frontier lie in no such compact), yet its
-   closure in `X` picks up frontier points other than `p`, so `R` is not closed and
-   `R \ {p} ⊆ Z` fails.  Compare the open half-disk, where a radius aimed at the diameter
-   is proper in the disk but not closed in the plane.  So `PolyRay.lean` needs a
-   *strengthened* escape clause — the ray must escape every compact of `X`, equivalently
-   eventually avoid a neighbourhood of the compact set `closure V` — and that is a change
-   to the construction, not a corollary of it.
+1. *(Done.)* **`SimpleRayData` was not strong enough as stated.**  Its escape clause `hesc`
+   is escape from the compacts *of `Z`*, but `TubeData.hRcl : IsClosed R` needs `R` closed
+   *in `X`*: a ray running into the boundary circle leaves every compact subset of `Z` yet
+   accumulates on `frontier Z` in `X`.  `nonempty_properRayData` (`Fill/ProperRay.lean`)
+   now supplies `ProperRayData Z z₀ extends SimpleRayData Z z₀` with
+   `hescX : ∀ K : Set X, IsCompact K → ∃ N, ∀ n ≥ N, Disjoint (segment n) K`.  Its inputs
+   from this theorem's hypotheses are `hVcl` and
+   `not_isCompact_closure_end hVo hfc hchart hdich hx hWnc`.  (Built by running the
+   component recursion in the ambient `X`, against an exhaustion with `closure V ⊆ L 0`.)
 2. *Joining* the entry segment to the escaping ray while keeping the concatenation
    injective and closed.  `hesc` bounds how often the ray can revisit a compact subset of
    `Z`, but "finitely often" is not "never", so the join cannot be repaired after the fact.

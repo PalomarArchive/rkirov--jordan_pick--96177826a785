@@ -430,90 +430,26 @@ segments) and carries the **shell separation** directly (`hshell`).
 last-exit pruning (P1 within a stage, P2 across stages) plus the metric separation
 (P3) must produce; it plays the role `TubeData` plays for `RayCollar`.
 
-## `hesc` is too weak for `TubeData` — specification of the fix
+## `hesc` is too weak for `TubeData` — resolved in `Fill/ProperRay.lean`
 
 `hesc` quantifies over compacts **of `Z`**, i.e. it says the ray is proper as a map into
 `Z`.  `TubeData` (`Fill/RayBuild.lean`) instead needs `hRcl : IsClosed R` with `R` closed
-**in `X`** and `R \ {p} ⊆ Z`.  Properness in `Z` does not give that: a ray running into
-`frontier Z` leaves every compact subset of `Z` — points near the frontier lie in no such
-compact — yet its closure in `X` picks up frontier points other than `p`.  The open
-half-disk with a radius aimed at the diameter is the model.  So `nonempty_simpleRayData`,
-though true and proved, cannot supply a `TubeData` as it stands.
+**in `X`**: a ray running into `frontier Z` leaves every compact subset of `Z` yet its
+closure in `X` picks up frontier points (the open half-disk with a radius aimed at the
+diameter is the model).
 
-**What the strengthened clause should say.**  Replace `hesc` by escape from the compacts of
-`X`:
-
-    hesc' : ∀ K : Set X, IsCompact K → ∃ N, ∀ n ≥ N, Disjoint ((e n).symm '' segment ℝ (a n) (b n)) K
-
-**Why it is achievable, and with which inputs.**  `Fill/Collapse.lean` now proves the two
-facts this needs, neither of which existed when `hesc` was written:
-
-* `closure_end_eq_component_compl` — `closure Z = connectedComponentIn Vᶜ x`, so
-  `exists_end_collapse`'s (corrected) hypothesis `hWnc` says `closure Z` is noncompact;
-* `not_isCompact_end_diff` — for any relatively compact open `U ⊇ frontier Z`, the set
-  `Z \ U` is **closed in `X` and still noncompact**.
-
-`Z \ U` being closed and noncompact is what makes the target *reachable*: it is a closed
-noncompact subset of a locally compact second countable space, hence admits a
-`CompactExhaustion` whose members are compact subsets of `Z` bounded away from
-`frontier Z`.  So there is somewhere for a proper-in-`X` ray to go.
-
-**Swapping the exhaustion alone is NOT sufficient.**  Escaping `Dₙ = (Z \ U) ∩ Kₙ`
-constrains the ray only while it is outside `U`; it says nothing while the ray is inside
-`U ∩ Kₙ`.  A ray that oscillates — dipping into `U`, emerging further out, dipping back —
-escapes every `Dₙ` and still accumulates on `frontier Z`.  Two changes are needed together.
-
-**The plan that does work.**  The recursion here already carries exactly the right *shape* of
-invariant: `exists_noncompact_subcomponent` and the `A` chain in `nonempty_simpleRayData`
-propagate
-
-    ¬ IsCompact (closure (connectedComponentIn (Kex m)ᶜ x))
-
-— a *noncompact-closure* complement component.  Two things about it are wrong for our
-purpose, and both are fixable:
-
-1. *The closure is taken in `↥Z`.*  Take it in `X` instead.  The step lemma adapts: its
-   `hesc` (`C ⊄ Kex m`) follows from noncompact `X`-closure just as well, and its
-   pigeonhole (if every candidate subcomponent had compact closure then `C` would be covered
-   by finitely many compacts together with `Kex (n+1)`) is unchanged, because each `Kex n`
-   is compact in `↥Z` hence compact in `X`.
-2. *The seed is the weak hypothesis.*  `hbase` currently unfolds to `¬ CompactSpace ↥Z`,
-   i.e. `¬ IsCompact Z`.  Replace it with `¬ IsCompact (closure Z)`, which
-   `Fill/Collapse.lean`'s `not_isCompact_closure_end` now supplies from `exists_end_collapse`'s
-   corrected hypothesis `hWnc`.
-
-That alone still does not separate the two ends of `Z`, which is where the exhaustion comes
-in.  Choose it adapted to `X` and to the frontier — with `Lₘ` a compact exhaustion of `X`
-and `d` a metric (`X` is metrizable: second countable by Radó, plus locally Euclidean):
-
-    Kex m := {x ∈ Z | x ∈ Lₘ ∧ 1/m ≤ d x (frontier Z)}
-
-These are compact subsets of `Z` (closed in `X`: the distance bound keeps them off the
-frontier) and they exhaust `Z`.  For large `m` the complement `Z \ Kex m` splits into
-*collar* components, inside the `1/m`-neighbourhood of the compact `frontier Z`, and *far*
-components, outside `Lₘ`; the two are disjoint once `m` is large enough that a compact
-neighbourhood of `frontier Z` sits inside `Lₘ`.  Collar components have **compact**
-`X`-closure, so invariant (1) forces the ray into the far components — hence eventually
-outside `Lₘ`, which is escape from the compacts of `X`.
-
-So: exhaustion *and* invariant *and* seed, together.  None of the three suffices alone, and
-the third is the one that only became available once `closure Z = connectedComponentIn Vᶜ x`
-was proved.
-
-**Scope of the change.**  Three edit sites, none of them the pruning itself:
-
-* the exhaustion `Kex`, fixed at the top of `nonempty_simpleRayData`
-  (`(default : CompactExhaustion ↥Z).shiftr`) — replace by the adapted one above;
-* `exists_noncompact_subcomponent` and the `A` chain — retake the closure in `X`;
-* `hbase` — reseed from `not_isCompact_closure_end`.
-
-The last-exit pruning (`prune_step`, `prune_chain`) is indifferent to which exhaustion it is
-handed and needs no change; what changes is which sets it is handed and which invariant
-travels alongside.  `hesc` itself is consumed only at `polyRay_of_simple`'s properness
-argument, so the restatement propagates in one direction.
-
-This is a real edit to a long proof, but it is not open-ended: the invariant already has the
-right shape, and each of the three sites has a named replacement.
+**Status: proved.**  `nonempty_properRayData` (`Fill/ProperRay.lean`) produces
+`ProperRayData Z z₀`, which extends this structure by
+`hescX : ∀ K : Set X, IsCompact K → ∃ N, ∀ n ≥ N, Disjoint (segment n) K`, under
+`IsCompact (closure V)` and `¬ IsCompact (closure Z)` (the latter from
+`not_isCompact_closure_end`).  The route: the component recursion runs in the **ambient**
+`X` against a compact exhaustion `L` of `X` with `closure V ⊆ L 0` — every component of
+`(L n)ᶜ` through a point of `Z` lies in `Z`, so the noncompact-closure chain stays inside
+`Z` — and the stage sets are fed to the pruning engine `simpleRayData_of_stages`, which this
+file factors out of `nonempty_simpleRayData` and which is indifferent to where its stages
+come from.  (An earlier attempt ran the recursion inside `↥Z` with an ambient size measure;
+that fails because collar pieces hugging `frontier Z` have compact `X`-closure but escape
+every compact of `Z` — see `exists_unbounded_subcomponent`.)
 
 The other two obstructions to a `TubeData` — seeding the recursion with the boundary entry
 segment of `Fill/BoundaryEntry.lean`, and the global half-collars — are independent of this
@@ -758,7 +694,15 @@ theorem isCompact_closure_of_finite_cover {X : Type*} [TopologicalSpace X] [T2Sp
   refine hcpt.of_isClosed_subset isClosed_closure (closure_minimal (hcov.trans ?_) hcl)
   exact Set.union_subset_union_left _ (Set.iUnion₂_mono fun _ _ => subset_closure)
 
-/-- **Step lemma, generalised over an abstract boundedness predicate `B`.**  The proof of
+/-- **Step lemma, generalised over an abstract boundedness predicate `B`.**
+
+*Now stated for an arbitrary starting set `S` with `¬ B S` and an arbitrary level `k`*
+(the old form is `S :=` a component of `(Kex n)ᶜ`, `k := n + 1`): the proof never used that
+`S` is a component.  At `W := X`, `B :=` compact closure, `S := Z`, `k := 0` this is the
+seed of the ambient recursion that **does** give the strengthened escape —
+`nonempty_properRayData`, `Fill/ProperRay.lean`.  The notes below record the earlier,
+abandoned route of running the recursion in `↥Z`.
+  The proof of
 `exists_noncompact_subcomponent` touches its invariant in only four places, and all four
 factor through `hBsub` and `hBfin`; the remaining ~90 lines (frontier crossing, injection of
 the candidate components into the compact `frontier (Kex (n+2))`, the accumulation point and
@@ -848,47 +792,45 @@ private theorem exists_unbounded_subcomponent {W : Type*} [TopologicalSpace W]
     (hBesc : ∀ s : Set W, ¬ B s → ∀ m, ∃ x ∈ s, x ∉ L m)
     (hBunion : ∀ F : Set (Set W), F.Finite → (∀ s ∈ F, B s) → ∃ p, (⋃ s ∈ F, s) ⊆ L p)
     (hBuniv : ¬ B (Set.univ : Set W))
-    {n : ℕ} {a : W} (_ha : a ∉ Kex n)
-    (hnc : ¬ B (connectedComponentIn (Kex n)ᶜ a)) :
-    ∃ b : W, b ∉ Kex (n + 1) ∧ b ∉ L n ∧ b ∈ connectedComponentIn (Kex n)ᶜ a ∧
-      ¬ B (connectedComponentIn (Kex (n + 1))ᶜ b) := by
+    {S : Set W} (hnc : ¬ B S) (k : ℕ) :
+    ∃ b : W, b ∉ Kex k ∧ b ∉ L k ∧ b ∈ S ∧
+      ¬ B (connectedComponentIn (Kex k)ᶜ b) := by
   classical
-  set C := connectedComponentIn (Kex n)ᶜ a with hCdef
-  have : Nonempty W := ⟨a⟩
-  have hFopen : IsOpen ((Kex (n + 1))ᶜ) := (Kex.isCompact (n + 1)).isClosed.isOpen_compl
+  have : Nonempty W := ⟨(hBesc S hnc 0).choose⟩
+  have hFopen : IsOpen ((Kex k)ᶜ) := (Kex.isCompact k).isClosed.isOpen_compl
   by_contra hcon
   push Not at hcon
-  have hesc : ∀ m, ∃ x, x ∈ C ∧ x ∉ L m := fun m => hBesc C hnc m
+  have hesc : ∀ m, ∃ x, x ∈ S ∧ x ∉ L m := fun m => hBesc S hnc m
   choose c hcC hcK using hesc
-  set D : ℕ → Set W := fun m => connectedComponentIn (Kex (n + 1))ᶜ (c m) with hDdef
-  have hcF : ∀ m, n + 1 ≤ m → c m ∈ (Kex (n + 1))ᶜ := by
+  set D : ℕ → Set W := fun m => connectedComponentIn (Kex k)ᶜ (c m) with hDdef
+  have hcF : ∀ m, k ≤ m → c m ∈ (Kex k)ᶜ := by
     intro m hm hmem
-    exact hcK m (hLmono hm (hKL (n + 1) hmem))
-  have hcD : ∀ m, n + 1 ≤ m → c m ∈ D m := fun m hm => mem_connectedComponentIn (hcF m hm)
-  have hDcompact : ∀ m, n + 1 ≤ m → B (D m) := by
+    exact hcK m (hLmono hm (hKL k hmem))
+  have hcD : ∀ m, k ≤ m → c m ∈ D m := fun m hm => mem_connectedComponentIn (hcF m hm)
+  have hDcompact : ∀ m, k ≤ m → B (D m) := by
     intro m hm
-    refine hcon (c m) (hcF m hm) (fun hmem => hcK m (hLmono (by omega) hmem)) (hcC m)
-  set R : Set (Set W) := {D' | ∃ m, n + 2 ≤ m ∧ D' = D m} with hRdef
+    exact hcon (c m) (hcF m hm) (fun hmem => hcK m (hLmono hm hmem)) (hcC m)
+  set R : Set (Set W) := {D' | ∃ m, k + 1 ≤ m ∧ D' = D m} with hRdef
   have hRinf : R.Infinite := by
     intro hRfin
     obtain ⟨p, hp⟩ := hBunion R hRfin (by rintro D' ⟨m, hm, rfl⟩; exact hDcompact m (by omega))
-    set m := max p (n + 2) with hmdef
-    have hm2 : n + 2 ≤ m := le_max_right _ _
+    set m := max p (k + 1) with hmdef
+    have hm2 : k + 1 ≤ m := le_max_right _ _
     have hmp : p ≤ m := le_max_left _ _
     have hcmDm : c m ∈ D m := hcD m (by omega)
     have hcmU : c m ∈ ⋃ D' ∈ R, D' := mem_biUnion ⟨m, hm2, rfl⟩ hcmDm
     exact hcK m (hLmono hmp (hp hcmU))
-  have hcross : ∀ D' ∈ R, (D' ∩ frontier (Kex (n + 2))).Nonempty := by
+  have hcross : ∀ D' ∈ R, (D' ∩ frontier (Kex (k + 1))).Nonempty := by
     rintro D' ⟨m, hm, rfl⟩
     have hDopen : IsOpen (D m) := hFopen.connectedComponentIn
     have hcmDm : c m ∈ D m := hcD m (by omega)
-    have hfrsub : frontier (D m) ⊆ Kex (n + 1) := by
-      have h1 : frontier (D m) ⊆ frontier ((Kex (n + 1))ᶜ) :=
-        frontier_connectedComponentIn_subset (U := (Kex (n + 1))ᶜ) (x := c m) hFopen
+    have hfrsub : frontier (D m) ⊆ Kex k := by
+      have h1 : frontier (D m) ⊆ frontier ((Kex k)ᶜ) :=
+        frontier_connectedComponentIn_subset (U := (Kex k)ᶜ) (x := c m) hFopen
       rw [frontier_compl] at h1
-      exact h1.trans (Kex.isCompact (n + 1)).isClosed.frontier_subset
-    have hfrint : frontier (D m) ⊆ interior (Kex (n + 2)) :=
-      hfrsub.trans (Kex.subset_interior_succ (n + 1))
+      exact h1.trans (Kex.isCompact k).isClosed.frontier_subset
+    have hfrint : frontier (D m) ⊆ interior (Kex (k + 1)) :=
+      hfrsub.trans (Kex.subset_interior_succ k)
     have hfrne : (frontier (D m)).Nonempty := by
       by_contra hemp
       rw [Set.not_nonempty_iff_eq_empty] at hemp
@@ -900,28 +842,28 @@ private theorem exists_unbounded_subcomponent {W : Type*} [TopologicalSpace W]
     obtain ⟨w, hwfr⟩ := hfrne
     have hwcl : w ∈ closure (D m) := hwfr.1
     obtain ⟨w', hw'int, hw'D⟩ :=
-      _root_.mem_closure_iff.mp hwcl (interior (Kex (n + 2))) isOpen_interior (hfrint hwfr)
-    have hcmnot : c m ∉ Kex (n + 2) := fun h => hcK m (hLmono hm (hKL (n + 2) h))
+      _root_.mem_closure_iff.mp hwcl (interior (Kex (k + 1))) isOpen_interior (hfrint hwfr)
+    have hcmnot : c m ∉ Kex (k + 1) := fun h => hcK m (hLmono hm (hKL (k + 1) h))
     have hpre : IsPreconnected (D m) := isPreconnected_connectedComponentIn
-    have hdisj : Disjoint (interior (Kex (n + 2))) ((Kex (n + 2))ᶜ) :=
+    have hdisj : Disjoint (interior (Kex (k + 1))) ((Kex (k + 1))ᶜ) :=
       disjoint_compl_right.mono_left interior_subset
-    have hnotsub : ¬ (D m ⊆ interior (Kex (n + 2)) ∪ (Kex (n + 2))ᶜ) := by
+    have hnotsub : ¬ (D m ⊆ interior (Kex (k + 1)) ∪ (Kex (k + 1))ᶜ) := by
       intro hsub
       rcases hpre.subset_or_subset isOpen_interior
-          (Kex.isCompact (n + 2)).isClosed.isOpen_compl hdisj hsub with h | h
+          (Kex.isCompact (k + 1)).isClosed.isOpen_compl hdisj hsub with h | h
       · exact hcmnot (interior_subset (h hcmDm))
       · exact (h hw'D) (interior_subset hw'int)
     obtain ⟨z, hzD, hznotU⟩ := Set.not_subset.mp hnotsub
     rw [Set.mem_union, not_or] at hznotU
     obtain ⟨hzni, hznc⟩ := hznotU
-    have hzK : z ∈ Kex (n + 2) := not_not.mp hznc
-    have hzfr : z ∈ frontier (Kex (n + 2)) := by
-      rw [(Kex.isCompact (n + 2)).isClosed.frontier_eq]
+    have hzK : z ∈ Kex (k + 1) := not_not.mp hznc
+    have hzfr : z ∈ frontier (Kex (k + 1)) := by
+      rw [(Kex.isCompact (k + 1)).isClosed.frontier_eq]
       exact ⟨hzK, hzni⟩
     exact ⟨z, hzD, hzfr⟩
   choose! Dpt hDpt using hcross
   set Y : Set W := Dpt '' R with hYdef
-  have hYsub : Y ⊆ frontier (Kex (n + 2)) := by
+  have hYsub : Y ⊆ frontier (Kex (k + 1)) := by
     rintro _ ⟨D', hD'R, rfl⟩; exact (hDpt D' hD'R).2
   have hInjOn : Set.InjOn Dpt R := by
     rintro D₁ h₁ D₂ h₂ heq
@@ -929,24 +871,24 @@ private theorem exists_unbounded_subcomponent {W : Type*} [TopologicalSpace W]
     obtain ⟨m₂, hm₂, rfl⟩ := h₂
     have hw1 : Dpt (D m₁) ∈ D m₁ := (hDpt (D m₁) ⟨m₁, hm₁, rfl⟩).1
     have hw2 : Dpt (D m₂) ∈ D m₂ := (hDpt (D m₂) ⟨m₂, hm₂, rfl⟩).1
-    have e1 : D m₁ = connectedComponentIn (Kex (n + 1))ᶜ (Dpt (D m₁)) :=
+    have e1 : D m₁ = connectedComponentIn (Kex k)ᶜ (Dpt (D m₁)) :=
       connectedComponentIn_eq hw1
-    have e2 : D m₂ = connectedComponentIn (Kex (n + 1))ᶜ (Dpt (D m₂)) :=
+    have e2 : D m₂ = connectedComponentIn (Kex k)ᶜ (Dpt (D m₂)) :=
       connectedComponentIn_eq hw2
     rw [e1, e2, heq]
   have hYinf : Y.Infinite := (Set.infinite_image_iff hInjOn).mpr hRinf
-  have hSphcpt : IsCompact (frontier (Kex (n + 2))) :=
-    (Kex.isCompact (n + 2)).of_isClosed_subset isClosed_frontier
-      (frontier_subset_closure.trans (Kex.isCompact (n + 2)).isClosed.closure_eq.subset)
+  have hSphcpt : IsCompact (frontier (Kex (k + 1))) :=
+    (Kex.isCompact (k + 1)).of_isClosed_subset isClosed_frontier
+      (frontier_subset_closure.trans (Kex.isCompact (k + 1)).isClosed.closure_eq.subset)
   obtain ⟨ys, hysmem, hAcc⟩ := hYinf.exists_accPt_of_subset_isCompact hSphcpt hYsub
-  have hysint : ys ∉ interior (Kex (n + 2)) := by
-    have := (Kex.isCompact (n + 2)).isClosed.frontier_eq ▸ hysmem
+  have hysint : ys ∉ interior (Kex (k + 1)) := by
+    have := (Kex.isCompact (k + 1)).isClosed.frontier_eq ▸ hysmem
     exact this.2
-  have hysF : ys ∈ (Kex (n + 1))ᶜ := fun hy =>
-    hysint (Kex.subset_interior_succ (n + 1) hy)
+  have hysF : ys ∈ (Kex k)ᶜ := fun hy =>
+    hysint (Kex.subset_interior_succ k hy)
   obtain ⟨N, ⟨hNo, hysN, hNconn⟩, hNF⟩ :=
     (LocallyConnectedSpace.open_connected_basis ys).mem_iff.mp (hFopen.mem_nhds hysF)
-  have hND : N ⊆ connectedComponentIn (Kex (n + 1))ᶜ ys :=
+  have hND : N ⊆ connectedComponentIn (Kex k)ᶜ ys :=
     hNconn.isPreconnected.subset_connectedComponentIn hysN hNF
   have hAcc2 : AccPt ys (𝓟 (Y ∩ N)) := by
     rw [accPt_iff_nhds] at hAcc ⊢
@@ -964,28 +906,33 @@ private theorem exists_unbounded_subcomponent {W : Type*} [TopologicalSpace W]
     have hd2 : Dpt D₂ ∈ D₂ := (hDpt D₂ hD₂R).1
     obtain ⟨m₁, _, rfl⟩ := hD₁R
     obtain ⟨m₂, _, rfl⟩ := hD₂R
-    have e1 : D m₁ = connectedComponentIn (Kex (n + 1))ᶜ (Dpt (D m₁)) :=
+    have e1 : D m₁ = connectedComponentIn (Kex k)ᶜ (Dpt (D m₁)) :=
       connectedComponentIn_eq hd1
-    have e2 : D m₂ = connectedComponentIn (Kex (n + 1))ᶜ (Dpt (D m₂)) :=
+    have e2 : D m₂ = connectedComponentIn (Kex k)ᶜ (Dpt (D m₂)) :=
       connectedComponentIn_eq hd2
-    have f1 : connectedComponentIn (Kex (n + 1))ᶜ (Dpt (D m₁))
-        = connectedComponentIn (Kex (n + 1))ᶜ ys :=
+    have f1 : connectedComponentIn (Kex k)ᶜ (Dpt (D m₁))
+        = connectedComponentIn (Kex k)ᶜ ys :=
       (connectedComponentIn_eq (hND hw₁N)).symm
-    have f2 : connectedComponentIn (Kex (n + 1))ᶜ (Dpt (D m₂))
-        = connectedComponentIn (Kex (n + 1))ᶜ ys :=
+    have f2 : connectedComponentIn (Kex k)ᶜ (Dpt (D m₂))
+        = connectedComponentIn (Kex k)ᶜ ys :=
       (connectedComponentIn_eq (hND hw₂N)).symm
     have : D m₁ = D m₂ := by rw [e1, f1, ← f2, ← e2]
     rw [this]
   exact hYNinf hSub.finite
 
-/-- **Key existence step for the escaping ray** (closure in `W`).  The original form of
-`exists_unbounded_subcomponent`, recovered by taking `B` to be "has compact closure". -/
-private theorem exists_noncompact_subcomponent {W : Type*} [TopologicalSpace W]
+/-- **Key existence step for the escaping ray, from an arbitrary set** (closure in `W`).
+If `S` has noncompact closure then, for every level `k`, some point `b ∈ S` outside `Kex k`
+has a complement component `connectedComponentIn (Kex k)ᶜ b` of noncompact closure.
+`exists_unbounded_subcomponent` at `L := Kex`, `B := fun s => IsCompact (closure s)`.
+
+Taking `S` to be a component of `(Kex n)ᶜ` and `k := n + 1` is the old refinement step;
+taking `S` to be an end `Z` and `k := 0` is the *seed* of the ambient recursion in
+`Fill/ProperRay.lean`. -/
+theorem exists_noncompact_subcomponent_of_set {W : Type*} [TopologicalSpace W]
     [T2Space W] [LocallyCompactSpace W] [LocallyConnectedSpace W] [PreconnectedSpace W]
-    (Kex : CompactExhaustion W) {n : ℕ} {a : W} (_ha : a ∉ Kex n)
-    (hnc : ¬ IsCompact (closure (connectedComponentIn (Kex n)ᶜ a))) :
-    ∃ b : W, b ∉ Kex (n + 1) ∧ b ∈ connectedComponentIn (Kex n)ᶜ a ∧
-      ¬ IsCompact (closure (connectedComponentIn (Kex (n + 1))ᶜ b)) := by
+    (Kex : CompactExhaustion W) {S : Set W} (hnc : ¬ IsCompact (closure S)) (k : ℕ) :
+    ∃ b : W, b ∉ Kex k ∧ b ∈ S ∧
+      ¬ IsCompact (closure (connectedComponentIn (Kex k)ᶜ b)) := by
   obtain ⟨b, hb1, -, hb2, hb3⟩ :=
     exists_unbounded_subcomponent Kex (fun k => Kex k) (fun s => IsCompact (closure s))
     (fun _ => subset_rfl) (fun _ _ h => Kex.subset h)
@@ -1003,8 +950,18 @@ private theorem exists_noncompact_subcomponent {W : Type*} [TopologicalSpace W]
     (fun h => hnc (by
       rw [closure_univ] at h
       exact h.of_isClosed_subset isClosed_closure (Set.subset_univ _)))
-    _ha hnc
+    hnc k
   exact ⟨b, hb1, hb2, hb3⟩
+
+/-- **Key existence step for the escaping ray** (closure in `W`).  The original form of
+`exists_unbounded_subcomponent`, recovered by taking `B` to be "has compact closure". -/
+private theorem exists_noncompact_subcomponent {W : Type*} [TopologicalSpace W]
+    [T2Space W] [LocallyCompactSpace W] [LocallyConnectedSpace W] [PreconnectedSpace W]
+    (Kex : CompactExhaustion W) {n : ℕ} {a : W} (_ha : a ∉ Kex n)
+    (hnc : ¬ IsCompact (closure (connectedComponentIn (Kex n)ᶜ a))) :
+    ∃ b : W, b ∉ Kex (n + 1) ∧ b ∈ connectedComponentIn (Kex n)ᶜ a ∧
+      ¬ IsCompact (closure (connectedComponentIn (Kex (n + 1))ᶜ b)) :=
+  exists_noncompact_subcomponent_of_set Kex hnc (n + 1)
 
 /-! ## Simplicity infrastructure for the pruning -/
 
@@ -1752,102 +1709,26 @@ theorem ArcTo.extend [T2Space X] {O : Set X} {src p q : X} (A : ArcTo O src p)
     prune_chain R A.simple A.chain A.head A.nd A.fin hRchain hRhead hRlast
   exact ⟨⟨L', h1, h2, h3, h4, h5⟩, h6, fun _ hpre hdisj => h7 hpre hdisj, h8, h9⟩
 
-/-- **The pruning obligation (P1–P3), frozen.**  A noncompact complement end
-`Z = connectedComponentIn (closure V)ᶜ x₀` admits, from any base point `z₀ ∈ Z`,
-`SimpleRayData` — the embedded, escaping, shell-separated chart-polyline family.
+/-- **The pruning engine, abstracted from the choice of stage sets.**  Given a decreasing
+sequence of open preconnected stage sets `Om n ⊆ Z` (`Z` open) with stage endpoints
+`a n, a (n+1) ∈ Om n`, `a 0 = z₀`, which **escapes** every compact subset of `Z`
+(`hescape`), the last-exit pruning of the stage polylines yields `SimpleRayData Z z₀`
+whose tail lies in every stage set.
 
-**Construction.**  Reuse the Ends machinery (`exists_noncompact_subcomponent`) to
-refine a compact exhaustion `Qₙ` of `↥Z` into a decreasing chain of
-noncompact-closure complement components `Cₙ` with escaping points `zₙ ∈ Cₙ`,
-`zₙ ∉ Qₙ`.  Inside each open connected `Cₙ` connect `zₙ → zₙ₊₁` by a chart
-polyline (`Rado.exists_cStep_chain`, as segment data `Rado.PLSeg`), then:
-
-* **(P1)** within a stage, prune the finite polyline to a *simple* one by the
-  last-exit trick — the hit set of the next straight segment against the compact
-  prefix image is compact (use `Rado.PLSeg.img_compact`); truncate the prefix at
-  its supremum hit (splitting the hit segment via `Rado.PLSeg.splitL`) and append
-  the residual tail (`Rado.PLSeg.splitR`), which meets the truncated prefix only
-  at that point;
-* **(P2)** across stages, repeat the last-exit pruning against the accumulated
-  arc, keeping the weaker invariants (start `z₀`, endpoint-at-stage-`n` = `zₙ₊₁`,
-  simplicity, and stage-`m` material `⊆ Cₘ` — truncation only shrinks it — so the
-  tail beyond the stage-`n` junction lies in `⋃_{m≥n} Cₘ ⊆ Z \ Qₙ`, giving
-  `hesc`);
-* **(P3)** derive `hshell` from simplicity + local finiteness (a compact meets
-  finitely many stages) + metrizability of `X` (`SecondCountableTopology` ⇒
-  `MetrizableSpace`, as in `RayCollar.lean`): non-adjacent segments are disjoint,
-  hence at positive distance, so a metric thickening meets only neighbours.
-
-*Status: frozen — the last-exit pruning builds arcwise connectedness, absent from
-mathlib at this pin.  All downstream packaging (`polyRay_of_simple`) is
-sorry-free.* -/
-theorem nonempty_simpleRayData [T2Space X] [ConnectedSpace X] {V : Set X} {x₀ : X}
-    (hZnc : ¬ IsCompact (connectedComponentIn (closure V)ᶜ x₀))
-    {z₀ : X} (hz₀ : z₀ ∈ connectedComponentIn (closure V)ᶜ x₀) :
-    Nonempty (SimpleRayData (connectedComponentIn (closure V)ᶜ x₀) z₀) := by
+The second conclusion is what lets a caller upgrade `hesc`: if the `Om n` escape the
+compacts of the *ambient* space, so does the ray (`nonempty_properRayData`,
+`Fill/ProperRay.lean`).  `nonempty_simpleRayData` is the instance with stage sets the
+images of a nested chain of complement components in `↥Z`. -/
+theorem simpleRayData_of_stages [T2Space X] [LocallyCompactSpace X] {Z : Set X} {z₀ : X}
+    (hZopen : IsOpen Z) (a : ℕ → X) (ha0 : a 0 = z₀) (Om : ℕ → Set X)
+    (hOmopen : ∀ m, IsOpen (Om m)) (hOmpre : ∀ m, IsPreconnected (Om m))
+    (hOmsubZ : ∀ m, Om m ⊆ Z) (haOm : ∀ m, a m ∈ Om m) (ha1Om : ∀ m, a (m + 1) ∈ Om m)
+    (hOmdec1 : ∀ m, Om (m + 1) ⊆ Om m)
+    (hescape : ∀ S : Set X, IsCompact S → S ⊆ Z → ∃ N, ∀ n, N ≤ n → Disjoint S (Om n)) :
+    ∃ d : SimpleRayData Z z₀, ∀ n, ∃ N, ∀ i ≥ N,
+      (d.e i).symm '' segment ℝ (d.a i) (d.b i) ⊆ Om n := by
   classical
-  have : LocallyCompactSpace X := Rado.locallyCompactSpace
-  have : LocallyConnectedSpace X := Rado.locallyConnectedSpace
-  have : SecondCountableTopology X := Rado.secondCountableTopology_of_riemannSurface
-  set Z := connectedComponentIn (closure V)ᶜ x₀ with hZdef
-  have hZopen : IsOpen Z := isClosed_closure.isOpen_compl.connectedComponentIn
-  have hZconn : IsConnected Z := ⟨⟨z₀, hz₀⟩, isPreconnected_connectedComponentIn⟩
-  -- subspace instances on `↥Z`
-  have hWlc : LocallyCompactSpace ↥Z := hZopen.locallyCompactSpace
-  have hWsc : SecondCountableTopology ↥Z := inferInstance
-  have hWsigma : SigmaCompactSpace ↥Z := sigmaCompactSpace_of_locallyCompact_secondCountable
-  have hWconn : ConnectedSpace ↥Z := Subtype.connectedSpace hZconn
-  have hWlconn : LocallyConnectedSpace ↥Z := hZopen.locallyConnectedSpace
-  have hWncs : ¬ CompactSpace ↥Z := fun hc => hZnc (isCompact_iff_compactSpace.mpr hc)
-  -- compact exhaustion of `↥Z` with `Kex 0 = ∅`
-  set Kex : CompactExhaustion ↥Z := (default : CompactExhaustion ↥Z).shiftr with hKexdef
-  have hK0 : (Kex 0 : Set ↥Z) = ∅ := rfl
-  have hbase0 : (⟨z₀, hz₀⟩ : ↥Z) ∉ Kex 0 := by rw [hK0]; exact Set.notMem_empty _
-  have hbase : ¬ IsCompact (closure (connectedComponentIn (Kex 0)ᶜ (⟨z₀, hz₀⟩ : ↥Z))) := by
-    rw [hK0, compl_empty, connectedComponentIn_univ,
-      PreconnectedSpace.connectedComponent_eq_univ, closure_univ, isCompact_univ_iff]
-    exact hWncs
-  -- the decreasing chain of noncompact-closure complement components
-  let A : (m : ℕ) →
-      {x : ↥Z // x ∉ Kex m ∧ ¬ IsCompact (closure (connectedComponentIn (Kex m)ᶜ x))} :=
-    fun m => Nat.rec
-      (motive := fun m =>
-        {x : ↥Z // x ∉ Kex m ∧ ¬ IsCompact (closure (connectedComponentIn (Kex m)ᶜ x))})
-      ⟨⟨z₀, hz₀⟩, hbase0, hbase⟩
-      (fun k ih => ⟨(exists_noncompact_subcomponent Kex ih.2.1 ih.2.2).choose,
-        (exists_noncompact_subcomponent Kex ih.2.1 ih.2.2).choose_spec.1,
-        (exists_noncompact_subcomponent Kex ih.2.1 ih.2.2).choose_spec.2.2⟩)
-      m
-  set a : ℕ → ↥Z := fun m => (A m).1 with hadef
-  have ha_not : ∀ m, a m ∉ Kex m := fun m => (A m).2.1
-  have hlink : ∀ m, a (m + 1) ∈ connectedComponentIn (Kex m)ᶜ (a m) := fun m =>
-    (exists_noncompact_subcomponent Kex (A m).2.1 (A m).2.2).choose_spec.2.1
-  -- the components in `↥Z`
-  set C : ℕ → Set ↥Z := fun m => connectedComponentIn (Kex m)ᶜ (a m) with hCdef
-  have hCopen : ∀ m, IsOpen (C m) := fun m =>
-    ((Kex.isCompact m).isClosed.isOpen_compl).connectedComponentIn
-  have hanC : ∀ m, a m ∈ C m := fun m => mem_connectedComponentIn (ha_not m)
-  have hCconn : ∀ m, IsConnected (C m) := fun m => ⟨⟨a m, hanC m⟩, isPreconnected_connectedComponentIn⟩
-  have hCsub : ∀ m, C m ⊆ (Kex m)ᶜ := fun m => connectedComponentIn_subset _ _
-  have haC1 : ∀ m, a (m + 1) ∈ C m := hlink
-  -- The chain is decreasing: `a (m+1) ∈ C m` and `(Kex (m+1))ᶜ ⊆ (Kex m)ᶜ`, so the
-  -- component of `a (m+1)` in the smaller set sits inside its component in the larger.
-  -- This is what lets the frozen prefix be keyed on `Om n`: a segment disjoint from
-  -- `Om n` is then disjoint from every later stage's material too.
-  have hCdec : ∀ m, C (m + 1) ⊆ C m := fun m =>
-    (connectedComponentIn_mono _ (Set.compl_subset_compl.mpr (Kex.subset m.le_succ))).trans
-      (connectedComponentIn_eq (haC1 m)).symm.subset
-  -- image sets in `X`: `Om m := Subtype.val '' C m`, open and preconnected in `X`
-  have hemb : IsOpenEmbedding (Subtype.val : ↥Z → X) := hZopen.isOpenEmbedding_subtypeVal
-  set Om : ℕ → Set X := fun m => Subtype.val '' (C m) with hOmdef
-  have hOmopen : ∀ m, IsOpen (Om m) := fun m => hemb.isOpenMap _ (hCopen m)
-  have hOmpre : ∀ m, IsPreconnected (Om m) := fun m =>
-    (hCconn m).isPreconnected.image _ continuous_subtype_val.continuousOn
-  have hOmsubZ : ∀ m, Om m ⊆ Z := by
-    intro m
-    rintro _ ⟨y, _, rfl⟩; exact y.2
-  have haOm : ∀ m, (a m : X) ∈ Om m := fun m => ⟨a m, hanC m, rfl⟩
-  have ha1Om : ∀ m, (a (m + 1) : X) ∈ Om m := fun m => ⟨a (m + 1), haC1 m, rfl⟩
+  have hz₀ : z₀ ∈ Z := ha0 ▸ hOmsubZ 0 (haOm 0)
   -- per-stage raw chart-polyline chains from `a m` to `a (m+1)` inside `Om m`
   have hrawchain : ∀ m, Relation.ReflTransGen (CStep (Om m)) (a m : X) (a (m + 1) : X) :=
     fun m => exists_cStep_chain (hOmopen m) (hOmpre m) (haOm m) (ha1Om m)
@@ -1870,57 +1751,19 @@ theorem nonempty_simpleRayData [T2Space X] [ConnectedSpace X] {V : Set X} {x₀ 
     fun n A => A.extend (hRwchain n) (hRwhead n) (hRwlast n)
   choose stepFn hstep_img hstep_pre hstep_shrink hstep_tail using hstep
   -- The accumulated arc after `n` stages, from `z₀` to `a n`.
-  have ha0 : (a 0 : X) = z₀ := rfl
   set Acc : ∀ n, ArcTo Z z₀ (a n : X) := fun n =>
     Nat.rec (motive := fun n => ArcTo Z z₀ (a n : X))
       (ha0 ▸ ArcTo.nil Z z₀) (fun k ih => stepFn k ih) n with hAccdef
   have hAcc_succ : ∀ n, Acc (n + 1) = stepFn n (Acc n) := fun _ => rfl
   -- Stage-`n` material lies in `Om n`, which is disjoint from `Kex n`'s image in `X`.
   have hRw_far : ∀ n, ∀ u ∈ Rw n, u.img ⊆ Om n := hRwsub
-  -- **The escape property.**  Every compact subset of `Z` is missed by all late stages:
-  -- `Kex` exhausts `↥Z`, so it eventually swallows the compactum, while stage `n`'s
-  -- material lies in `Om n`, the image of `C n ⊆ (Kex n)ᶜ`.  This is what supplies
-  -- `prune_chain`'s disjointness hypothesis and therefore freezes each fixed prefix.
-  have hescape : ∀ S : Set X, IsCompact S → S ⊆ Z → ∃ N, ∀ n, N ≤ n → Disjoint S (Om n) := by
-    intro S hS hSZ
-    have hS' : IsCompact (Subtype.val ⁻¹' S : Set ↥Z) := by
-      rw [hemb.isInducing.isCompact_iff, Subtype.image_preimage_coe,
-        Set.inter_eq_self_of_subset_right hSZ]
-      exact hS
-    obtain ⟨N, hN⟩ := Kex.exists_superset_of_isCompact hS'
-    refine ⟨N, fun n hn => ?_⟩
-    rw [Set.disjoint_left]
-    rintro x hxS ⟨y, hyC, rfl⟩
-    exact absurd (Kex.subset hn (hN (by simpa using hxS))) (hCsub n hyC)
-  -- **Freezing.**  A prefix already inside `Kex n`'s image is never touched again.
-  -- Keying on `Kex n` rather than on "some fixed compact" is what makes this
-  -- non-circular: `hescape` would require the prefix to be already stable in order to
-  -- pick `N`, whereas membership in `Kex n` is checkable at stage `n` itself, and every
-  -- later stage has its material in `Om m ⊆ val '' (Kex m)ᶜ ⊆ val '' (Kex n)ᶜ`.
-  have hfrozen : ∀ (n : ℕ) (L₁ : List (PLSeg Z)), L₁ <+: (Acc n).L →
-      (⋃ t ∈ L₁, t.img) ⊆ Subtype.val '' (Kex n : Set ↥Z) →
-      ∀ m, n ≤ m → L₁ <+: (Acc m).L := by
-    intro n L₁ hpre hsub m hm
-    induction m, hm using Nat.le_induction with
-    | base => exact hpre
-    | succ m hnm ih =>
-        refine hstep_pre m (Acc m) L₁ ih ?_
-        intro t ht u hu
-        rw [Set.disjoint_left]
-        intro x hxt hxu
-        obtain ⟨y, hy, hyx⟩ := hsub (Set.mem_biUnion ht hxt)
-        obtain ⟨y', hy', hy'x⟩ := hRw_far m u hu hxu
-        have hyy : y' = y := Subtype.val_injective (hy'x.trans hyx.symm)
-        subst hyy
-        exact absurd (Kex.subset hnm hy) (hCsub m hy')
   -- `Om` is decreasing, so "disjoint from stage `n`" already means "disjoint from every
   -- later stage".
-  have hCmono : ∀ {m n : ℕ}, m ≤ n → C n ⊆ C m := by
+  have hOmdec : ∀ {m n : ℕ}, m ≤ n → Om n ⊆ Om m := by
     intro m n h
     induction n, h using Nat.le_induction with
     | base => exact subset_rfl
-    | succ n hmn ih => exact (hCdec n).trans ih
-  have hOmdec : ∀ {m n : ℕ}, m ≤ n → Om n ⊆ Om m := fun h => Set.image_mono (hCmono h)
+    | succ n hmn ih => exact (hOmdec1 n).trans ih
   -- **Freezing, keyed on `Om`.**  This is the form the growth argument needs: maximality
   -- of the frozen prefix then says the next segment *meets* `Om n`, and `hescape` can
   -- contradict that once the segment's image is pinned inside a fixed compact.
@@ -1933,10 +1776,12 @@ theorem nonempty_simpleRayData [T2Space X] [ConnectedSpace X] {V : Set X} {x₀ 
         refine hstep_pre m (Acc m) L₁ ih ?_
         intro t ht u hu
         exact (hdisj t ht).mono_right ((hRw_far m u hu).trans (hOmdec hnm))
-  have haesc : ∀ S : Set ↥Z, IsCompact S → ∃ N, ∀ n, N ≤ n → a n ∉ S := by
-    intro S hS
-    obtain ⟨M, hM⟩ := Kex.exists_superset_of_isCompact hS
-    exact ⟨M, fun n hn hmem => ha_not n (Kex.subset hn (hM hmem))⟩
+  -- the stage endpoints eventually leave every point: `a n ∈ Om n`, which escapes
+  have haesc : ∀ m₀, ∃ N, ∀ n, N ≤ n → a n ∉ ({a m₀} : Set X) := by
+    intro m₀
+    obtain ⟨N, hN⟩ := hescape {a m₀} isCompact_singleton
+      (Set.singleton_subset_iff.mpr (hOmsubZ m₀ (haOm m₀)))
+    exact ⟨N, fun n hn hmem => Set.disjoint_left.mp (hN n hn) hmem (haOm n)⟩
   -- ### The frozen length
   -- `j n` is the longest prefix of `Acc n` whose segments all avoid stage `n`'s
   -- material.  `Nat.findGreatest` needs the predicate decidable, which it is only
@@ -2077,14 +1922,13 @@ theorem nonempty_simpleRayData [T2Space X] [ConnectedSpace X] {V : Set X} {x₀ 
       have h1 := (Acc m).fin
       have h2 := (Acc m').fin
       rw [he] at h1
-      refine Subtype.val_injective ?_
       cases hgl : (Acc m').L.getLast? with
       | none => simp only [hgl, Option.elim] at h1 h2; rw [← h1, ← h2]
       | some g => simp only [hgl, Option.elim] at h1 h2; rw [← h1, ← h2]
     by_cases hfull : ∀ M', ∃ m, M' ≤ m ∧ (Acc m).L.length = j m
     · -- pinned infinitely often: the endpoint repeats, which `haesc` forbids
       obtain ⟨m₀, hm₀, hlen₀⟩ := hfull M
-      obtain ⟨M', hM'⟩ := haesc {a m₀} isCompact_singleton
+      obtain ⟨M', hM'⟩ := haesc m₀
       obtain ⟨m, hm, hlen⟩ := hfull (max M M')
       have hmM : M ≤ m := (le_max_left _ _).trans hm
       have hm₀M : M ≤ m₀ := hm₀
@@ -2270,86 +2114,8 @@ theorem nonempty_simpleRayData [T2Space X] [ConnectedSpace X] {V : Set X} {x₀ 
         refine (hstep_img m (Acc m)).trans (Set.union_subset ih ?_)
         exact Set.iUnion₂_subset fun u hu =>
           (hRw_far m u hu).trans ((hOmdec hnm).trans Set.subset_union_right)
-  -- **Growth input.**  The stage endpoints leave every compact subset of `↥Z`: `a n`
-  -- avoids `Kex n`, and `Kex` both increases and exhausts.  This is what forbids the
-  -- accumulated arc from stabilising outright — if it did, its endpoint `a n` would be
-  -- eventually constant, hence trapped in some `Kex M`.
-  -- REMAINING GAP (P1 + P2 + P3): the arcwise-simplification / last-exit pruning.
-  --
-  -- The SETUP above is complete and sorry-free.  The context now provides, from any
-  -- base point `z₀ ∈ Z`, the decreasing escaping chain of open connected sets
-  -- `Om m = Subtype.val '' C m ⊆ Z` (`hOmopen`, `hOmpre`, `hOmsubZ`) with
-  -- `C m ⊆ (Kex m)ᶜ` (`hCsub`), endpoints `(a m : X) ∈ Om m`, `(a (m+1) : X) ∈ Om m`
-  -- (`haOm`, `ha1Om`), and, crucially, a *raw* finite chart-polyline chain
-  -- `hrawchain m : Relation.ReflTransGen (CStep (Om m)) (a m) (a (m+1))` inside each
-  -- `Om m`.  Turning `hrawchain m` into a `List (PLSeg (Om m))` is
-  -- `Rado.CStep.toPLSeg` + `List.exists_isChain_cons_of_relationReflTransGen`.
-  --
-  -- STATUS: **P1 is complete and sorry-free** (`prune_step`, built from
-  -- `exists_last_exit` + `exists_truncate` + `SimpleList.snoc`): appending one raw
-  -- segment to a simple accumulated arc and last-exit–pruning yields a simple arc to
-  -- the new endpoint, with every surviving segment's image in the old union or in the
-  -- raw segment's image.  The extraction `simple_family_adj_far` (with
-  -- `Rado.PLSeg.p0_ne_p1`) turns the ℕ-indexed "meets-earlier-union-only-at-start"
-  -- invariant into `hab`/`hadj`/`hfar`.
-  --
-  -- What remains (the single `sorry`) is the assembly:
-  -- * (P2) the ℕ-limit across stages.  Fold `prune_step` over each stage's raw list
-  --   (from `hrawchain m` via `Rado.CStep.toPLSeg` +
-  --   `List.exists_isChain_cons_of_relationReflTransGen`), producing accumulated arcs
-  --   `Acc n` from `z₀` to `a n`.
-  --
-  -- ## STATUS AND THE CORRECTED PLAN
-  --
-  -- Everything above this comment is built and sorry-free: `Rw`/`stepFn`/`Acc`,
-  -- `hescape`, `hfrozen`, `haesc`, `hCdec`, and the machinery they rest on
-  -- (`PLSeg.mono`, `exists_plseg_list`, `exists_stage_list`, `ArcTo`(+`extend`),
-  -- `exists_truncate`(+prefix), `prune_step`(+prefix), `prune_chain`).
-  --
-  -- **The original plan for P2 was not runnable and has been corrected.**  It said
-  -- each fixed segment index stabilises because `Om n` eventually misses any fixed
-  -- compact.  But the only per-segment fact P1 exposed was image containment,
-  --     `∀ s ∈ L', s.img ⊆ (⋃ t ∈ L, t.img) ∨ s.img ⊆ σ.img`,
-  -- and that does NOT compose across stages: at the next stage one learns only
-  -- `s.img ⊆ ⋃ L₁`, which no longer splits.  The invariant that does compose is
-  -- PREFIX PRESERVATION — pruning removes only a suffix — now threaded through
-  -- `exists_truncate` → `prune_step` → `prune_chain`.
-  --
-  -- **Freezing must be keyed on `Om n`, not on a fixed compact.**  Using `hescape`
-  -- directly is circular: it produces an `N` only for an already-fixed compactum, so
-  -- applying it to "the first `k` segments" presupposes they have stabilised.  Instead
-  -- note a cut point always lies in the stage's own material `Om n`; hence a segment
-  -- disjoint from `Om n` is never a cut point, and by `hCdec` it stays disjoint from
-  -- every later stage.  Let `Qₙ` be the longest prefix of `Acc n` disjoint from `Om n`.
-  -- The `Qₙ` increase (each is frozen, and prefixes of a common list are comparable).
-  --
-  -- **Why `|Qₙ| → ∞`** (the last open point, now resolved).  Suppose `Qₙ` stalls at
-  -- `Q`, `|Q| = k`, and let `sₙ` be the segment of `Acc n` at index `k`; by maximality
-  -- `sₙ` meets `Om n`.  The cut is never at `Q`'s endpoint (that lies outside `Om n`),
-  -- so each stage either leaves `sₙ` alone or replaces it by a `splitL` of itself —
-  -- the images only ever SHRINK, so every later `sₘ` has `sₘ.img ⊆ s_N.img` for the
-  -- first such `N`.  Apply `hescape` to that one FIXED compact `s_N.img`: beyond some
-  -- `N'` no stage meets it, so no further cut is possible and `s` stabilises; but a
-  -- stabilised `s` meets `Om n` for all large `n`, contradicting the same `hescape`.
-  -- (If instead `Acc n = Q` infinitely often, the endpoint `a n` is eventually
-  -- constant, contradicting `haesc`.)
-  --
-  -- **What is still to write.**  Every supporting lemma now exists and is sorry-free —
-  -- including the index-wise shrinking clause on `exists_truncate` that the growth
-  -- argument above consumes.  What remains is assembly only:
-  --   (i) `Qₙ` itself: the longest prefix of `(Acc n).L` disjoint from `Om n` (choose it
-  --   classically; `hfrozen` then freezes it and `hCdec` makes the choice monotone), and
-  --   the two-case argument above for `|Qₙ| → ∞`.
-  --   (ii) The limit family `f i := (Acc n).L[i]` for `n` past
-  -- the freeze point of index `i`, with `hsimp` from `SimpleList`, then
-  -- `simple_family_adj_far` for `hadj`/`hfar`, `hne` from `PLSeg.p0_ne_p1`, `hchain`
-  -- and `hstart` from `ArcTo`, and `hesc` from `haesc`; `htgt`/`hZ`/`he` come from each
-  -- `PLSeg` (with `hOmsubZ : Om m ⊆ Z`).
-  -- * (P3) `hshell` from simplicity + local finiteness + `MetrizableSpace X`
-  --   (from `[T2Space X]` + `SecondCountableTopology X` via Urysohn) and
-  --   `Disjoint.exists_thickenings`.
   -- ### Assembly
-  exact ⟨{
+  refine ⟨{
     e := fun i => (f i).e
     he := fun i => (f i).he
     a := fun i => (f i).a
@@ -2362,7 +2128,130 @@ theorem nonempty_simpleRayData [T2Space X] [ConnectedSpace X] {V : Set X} {x₀ 
     hadj := hf_adj
     hfar := hf_far
     hesc := fun K hK hKZ => hf_esc K hK hKZ
-    hshell := hf_shell }⟩
+    hshell := hf_shell }, fun n => ⟨(Acc n).L.length, fun i hi => ?_⟩⟩
+  -- the tail of the limit family lies in each stage set
+  set m := max (stg i) n with hmdef
+  have hm1 : stg i ≤ m := le_max_left _ _
+  have hm2 : n ≤ m := le_max_right _ _
+  have hlt : i < (Acc m).L.length := by
+    have h1 := hstg i
+    have h2 := hjmono (stg i) m hm1
+    have h3 := hj_le m
+    omega
+  have he : (Acc m).L[i] = f i := hf_at i m hm1 hlt
+  show (f i).img ⊆ Om n
+  exact he ▸ hAcc_tail n m hm2 i hlt hi
+
+/-- **The pruning obligation (P1–P3), frozen.**  A noncompact complement end
+`Z = connectedComponentIn (closure V)ᶜ x₀` admits, from any base point `z₀ ∈ Z`,
+`SimpleRayData` — the embedded, escaping, shell-separated chart-polyline family.
+
+**Construction.**  Reuse the Ends machinery (`exists_noncompact_subcomponent`) to
+refine a compact exhaustion `Qₙ` of `↥Z` into a decreasing chain of
+noncompact-closure complement components `Cₙ` with escaping points `zₙ ∈ Cₙ`,
+`zₙ ∉ Qₙ`.  Inside each open connected `Cₙ` connect `zₙ → zₙ₊₁` by a chart
+polyline (`Rado.exists_cStep_chain`, as segment data `Rado.PLSeg`), then:
+
+* **(P1)** within a stage, prune the finite polyline to a *simple* one by the
+  last-exit trick — the hit set of the next straight segment against the compact
+  prefix image is compact (use `Rado.PLSeg.img_compact`); truncate the prefix at
+  its supremum hit (splitting the hit segment via `Rado.PLSeg.splitL`) and append
+  the residual tail (`Rado.PLSeg.splitR`), which meets the truncated prefix only
+  at that point;
+* **(P2)** across stages, repeat the last-exit pruning against the accumulated
+  arc, keeping the weaker invariants (start `z₀`, endpoint-at-stage-`n` = `zₙ₊₁`,
+  simplicity, and stage-`m` material `⊆ Cₘ` — truncation only shrinks it — so the
+  tail beyond the stage-`n` junction lies in `⋃_{m≥n} Cₘ ⊆ Z \ Qₙ`, giving
+  `hesc`);
+* **(P3)** derive `hshell` from simplicity + local finiteness (a compact meets
+  finitely many stages) + metrizability of `X` (`SecondCountableTopology` ⇒
+  `MetrizableSpace`, as in `RayCollar.lean`): non-adjacent segments are disjoint,
+  hence at positive distance, so a metric thickening meets only neighbours.
+
+*Status: proved.*  The pruning itself (P1–P3) is `simpleRayData_of_stages`; this theorem
+only builds the stage sets in `↥Z`.  For escape from the compacts of the ambient `X`, see
+`nonempty_properRayData` (`Fill/ProperRay.lean`). -/
+theorem nonempty_simpleRayData [T2Space X] [ConnectedSpace X] {V : Set X} {x₀ : X}
+    (hZnc : ¬ IsCompact (connectedComponentIn (closure V)ᶜ x₀))
+    {z₀ : X} (hz₀ : z₀ ∈ connectedComponentIn (closure V)ᶜ x₀) :
+    Nonempty (SimpleRayData (connectedComponentIn (closure V)ᶜ x₀) z₀) := by
+  classical
+  have : LocallyCompactSpace X := Rado.locallyCompactSpace
+  have : LocallyConnectedSpace X := Rado.locallyConnectedSpace
+  have : SecondCountableTopology X := Rado.secondCountableTopology_of_riemannSurface
+  set Z := connectedComponentIn (closure V)ᶜ x₀ with hZdef
+  have hZopen : IsOpen Z := isClosed_closure.isOpen_compl.connectedComponentIn
+  have hZconn : IsConnected Z := ⟨⟨z₀, hz₀⟩, isPreconnected_connectedComponentIn⟩
+  -- subspace instances on `↥Z`
+  have hWlc : LocallyCompactSpace ↥Z := hZopen.locallyCompactSpace
+  have hWsc : SecondCountableTopology ↥Z := inferInstance
+  have hWsigma : SigmaCompactSpace ↥Z := sigmaCompactSpace_of_locallyCompact_secondCountable
+  have hWconn : ConnectedSpace ↥Z := Subtype.connectedSpace hZconn
+  have hWlconn : LocallyConnectedSpace ↥Z := hZopen.locallyConnectedSpace
+  have hWncs : ¬ CompactSpace ↥Z := fun hc => hZnc (isCompact_iff_compactSpace.mpr hc)
+  -- compact exhaustion of `↥Z` with `Kex 0 = ∅`
+  set Kex : CompactExhaustion ↥Z := (default : CompactExhaustion ↥Z).shiftr with hKexdef
+  have hK0 : (Kex 0 : Set ↥Z) = ∅ := rfl
+  have hbase0 : (⟨z₀, hz₀⟩ : ↥Z) ∉ Kex 0 := by rw [hK0]; exact Set.notMem_empty _
+  have hbase : ¬ IsCompact (closure (connectedComponentIn (Kex 0)ᶜ (⟨z₀, hz₀⟩ : ↥Z))) := by
+    rw [hK0, compl_empty, connectedComponentIn_univ,
+      PreconnectedSpace.connectedComponent_eq_univ, closure_univ, isCompact_univ_iff]
+    exact hWncs
+  -- the decreasing chain of noncompact-closure complement components
+  let A : (m : ℕ) →
+      {x : ↥Z // x ∉ Kex m ∧ ¬ IsCompact (closure (connectedComponentIn (Kex m)ᶜ x))} :=
+    fun m => Nat.rec
+      (motive := fun m =>
+        {x : ↥Z // x ∉ Kex m ∧ ¬ IsCompact (closure (connectedComponentIn (Kex m)ᶜ x))})
+      ⟨⟨z₀, hz₀⟩, hbase0, hbase⟩
+      (fun k ih => ⟨(exists_noncompact_subcomponent Kex ih.2.1 ih.2.2).choose,
+        (exists_noncompact_subcomponent Kex ih.2.1 ih.2.2).choose_spec.1,
+        (exists_noncompact_subcomponent Kex ih.2.1 ih.2.2).choose_spec.2.2⟩)
+      m
+  set a : ℕ → ↥Z := fun m => (A m).1 with hadef
+  have ha_not : ∀ m, a m ∉ Kex m := fun m => (A m).2.1
+  have hlink : ∀ m, a (m + 1) ∈ connectedComponentIn (Kex m)ᶜ (a m) := fun m =>
+    (exists_noncompact_subcomponent Kex (A m).2.1 (A m).2.2).choose_spec.2.1
+  -- the components in `↥Z`
+  set C : ℕ → Set ↥Z := fun m => connectedComponentIn (Kex m)ᶜ (a m) with hCdef
+  have hCopen : ∀ m, IsOpen (C m) := fun m =>
+    ((Kex.isCompact m).isClosed.isOpen_compl).connectedComponentIn
+  have hanC : ∀ m, a m ∈ C m := fun m => mem_connectedComponentIn (ha_not m)
+  have hCconn : ∀ m, IsConnected (C m) := fun m => ⟨⟨a m, hanC m⟩, isPreconnected_connectedComponentIn⟩
+  have hCsub : ∀ m, C m ⊆ (Kex m)ᶜ := fun m => connectedComponentIn_subset _ _
+  have haC1 : ∀ m, a (m + 1) ∈ C m := hlink
+  -- The chain is decreasing: `a (m+1) ∈ C m` and `(Kex (m+1))ᶜ ⊆ (Kex m)ᶜ`, so the
+  -- component of `a (m+1)` in the smaller set sits inside its component in the larger.
+  -- This is what lets the frozen prefix be keyed on `Om n`: a segment disjoint from
+  -- `Om n` is then disjoint from every later stage's material too.
+  have hCdec : ∀ m, C (m + 1) ⊆ C m := fun m =>
+    (connectedComponentIn_mono _ (Set.compl_subset_compl.mpr (Kex.subset m.le_succ))).trans
+      (connectedComponentIn_eq (haC1 m)).symm.subset
+  -- image sets in `X`: `Om m := Subtype.val '' C m`, open and preconnected in `X`
+  have hemb : IsOpenEmbedding (Subtype.val : ↥Z → X) := hZopen.isOpenEmbedding_subtypeVal
+  set Om : ℕ → Set X := fun m => Subtype.val '' (C m) with hOmdef
+  have hOmopen : ∀ m, IsOpen (Om m) := fun m => hemb.isOpenMap _ (hCopen m)
+  have hOmpre : ∀ m, IsPreconnected (Om m) := fun m =>
+    (hCconn m).isPreconnected.image _ continuous_subtype_val.continuousOn
+  have hOmsubZ : ∀ m, Om m ⊆ Z := by
+    intro m
+    rintro _ ⟨y, _, rfl⟩; exact y.2
+  have haOm : ∀ m, (a m : X) ∈ Om m := fun m => ⟨a m, hanC m, rfl⟩
+  have ha1Om : ∀ m, (a (m + 1) : X) ∈ Om m := fun m => ⟨a (m + 1), haC1 m, rfl⟩
+  have hescape : ∀ S : Set X, IsCompact S → S ⊆ Z → ∃ N, ∀ n, N ≤ n → Disjoint S (Om n) := by
+    intro S hS hSZ
+    have hS' : IsCompact (Subtype.val ⁻¹' S : Set ↥Z) := by
+      rw [hemb.isInducing.isCompact_iff, Subtype.image_preimage_coe,
+        Set.inter_eq_self_of_subset_right hSZ]
+      exact hS
+    obtain ⟨N, hN⟩ := Kex.exists_superset_of_isCompact hS'
+    refine ⟨N, fun n hn => ?_⟩
+    rw [Set.disjoint_left]
+    rintro x hxS ⟨y, hyC, rfl⟩
+    exact absurd (Kex.subset hn (hN (by simpa using hxS))) (hCsub n hyC)
+  obtain ⟨d, -⟩ := simpleRayData_of_stages hZopen (fun m => (a m : X)) rfl Om hOmopen hOmpre
+    hOmsubZ haOm ha1Om (fun m => Set.image_mono (hCdec m)) hescape
+  exact ⟨d⟩
 
 /-- **An embedded, proper, chart-polyline ray exists in a noncompact end
 (W7 step A1).**  Immediate from `polyRay_of_simple` and `nonempty_simpleRayData`. -/
