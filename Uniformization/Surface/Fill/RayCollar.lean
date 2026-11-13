@@ -44,7 +44,8 @@ is *unsatisfiable* (the sides' closures cannot avoid `CZ ∖ {p}` while covering
 ray value to the angular value `θ` along the circle edge.
 
 The reduction `exists_end_collapse_of_rayCollar` shows that a supply of `RayCollar`
-data for every end discharges `exists_end_collapse` (the project's remaining sorry).
+data for every end discharges `exists_end_collapse`; that supply is
+`nonempty_rayCollar_of_end` (`Fill/EndCollapse.lean`).
 -/
 
 open Set Topology Filter TopologicalSpace
@@ -512,9 +513,9 @@ its frontier circle admits a `RayCollar`, then the per-end collapse exists.
 The frontier `frontier Z` is a single connected component of `frontier V` (it is
 preconnected — the crossing-parity capstone — and a union of whole components), so
 `exists_periodic_param` supplies the parametrisation; `collapse_of_rayCollar` then
-turns the ray-collar datum into the collapse.  Discharging the sole remaining sorry
-`exists_end_collapse` thus reduces to proving `hA` (part A: the geometric
-construction of the cutting ray with a two-sided collar). -/
+turns the ray-collar datum into the collapse.  So `exists_end_collapse` reduces to
+`hA` (the geometric construction of the cutting ray with a two-sided collar), which is
+`nonempty_rayCollar_of_end` (`Fill/EndCollapse.lean`). -/
 theorem exists_end_collapse_of_rayCollar [T2Space X] [ConnectedSpace X]
     [SimplyConnectedSpace X] {V : Set X} (hVo : IsOpen V) (hVconn : IsConnected V)
     (hVcl : IsCompact (closure V)) {f : X → ℝ} {c : ℝ} {A : Set X} (hAo : IsOpen A)

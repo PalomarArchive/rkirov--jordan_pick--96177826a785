@@ -229,10 +229,13 @@ theorem exists_tube_width : ∃ δ > 0, ∀ z ∈ segment ℝ s.a s.b, ∀ w : �
 coordinates: `lineMap a b u + v · i · (b - a)` with `u ∈ [0,1]` and `v` ranging over
 `[0, δ]` (`side = 1`) or `[-δ, 0]` (`side = -1`).
 
-The normal direction is `i · (b - a)` rather than an abstract choice of side, and that
-is what makes the two half-tubes glue across junctions: transition maps of
-`riemannAtlas X` are biholomorphic, hence orientation-preserving, so `i · (b - a)`
-points the same way in every chart along the ray. -/
+The normal direction is `i · (b - a)`.  This alone does **not** make half-tubes of
+consecutive segments glue across a junction: biholomorphic transitions preserve
+`i · (b - a)` only to first order, a rectangle reaching a junction contains points of the
+next segment, and two segments may meet in a cusp.  The tube actually used
+(`Fill/TubeBuild.lean`) stops the rectangles short of the junctions, models each junction
+with a polar side function, and makes the sides consistent with chosen sign flips
+(`exists_chain_flips`) rather than with an orientation argument. -/
 def halfRect (s : PLSeg O) (δ : ℝ) (side : ℝ) : Set ℂ :=
   (fun q : ℝ × ℝ => AffineMap.lineMap s.a s.b q.1 + (q.2 : ℂ) * (Complex.I * (s.b - s.a)))
     '' (Set.Icc (0 : ℝ) 1 ×ˢ (if 0 ≤ side then Set.Icc (0 : ℝ) δ else Set.Icc (-δ) 0))

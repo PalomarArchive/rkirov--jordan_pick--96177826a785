@@ -37,9 +37,11 @@ beyond the corner rectangle.  This file:
 * proves `rayCollar_of_tubeData : TubeData … → RayCollar …`, computing `dm, dp` by
   the model formula and discharging every `RayCollar` field.
 
-Thus the *sole* remaining geometric obligation for part A is to construct a
+Thus the remaining geometric obligation for part A is to construct a
 `TubeData` value: an embedded proper cutting ray with a two-sided tubular
-neighbourhood whose transverse coordinate matches `γ` at the boundary circle.  All
+neighbourhood whose transverse coordinate matches `γ` at the boundary circle.  This is
+done in `Fill/TubeSets.lean`, `Fill/TubeChain.lean`, `Fill/TubeBuild.lean` and
+`nonempty_rayCollar_of_end` (`Fill/EndCollapse.lean`).  All
 coordinate bookkeeping (`dm, dp` continuity, range `⊆ [0,1]`, ray values `0`/`1`,
 and the corner matching `γ (dm x) = x`) is discharged here, once and for all.
 -/

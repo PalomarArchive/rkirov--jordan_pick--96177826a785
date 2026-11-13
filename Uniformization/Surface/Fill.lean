@@ -6,7 +6,7 @@ Authors: Rado Kirov
 
 module
 
-public import Uniformization.Surface.Fill.Collapse
+public import Uniformization.Surface.Fill.EndCollapse
 
 @[expose] public section
 

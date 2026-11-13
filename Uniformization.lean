@@ -42,6 +42,9 @@ public import Uniformization.Surface.Fill.AnchoredRay
 public import Uniformization.Surface.Fill.TubeSets
 public import Uniformization.Surface.Fill.TubeCorner
 public import Uniformization.Surface.Fill.PolarSide
+public import Uniformization.Surface.Fill.TubeChain
+public import Uniformization.Surface.Fill.TubeBuild
+public import Uniformization.Surface.Fill.EndCollapse
 public import Uniformization.Surface.Fill.RayBuild
 public import Uniformization.Surface.Fill.RayCollar
 public import Uniformization.Surface.Fill.Push
