@@ -38,6 +38,7 @@ public import Uniformization.Surface.Fill.Collar
 public import Uniformization.Surface.Fill.BoundaryEntry
 public import Uniformization.Surface.Fill.PolyRay
 public import Uniformization.Surface.Fill.ProperRay
+public import Uniformization.Surface.Fill.AnchoredRay
 public import Uniformization.Surface.Fill.RayBuild
 public import Uniformization.Surface.Fill.RayCollar
 public import Uniformization.Surface.Fill.Push

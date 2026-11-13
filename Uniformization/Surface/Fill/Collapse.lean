@@ -504,7 +504,7 @@ advance.  Second, the "circle-edge termination in exactly two `ε`-arcs" below i
 an artefact of the collar encoding: in the paper the two arcs are just the two sides `δ′`,
 `δ″` of the cut, and there is no `ε`.
 
-**What remains.**  Item 1 is now done; items 2 and 3 are open.
+**What remains.**  Items 1 and 2 are now done; item 3 is open.
 
 1. *(Done.)* **`SimpleRayData` was not strong enough as stated.**  Its escape clause `hesc`
    is escape from the compacts *of `Z`*, but `TubeData.hRcl : IsClosed R` needs `R` closed
@@ -515,14 +515,19 @@ an artefact of the collar encoding: in the paper the two arcs are just the two s
    from this theorem's hypotheses are `hVcl` and
    `not_isCompact_closure_end hVo hfc hchart hdich hx hWnc`.  (Built by running the
    component recursion in the ambient `X`, against an exhaustion with `closure V ⊆ L 0`.)
-2. *Joining* the entry segment to the escaping ray while keeping the concatenation
-   injective and closed.  `hesc` bounds how often the ray can revisit a compact subset of
-   `Z`, but "finitely often" is not "never", so the join cannot be repaired after the fact.
-   Nor can the ray simply be built inside `Z` minus the entry slit: near `p` that slit
-   *locally separates* the half-disk into its upper and lower halves — which is exactly
-   what the ray cut is for — so `Z ∖ slit` is the wrong ambient space.  The ray
-   construction has to be *seeded* with the entry segment as segment `0`, which means
-   changing the `Acc`/stage-list accumulation recursion in `PolyRay.lean`.
+2. *(Done.)* **Joining** the entry segment to the escaping ray.  No re-seeding of the
+   `PolyRay.lean` recursion was needed: the join is done after the fact by *last exit*.
+   `nonempty_anchoredRayData` (`Fill/AnchoredRay.lean`, from `hVo hVcl hfc hchart hdich hx
+   hWnc` and any `p ∈ frontier Z`) starts a `ProperRayData` at `z₀ = ψ.symm (ψ p − r/2)` on
+   the entry radius `S`; by `hescX` only finitely many segments meet `S`, so take the last
+   segment `m` and the last parameter on it landing in `S`.  The hit point is
+   `ψ.symm (ψ p − σ)` with `0 < σ ≤ r/2` (it is not `p`, as the ray lies in `Z`).  The new
+   ray is `[ψ p, ψ p − σ]`, then the rest of segment `m`, then segments `m+1, m+2, …`;
+   nothing after the hit returns to `S`, so it is simple, and it stays proper and
+   shell-separated.  The result, `AnchoredRayData V x p`, keeps the half-disk chart as data
+   and adds a clean disk `ψ.symm '' closedBall (ψ p) ρ` meeting no segment `n ≥ 1`; its ray
+   `R` is closed (`isClosed_ray`), contains `p` (`mem_ray`), satisfies `R \ {p} ⊆ Z`
+   (`ray_diff_subset`), and its segment family is locally finite (`locallyFinite_seg`).
 3. The half-collars `Sm`, `Sp` along the *global* ray (thicken each chart segment to a
    rectangle via `PLSeg.exists_tube_width`, glue at junctions using `hshell`), and the
    circle-edge termination proper: matching the model's `im` coordinate to the circle
