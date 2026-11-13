@@ -68,5 +68,7 @@ public import Uniformization.Surface.Fill.HomTrivialEngines
 public import Uniformization.Surface.PhiHomTrivial
 public import Uniformization.Surface.Fill.HomTrivialFill
 public import Uniformization.Surface.Vortex
+public import Uniformization.Surface.HomTrivialUniformizer
+public import Uniformization.Surface.PhiVortex
 
 @[expose] public section

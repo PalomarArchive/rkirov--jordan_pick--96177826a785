@@ -242,50 +242,94 @@ section Exhaustion
 
 variable {X : Type*} [TopologicalSpace X] [T2Space X] [ConnectedSpace X]
   [SecondCountableTopology X] [ChartedSpace ℂ X]
-  [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] [SimplyConnectedSpace X]
+  [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X]
 
-/-- The invariant carried by each piece in the exhaustion. -/
-structure GoodPiece (x₀ : X) (V : Set X) : Prop where
+/-- The invariant carried by each piece in an exhaustion, for a topological condition `P` on
+pieces (`IsSimplyConnected` for `GoodPiece`, `HomTrivialLoops` on the hom-trivial route). -/
+structure GoodPieceOf (P : Set X → Prop) (x₀ : X) (V : Set X) : Prop where
   isOpen : IsOpen V
   isConnected : IsConnected V
   compactClosure : IsCompact (closure V)
-  simplyConnected : IsSimplyConnected V
+  prop : P V
   frontierNonempty : (frontier V).Nonempty
   exteriorDisk : ∀ ξ ∈ frontier V, ExteriorDiskAt V ξ
   mem : x₀ ∈ V
 
+/-- A supply of regular pieces with property `P` around every compact set containing `x₀`. -/
+def PieceSupply (P : Set X → Prop) (x₀ : X) : Prop :=
+  ∀ {K : Set X}, IsCompact K → x₀ ∈ K → ∃ V : Set X, IsOpen V ∧ IsConnected V ∧
+    IsCompact (closure V) ∧ K ⊆ V ∧ P V ∧ (frontier V).Nonempty ∧
+    ∀ ξ ∈ frontier V, ExteriorDiskAt V ξ
+
 /-- One step: given a compact set `C` containing `x₀`, produce a good piece containing `C`. -/
-private noncomputable def stepPiece (hnc : ¬ CompactSpace X) (x₀ : X)
-    (C : Set X) (hC : IsCompact C) (hx : x₀ ∈ C) : {V : Set X // GoodPiece x₀ V ∧ C ⊆ V} :=
-  ⟨(exists_simply_connected_piece hnc hC hx).choose, by
-    obtain ⟨hVo, hVconn, hVcl, hKV, hVsc, hVfr, hext⟩ :=
-      (exists_simply_connected_piece hnc hC hx).choose_spec
+private noncomputable def stepPieceOf {P : Set X → Prop} {x₀ : X} (hstep : PieceSupply P x₀)
+    (C : Set X) (hC : IsCompact C) (hx : x₀ ∈ C) : {V : Set X // GoodPieceOf P x₀ V ∧ C ⊆ V} :=
+  ⟨(hstep hC hx).choose, by
+    obtain ⟨hVo, hVconn, hVcl, hKV, hVsc, hVfr, hext⟩ := (hstep hC hx).choose_spec
     exact ⟨⟨hVo, hVconn, hVcl, hVsc, hVfr, hext, hKV hx⟩, hKV⟩⟩
 
 /-- The recursively-built exhausting sequence of good pieces. -/
-private noncomputable def gPiece (hnc : ¬ CompactSpace X) (x₀ : X) (K : CompactExhaustion X) :
-    ℕ → {V : Set X // GoodPiece x₀ V}
+private noncomputable def gPieceOf {P : Set X → Prop} {x₀ : X} (hstep : PieceSupply P x₀)
+    (K : CompactExhaustion X) : ℕ → {V : Set X // GoodPieceOf P x₀ V}
   | 0 =>
-      let s := stepPiece hnc x₀ (K 0 ∪ {x₀}) ((K.isCompact 0).union isCompact_singleton)
+      let s := stepPieceOf hstep (K 0 ∪ {x₀}) ((K.isCompact 0).union isCompact_singleton)
         (Or.inr rfl)
       ⟨s.1, s.2.1⟩
   | (n + 1) =>
-      let prev := gPiece hnc x₀ K n
-      let s := stepPiece hnc x₀ (K (n + 1) ∪ closure prev.1)
+      let prev := gPieceOf hstep K n
+      let s := stepPieceOf hstep (K (n + 1) ∪ closure prev.1)
         ((K.isCompact (n + 1)).union prev.2.compactClosure)
         (Or.inr (subset_closure prev.2.mem))
       ⟨s.1, s.2.1⟩
 
-/-- **Normalized biholomorphism.** A good piece `V` carries a holomorphic bijection `ψ`
-onto some `ball 0 R` with `ψ x₀ = 0` and chart-derivative `1` at `x₀`. -/
-theorem exists_normalized {V : Set X} (x₀ : X)
-    (hVo : IsOpen V) (hVconn : IsConnected V) (hVcl : IsCompact (closure V))
-    (hVsc : IsSimplyConnected V) (hfr : (frontier V).Nonempty)
-    (hreg : ∀ ξ ∈ frontier V, ExteriorDiskAt V ξ) (hx₀ : x₀ ∈ V) :
+/-- **Piece exhaustion** from a piece supply: an increasing exhaustion by good pieces `Vₙ` with
+`closure Vₙ ⊆ Vₙ₊₁` and `⋃ Vₙ = univ`. -/
+theorem exists_piece_exhaustion_of {P : Set X → Prop} {x₀ : X} (hstep : PieceSupply P x₀) :
+    ∃ V : ℕ → Set X, (∀ n, GoodPieceOf P x₀ (V n)) ∧ (∀ n, closure (V n) ⊆ V (n + 1)) ∧
+      (⋃ n, V n) = univ := by
+  haveI := Rado.locallyCompactSpace (X := X)
+  let K : CompactExhaustion X := CompactExhaustion.choice X
+  refine ⟨fun n => (gPieceOf hstep K n).1, fun n => (gPieceOf hstep K n).2, ?_, ?_⟩
+  · -- chain: closure (V n) ⊆ V (n+1)
+    intro n
+    show closure (gPieceOf hstep K n).1 ⊆ (gPieceOf hstep K (n + 1)).1
+    have hs :
+        (K (n + 1) ∪ closure (gPieceOf hstep K n).1) ⊆
+          (stepPieceOf hstep (K (n + 1) ∪ closure (gPieceOf hstep K n).1)
+            ((K.isCompact (n + 1)).union (gPieceOf hstep K n).2.compactClosure)
+            (Or.inr (subset_closure (gPieceOf hstep K n).2.mem))).1 :=
+      (stepPieceOf hstep _ _ _).2.2
+    calc closure (gPieceOf hstep K n).1
+        ⊆ K (n + 1) ∪ closure (gPieceOf hstep K n).1 := subset_union_right
+      _ ⊆ (gPieceOf hstep K (n + 1)).1 := hs
+  · -- union is everything, since K n ⊆ V n and ⋃ K n = univ
+    rw [eq_univ_iff_forall]
+    intro x
+    obtain ⟨n, hn⟩ := K.exists_mem x
+    refine mem_iUnion.mpr ⟨n, ?_⟩
+    -- K n ⊆ V n
+    have hKV : K n ⊆ (gPieceOf hstep K n).1 := by
+      cases n with
+      | zero =>
+          have := (stepPieceOf hstep (K 0 ∪ {x₀}) ((K.isCompact 0).union isCompact_singleton)
+            (Or.inr rfl)).2.2
+          exact fun y hy => this (subset_union_left hy)
+      | succ m =>
+          have := (stepPieceOf hstep (K (m + 1) ∪ closure (gPieceOf hstep K m).1)
+            ((K.isCompact (m + 1)).union (gPieceOf hstep K m).2.compactClosure)
+            (Or.inr (subset_closure (gPieceOf hstep K m).2.mem))).2.2
+          exact fun y hy => this (subset_union_left hy)
+    exact hKV hn
+
+/-- **Normalization.** A holomorphic bijection `φ : V → ball 0 1` with `φ x₀ = 0` rescales to
+a holomorphic bijection `ψ` onto some `ball 0 R` with `ψ x₀ = 0` and chart-derivative `1` at
+`x₀`. -/
+theorem exists_normalized_of_bijOn {V : Set X} (x₀ : X) (hVo : IsOpen V) (hx₀ : x₀ ∈ V)
+    {φ : X → ℂ} (hφholo : HolomorphicOn φ V) (hφbij : BijOn φ V (ball (0 : ℂ) 1))
+    (hφ0 : φ x₀ = 0) :
     ∃ (ψ : X → ℂ) (R : ℝ), 0 < R ∧ HolomorphicOn ψ V ∧ InjOn ψ V ∧ ψ x₀ = 0 ∧
       BijOn ψ V (ball 0 R) ∧
       deriv (ψ ∘ (chartAt ℂ x₀).symm) (chartAt ℂ x₀ x₀) = 1 := by
-  obtain ⟨φ, hφholo, hφbij, hφ0⟩ := exists_biholo_ball hVo hVconn hVcl hVsc hfr hreg hx₀
   have hinj : InjOn φ V := hφbij.injOn
   set e₀ := chartAt ℂ x₀ with he₀
   set p₀ := e₀ x₀ with hp₀
@@ -345,6 +389,34 @@ theorem exists_normalized {V : Set X} (x₀ : X)
     have : (ψ ∘ e₀.symm) = fun z => (φ ∘ e₀.symm) z / d := rfl
     rw [this, deriv_div_const]
     rw [← hd]; exact div_self hd0
+
+section SimplyConnected
+
+variable [SimplyConnectedSpace X]
+
+/-- The invariant carried by each piece in the exhaustion. -/
+structure GoodPiece (x₀ : X) (V : Set X) : Prop where
+  isOpen : IsOpen V
+  isConnected : IsConnected V
+  compactClosure : IsCompact (closure V)
+  simplyConnected : IsSimplyConnected V
+  frontierNonempty : (frontier V).Nonempty
+  exteriorDisk : ∀ ξ ∈ frontier V, ExteriorDiskAt V ξ
+  mem : x₀ ∈ V
+
+/-- **Normalized biholomorphism.** A good piece `V` carries a holomorphic bijection `ψ`
+onto some `ball 0 R` with `ψ x₀ = 0` and chart-derivative `1` at `x₀`. -/
+theorem exists_normalized {V : Set X} (x₀ : X)
+    (hVo : IsOpen V) (hVconn : IsConnected V) (hVcl : IsCompact (closure V))
+    (hVsc : IsSimplyConnected V) (hfr : (frontier V).Nonempty)
+    (hreg : ∀ ξ ∈ frontier V, ExteriorDiskAt V ξ) (hx₀ : x₀ ∈ V) :
+    ∃ (ψ : X → ℂ) (R : ℝ), 0 < R ∧ HolomorphicOn ψ V ∧ InjOn ψ V ∧ ψ x₀ = 0 ∧
+      BijOn ψ V (ball 0 R) ∧
+      deriv (ψ ∘ (chartAt ℂ x₀).symm) (chartAt ℂ x₀ x₀) = 1 := by
+  obtain ⟨φ, hφholo, hφbij, hφ0⟩ := exists_biholo_ball hVo hVconn hVcl hVsc hfr hreg hx₀
+  exact exists_normalized_of_bijOn x₀ hVo hx₀ hφholo hφbij hφ0
+
+end SimplyConnected
 
 /-- **Comparison map.** For normalized biholomorphisms `ψn : V ≅ ball 0 Rn` and `ψm` holomorphic
 injective on `W ⊇ V`, both with chart-derivative `1` at `x₀` and vanishing there, the map
@@ -621,56 +693,47 @@ theorem family_bound {ψ : ℕ → X → ℂ} {R : ℕ → ℝ} {V : ℕ → Set
   rw [div_le_div_iff₀ hApos hBpos]
   nlinarith [hwρ, hden2, hBpos.le, hρnn]
 
+section SimplyConnected
+
+variable [SimplyConnectedSpace X]
+
 /-- **Piece exhaustion.** A noncompact connected simply connected surface has an increasing
 exhaustion by good pieces `Vₙ` with `closure Vₙ ⊆ Vₙ₊₁` and `⋃ Vₙ = univ`. -/
 theorem exists_piece_exhaustion (hnc : ¬ CompactSpace X) (x₀ : X) :
     ∃ V : ℕ → Set X, (∀ n, GoodPiece x₀ (V n)) ∧ (∀ n, closure (V n) ⊆ V (n + 1)) ∧
       (⋃ n, V n) = univ := by
-  haveI := Rado.locallyCompactSpace (X := X)
-  let K : CompactExhaustion X := CompactExhaustion.choice X
-  refine ⟨fun n => (gPiece hnc x₀ K n).1, fun n => (gPiece hnc x₀ K n).2, ?_, ?_⟩
-  · -- chain: closure (V n) ⊆ V (n+1)
-    intro n
-    show closure (gPiece hnc x₀ K n).1 ⊆ (gPiece hnc x₀ K (n + 1)).1
-    have hs :
-        (K (n + 1) ∪ closure (gPiece hnc x₀ K n).1) ⊆
-          (stepPiece hnc x₀ (K (n + 1) ∪ closure (gPiece hnc x₀ K n).1)
-            ((K.isCompact (n + 1)).union (gPiece hnc x₀ K n).2.compactClosure)
-            (Or.inr (subset_closure (gPiece hnc x₀ K n).2.mem))).1 :=
-      (stepPiece hnc x₀ _ _ _).2.2
-    calc closure (gPiece hnc x₀ K n).1
-        ⊆ K (n + 1) ∪ closure (gPiece hnc x₀ K n).1 := subset_union_right
-      _ ⊆ (gPiece hnc x₀ K (n + 1)).1 := hs
-  · -- union is everything, since K n ⊆ V n and ⋃ K n = univ
-    rw [eq_univ_iff_forall]
-    intro x
-    obtain ⟨n, hn⟩ := K.exists_mem x
-    refine mem_iUnion.mpr ⟨n, ?_⟩
-    -- K n ⊆ V n
-    have hKV : K n ⊆ (gPiece hnc x₀ K n).1 := by
-      cases n with
-      | zero =>
-          have := (stepPiece hnc x₀ (K 0 ∪ {x₀}) ((K.isCompact 0).union isCompact_singleton)
-            (Or.inr rfl)).2.2
-          exact fun y hy => this (subset_union_left hy)
-      | succ m =>
-          have := (stepPiece hnc x₀ (K (m + 1) ∪ closure (gPiece hnc x₀ K m).1)
-            ((K.isCompact (m + 1)).union (gPiece hnc x₀ K m).2.compactClosure)
-            (Or.inr (subset_closure (gPiece hnc x₀ K m).2.mem))).2.2
-          exact fun y hy => this (subset_union_left hy)
-    exact hKV hn
+  obtain ⟨V, hgood, hchain, hunion⟩ :=
+    exists_piece_exhaustion_of (P := IsSimplyConnected) (x₀ := x₀)
+      (fun hK hx => exists_simply_connected_piece hnc hK hx)
+  exact ⟨V, fun n => ⟨(hgood n).isOpen, (hgood n).isConnected, (hgood n).compactClosure,
+    (hgood n).prop, (hgood n).frontierNonempty, (hgood n).exteriorDisk, (hgood n).mem⟩,
+    hchain, hunion⟩
 
-/-- **Existence of a global injective holomorphic function** on a noncompact connected simply
-connected surface: the uniformizer produced by the Montel/exhaustion argument. -/
-theorem exists_uniformizer (hnc : ¬ CompactSpace X) :
+end SimplyConnected
+
+/-- **Existence of a global injective holomorphic function from pieces and Riemann maps.**
+The Montel/exhaustion argument, abstracted over the topological condition `P` on pieces: if
+every compact set containing a point lies in a regular piece with `P` (`hpiece`), and every
+regular piece with `P` is biholomorphic to the unit ball by a map sending a prescribed point
+to `0` (`hbiholo`), then `X` carries a global injective holomorphic function. -/
+theorem exists_uniformizer_of_pieces (P : Set X → Prop)
+    (hpiece : ∀ {K : Set X}, IsCompact K → ∀ {x₀ : X}, x₀ ∈ K → ∃ V : Set X, IsOpen V ∧
+      IsConnected V ∧ IsCompact (closure V) ∧ K ⊆ V ∧ P V ∧ (frontier V).Nonempty ∧
+      ∀ ξ ∈ frontier V, ExteriorDiskAt V ξ)
+    (hbiholo : ∀ {V : Set X}, IsOpen V → IsConnected V → IsCompact (closure V) → P V →
+      (frontier V).Nonempty → (∀ ξ ∈ frontier V, ExteriorDiskAt V ξ) → ∀ {x₀ : X}, x₀ ∈ V →
+      ∃ φ : X → ℂ, HolomorphicOn φ V ∧ BijOn φ V (ball (0 : ℂ) 1) ∧ φ x₀ = 0) :
     ∃ ψ : X → ℂ, HolomorphicOn ψ univ ∧ Function.Injective ψ := by
   haveI := Rado.locallyCompactSpace (X := X)
   haveI : NormalSpace X := inferInstance
   obtain ⟨x₀⟩ : Nonempty X := inferInstance
-  obtain ⟨V, hgood, hchain, hunion⟩ := exists_piece_exhaustion hnc x₀
+  obtain ⟨V, hgood, hchain, hunion⟩ :=
+    exists_piece_exhaustion_of (P := P) (x₀ := x₀) (fun hK hx => hpiece hK hx)
   choose ψ R hRpos hholo hinjn hz hbij hd using fun n =>
-    exists_normalized x₀ (hgood n).isOpen (hgood n).isConnected (hgood n).compactClosure
-      (hgood n).simplyConnected (hgood n).frontierNonempty (hgood n).exteriorDisk (hgood n).mem
+    have h := hbiholo (hgood n).isOpen (hgood n).isConnected (hgood n).compactClosure
+      (hgood n).prop (hgood n).frontierNonempty (hgood n).exteriorDisk (hgood n).mem
+    exists_normalized_of_bijOn x₀ (hgood n).isOpen (hgood n).mem h.choose_spec.1
+      h.choose_spec.2.1 h.choose_spec.2.2
   have hVo : ∀ n, IsOpen (V n) := fun n => (hgood n).isOpen
   have hstep : ∀ n, V n ⊆ V (n + 1) := fun n => subset_closure.trans (hchain n)
   have hmono : ∀ ⦃n m⦄, n ≤ m → V n ⊆ V m := by
@@ -907,6 +970,14 @@ theorem exists_uniformizer (hnc : ¬ CompactSpace X) :
     refine (hnonzero (e b) hebW) ?_
     show (f ∘ e.symm) (e b) - f a = 0
     rw [Function.comp_apply, e.left_inv hbe, hab, sub_self]
+
+/-- **Existence of a global injective holomorphic function** on a noncompact connected simply
+connected surface: the uniformizer produced by the Montel/exhaustion argument. -/
+theorem exists_uniformizer [SimplyConnectedSpace X] (hnc : ¬ CompactSpace X) :
+    ∃ ψ : X → ℂ, HolomorphicOn ψ univ ∧ Function.Injective ψ :=
+  exists_uniformizer_of_pieces IsSimplyConnected
+    (fun hK _ hx => exists_simply_connected_piece hnc hK hx)
+    (fun hVo hVconn hVcl hVsc hfr hreg _ hx₀ => exists_biholo_ball hVo hVconn hVcl hVsc hfr hreg hx₀)
 
 end Exhaustion
 

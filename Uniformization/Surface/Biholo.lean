@@ -39,20 +39,21 @@ open Rado
 variable {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X]
   [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X]
 
-/-- **Every simply connected regular piece is biholomorphic to the unit ball**
-(Anghel–Stan Theorems 10 and 11). -/
-theorem exists_biholo_ball [T2Space X]
+/-- **From a modulus map to a biholomorphism onto the ball.**  The part of Anghel–Stan
+Theorems 10 and 11 that does not depend on the topology of `V`: given a Green's function `G`
+of `V` with pole `x₀` and a holomorphic `φ₀` with `‖φ₀‖ = e^{−G}` vanishing at `x₀`, `φ₀` is
+a homeomorphism of `V` onto an open, connected, bounded image containing `0`; a Riemann
+mapping `hrmt` for that image (which may use the homeomorphism to transfer the topology of
+`V`) then gives a holomorphic bijection `V → ball 0 1` sending `x₀` to `0`. -/
+theorem exists_biholo_ball_of_phi [T2Space X]
     {V : Set X} (hVo : IsOpen V) (hVconn : IsConnected V)
-    (hVcl : IsCompact (closure V)) (hVsc : IsSimplyConnected V)
-    (hfr : (frontier V).Nonempty)
-    (hreg : ∀ ξ ∈ frontier V, ExteriorDiskAt V ξ)
-    {x₀ : X} (hx₀ : x₀ ∈ V) :
+    (hVcl : IsCompact (closure V)) {x₀ : X} (hx₀ : x₀ ∈ V) {G : X → ℝ}
+    (hG : IsGreenFunction V x₀ G) {φ₀ : X → ℂ} (hφ₀holo : HolomorphicOn φ₀ V)
+    (hφ₀0 : φ₀ x₀ = 0) (hφ₀mod : ∀ x ∈ V \ {x₀}, ‖φ₀ x‖ = Real.exp (-G x))
+    (hrmt : IsOpen (φ₀ '' V) → IsConnected (φ₀ '' V) → φ₀ '' V ≠ univ →
+      (0 : ℂ) ∈ φ₀ '' V → Nonempty (↥V ≃ₜ ↥(φ₀ '' V)) →
+      ∃ g : ℂ → ℂ, DifferentiableOn ℂ g (φ₀ '' V) ∧ BijOn g (φ₀ '' V) (ball 0 1) ∧ g 0 = 0) :
     ∃ φ : X → ℂ, HolomorphicOn φ V ∧ BijOn φ V (ball (0 : ℂ) 1) ∧ φ x₀ = 0 := by
-  -- Step 1: the Green's function `G`.
-  obtain ⟨G, hG⟩ :=
-    exists_green_function hVo hVcl hVconn.isPreconnected hfr hreg hx₀
-  -- Step 2: the modulus map `φ₀` with `‖φ₀‖ = e^{−G}`, simple zero at `x₀`.
-  obtain ⟨φ₀, hφ₀holo, hφ₀0, hφ₀mod, -⟩ := exists_phi_of_green hVo hVsc hx₀ hG
   -- Step 3: injectivity of `φ₀`.
   have hinj : Set.InjOn φ₀ V :=
     phi_injOn hVo hVconn.isPreconnected hVcl hx₀ hG hφ₀holo hφ₀0 hφ₀mod
@@ -141,12 +142,9 @@ theorem exists_biholo_ball [T2Space X]
     rw [(hU₀open.isOpenEmbedding_subtypeVal).isOpenMap_iff]; exact hg_open
   have hom : ↥V ≃ₜ ↥(φ₀ '' V) :=
     IsHomeomorph.homeomorph p ⟨hp_cont, hp_open, hp_inj, hp_surj⟩
-  haveI hSCV : SimplyConnectedSpace ↥V := hVsc
-  have hU₀sc : IsSimplyConnected (φ₀ '' V) :=
-    (hom.symm.toHomotopyEquiv).simplyConnectedSpace
-  -- Step 7: the ported Riemann mapping theorem.
+  -- Step 7: the Riemann mapping theorem on the image.
   obtain ⟨gR, hgRdiff, hgRbij, hgR0⟩ :=
-    Complex.exists_bijOn_unitBall_map_eq_zero hU₀open hU₀sc hU₀ne hzeroU₀
+    hrmt hU₀open (hVconn.image φ₀ hφ₀holo.continuousOn) hU₀ne hzeroU₀ ⟨hom⟩
   -- Step 8: `φ := gR ∘ φ₀`.
   refine ⟨fun x ↦ gR (φ₀ x), ?_, ?_, ?_⟩
   · -- holomorphy
@@ -164,5 +162,28 @@ theorem exists_biholo_ball [T2Space X]
   · -- value at the pole
     show gR (φ₀ x₀) = 0
     rw [hφ₀0]; exact hgR0
+
+/-- **Every simply connected regular piece is biholomorphic to the unit ball**
+(Anghel–Stan Theorems 10 and 11). -/
+theorem exists_biholo_ball [T2Space X]
+    {V : Set X} (hVo : IsOpen V) (hVconn : IsConnected V)
+    (hVcl : IsCompact (closure V)) (hVsc : IsSimplyConnected V)
+    (hfr : (frontier V).Nonempty)
+    (hreg : ∀ ξ ∈ frontier V, ExteriorDiskAt V ξ)
+    {x₀ : X} (hx₀ : x₀ ∈ V) :
+    ∃ φ : X → ℂ, HolomorphicOn φ V ∧ BijOn φ V (ball (0 : ℂ) 1) ∧ φ x₀ = 0 := by
+  -- Step 1: the Green's function `G`.
+  obtain ⟨G, hG⟩ :=
+    exists_green_function hVo hVcl hVconn.isPreconnected hfr hreg hx₀
+  -- Step 2: the modulus map `φ₀` with `‖φ₀‖ = e^{−G}`, simple zero at `x₀`.
+  obtain ⟨φ₀, hφ₀holo, hφ₀0, hφ₀mod, -⟩ := exists_phi_of_green hVo hVsc hx₀ hG
+  -- Steps 3–8, with the simply connected Riemann mapping theorem on `φ₀ '' V`
+  -- (simple connectivity transfers along the homeomorphism `V ≃ₜ φ₀ '' V`).
+  refine exists_biholo_ball_of_phi hVo hVconn hVcl hx₀ hG hφ₀holo hφ₀0 hφ₀mod ?_
+  rintro hU₀open - hU₀ne hzeroU₀ ⟨hom⟩
+  have hSCV : SimplyConnectedSpace ↥V := hVsc
+  have hU₀sc : IsSimplyConnected (φ₀ '' V) :=
+    (hom.symm.toHomotopyEquiv).simplyConnectedSpace
+  exact Complex.exists_bijOn_unitBall_map_eq_zero hU₀open hU₀sc hU₀ne hzeroU₀
 
 end Uniformization

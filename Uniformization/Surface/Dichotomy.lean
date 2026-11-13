@@ -8,6 +8,7 @@ module
 
 public import Uniformization.Surface.Limit
 public import Uniformization.RMT.RiemannMapping
+public import Uniformization.RMT.HomTrivialRMT
 
 @[expose] public section
 
@@ -26,7 +27,9 @@ Riemann mapping theorem:
 
 The main results are `dichotomy_of_diffeo_opens` (the packaging) and the wrapper
 `uniformization_of_key`, which combines it with `uniformization_key` under a genuine
-`SimplyConnectedSpace X` hypothesis (the future `H¹`-generalization consumes this).
+`SimplyConnectedSpace X` hypothesis.  `dichotomy_of_diffeo_opens_of_homTrivial` is the packaging
+under `HomTrivialSpace X` (the hypothesis of `LeanEval.Geometry.uniformization`), via the
+hom-trivial Riemann mapping theorem; `Surface/HomTrivialUniformizer.lean` consumes it.
 
 The regularity bookkeeping mirrors `Uniformization/Surface/Packaging.lean`: since `X`
 carries only `IsManifold … 1`, all `ContMDiff` facts are proved directly from analyticity
@@ -435,6 +438,33 @@ theorem dichotomy_of_diffeo_opens {X : Type*} [TopologicalSpace X] [T2Space X]
     have hDsc' : IsSimplyConnected (D : Set ℂ) := hDsc
     obtain ⟨f, hfdiff, hfbij, -⟩ :=
       Complex.exists_bijOn_unitBall_map_eq_zero D.2 hDsc' hDu hx₀
+    obtain ⟨eB⟩ := nonempty_D_diffeo_ball D hfdiff hfbij
+    obtain ⟨eC⟩ := nonempty_ball_diffeo_uhp
+    exact ⟨e.trans (eB.trans eC)⟩
+
+/-- **Uniformization dichotomy (packaging), hom-trivial version.** If a connected surface `X`
+with `HomTrivialSpace X` (every `ℝ`-valued homomorphism out of `π₁` vanishes) is diffeomorphic
+to an open subset `D ⊆ ℂ`, then `X ≃ₘ ℂ` or `X ≃ₘ ℍ`.  Hom-triviality and connectedness transfer
+to `D` along the homeomorphism, and the hom-trivial Riemann mapping theorem
+`Complex.exists_bijOn_unitBall_map_eq_zero_of_homTrivial` replaces the simply connected one. -/
+theorem dichotomy_of_diffeo_opens_of_homTrivial {X : Type*} [TopologicalSpace X] [T2Space X]
+    [ConnectedSpace X] [ChartedSpace ℂ X] [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X]
+    (hX : HomTrivialSpace X)
+    (h : ∃ D : Opens ℂ, Nonempty (X ≃ₘ⟮𝓘(ℂ, ℂ), 𝓘(ℂ, ℂ)⟯ D)) :
+    Nonempty (X ≃ₘ⟮𝓘(ℂ, ℂ), 𝓘(ℂ, ℂ)⟯ ℂ) ∨
+    Nonempty (X ≃ₘ⟮𝓘(ℂ, ℂ), 𝓘(ℂ, ℂ)⟯ ℍ) := by
+  obtain ⟨D, ⟨e⟩⟩ := h
+  have hDht : HomTrivialLoops (D : Set ℂ) :=
+    (homTrivialLoops_iff_homTrivialSpace _).mpr (hX.of_homeomorph e.toHomeomorph)
+  have hDconn : IsConnected (D : Set ℂ) := by
+    have : ConnectedSpace ↥D := e.toHomeomorph.surjective.connectedSpace e.toHomeomorph.continuous
+    exact isConnected_iff_connectedSpace.mpr this
+  by_cases hDu : (D : Set ℂ) = univ
+  · exact Or.inl ⟨e.trans (diffeoUnivC hDu)⟩
+  · refine Or.inr ?_
+    obtain ⟨x₀, hx₀⟩ := hDconn.nonempty
+    obtain ⟨f, hfdiff, hfbij, -⟩ :=
+      Complex.exists_bijOn_unitBall_map_eq_zero_of_homTrivial D.2 hDht hDconn hDu hx₀
     obtain ⟨eB⟩ := nonempty_D_diffeo_ball D hfdiff hfbij
     obtain ⟨eC⟩ := nonempty_ball_diffeo_uhp
     exact ⟨e.trans (eB.trans eC)⟩
