@@ -3,11 +3,16 @@ Copyright (c) 2026 Rado Kirov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rado Kirov
 -/
-import Mathlib.Analysis.Analytic.Basic
-import Mathlib.Analysis.SpecialFunctions.PolarCoord
-import Mathlib.MeasureTheory.Function.Jacobian
-import Mathlib.Topology.Order.OrderClosed
-import Uniformization.Complex.AreaEval
+
+module
+
+public import Mathlib.Analysis.Analytic.Basic
+public import Mathlib.Analysis.SpecialFunctions.PolarCoord
+public import Mathlib.MeasureTheory.Function.Jacobian
+public import Mathlib.Topology.Order.OrderClosed
+public import Uniformization.Complex.AreaEval
+
+@[expose] public section
 
 /-!
 # The area theorem (Grönwall) for univalent functions

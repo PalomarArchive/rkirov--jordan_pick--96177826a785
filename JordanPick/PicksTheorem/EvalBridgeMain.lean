@@ -1,7 +1,11 @@
-import JordanPick.PicksTheorem.EvalBridgeBoundary
-import JordanPick.PicksTheorem.EvalBridgeInside
-import JordanPick.PicksTheorem.EvalBridgeSimple
-import JordanPick.PicksTheorem.EvalBridgeReverse
+module
+
+public import JordanPick.PicksTheorem.EvalBridgeBoundary
+public import JordanPick.PicksTheorem.EvalBridgeInside
+public import JordanPick.PicksTheorem.EvalBridgeSimple
+public import JordanPick.PicksTheorem.EvalBridgeReverse
+
+@[expose] public section
 
 /-!
 # Bridge assembly: the eval `pick` from `Pick.pick`

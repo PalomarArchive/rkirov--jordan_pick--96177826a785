@@ -3,8 +3,13 @@ Copyright (c) 2026 Rado Kirov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rado Kirov
 -/
-import Uniformization.Complex.AreaIntegral
-import Mathlib.MeasureTheory.Function.Jacobian
+
+module
+
+public import Uniformization.Complex.AreaIntegral
+public import Mathlib.MeasureTheory.Function.Jacobian
+
+@[expose] public section
 
 /-!
 # Shoelace evaluation and the per-radius coefficient bound (Stage C)

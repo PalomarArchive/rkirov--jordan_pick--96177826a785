@@ -1,5 +1,9 @@
-import Mathlib
-import JordanPick.JordanCurve.Arcs
+module
+
+public import Mathlib
+public import JordanPick.JordanCurve.Arcs
+
+@[expose] public section
 
 /-!
 # Toward the 2D Brouwer fixed point theorem

@@ -3,14 +3,19 @@ Copyright (c) 2026 Rado Kirov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rado Kirov
 -/
-import Uniformization.Surface.PhiCover
-import Mathlib.Analysis.Analytic.IsolatedZeros
-import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Analytic
-import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
-import Mathlib.Analysis.SpecialFunctions.Pow.Complex
-import Mathlib.RingTheory.RootsOfUnity.Complex
-import Mathlib.Analysis.Calculus.FDeriv.Analytic
-import Mathlib.Analysis.Complex.OpenMapping
+
+module
+
+public import Uniformization.Surface.PhiCover
+public import Mathlib.Analysis.Analytic.IsolatedZeros
+public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Analytic
+public import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Complex
+public import Mathlib.RingTheory.RootsOfUnity.Complex
+public import Mathlib.Analysis.Calculus.FDeriv.Analytic
+public import Mathlib.Analysis.Complex.OpenMapping
+
+@[expose] public section
 
 /-!
 # Injectivity of the Green-modulus map `φ` (Anghel–Stan Theorem 10)
@@ -790,4 +795,3 @@ theorem phi_injOn [T2Space X] {U : Set X} {x₀ : X} {G : X → ℝ} {φ : X →
   exact ((hAU ha).2.2 b hb hab.symm).symm
 
 end Uniformization
-

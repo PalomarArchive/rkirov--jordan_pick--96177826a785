@@ -3,8 +3,13 @@ Copyright (c) 2026 Rado Kirov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rado Kirov
 -/
-import Uniformization.Surface.LevelRegular
-import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Analytic
+
+module
+
+public import Uniformization.Surface.LevelRegular
+public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Analytic
+
+@[expose] public section
 
 /-!
 # Local level-curve chart, frontier dichotomy and exterior disks (F3.c part 1)

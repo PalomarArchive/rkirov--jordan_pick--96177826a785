@@ -4,19 +4,23 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yury Kudryashov
 -/
 
-import Mathlib.Analysis.Analytic.Order
-import Mathlib.Analysis.CStarAlgebra.Classes
-import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Deriv
-import Mathlib.Analysis.Complex.CoveringMap
-import Mathlib.Analysis.Complex.LocallyUniformLimit
-import Uniformization.RMT.Shift
-import Mathlib.Analysis.Complex.Schwarz
-import Mathlib.Algebra.Order.Star.Real
-import Mathlib.RingTheory.Henselian
-import Mathlib.RingTheory.PicardGroup
-import Mathlib.RingTheory.SimpleRing.Principal
-import Mathlib.Topology.Homotopy.Lifting
-import Mathlib.Topology.UniformSpace.Ascoli
+module
+
+public import Mathlib.Analysis.Analytic.Order
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Deriv
+public import Mathlib.Analysis.Complex.CoveringMap
+public import Mathlib.Analysis.Complex.LocallyUniformLimit
+public import Uniformization.RMT.Shift
+public import Mathlib.Analysis.Complex.Schwarz
+public import Mathlib.Algebra.Order.Star.Real
+public import Mathlib.RingTheory.Henselian
+public import Mathlib.RingTheory.PicardGroup
+public import Mathlib.RingTheory.SimpleRing.Principal
+public import Mathlib.Topology.Homotopy.Lifting
+public import Mathlib.Topology.UniformSpace.Ascoli
+
+@[expose] public section
 
 /-!
 # Riemann mapping theorem (draft)

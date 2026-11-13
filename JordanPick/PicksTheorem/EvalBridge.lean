@@ -1,4 +1,8 @@
-import JordanPick.PicksTheorem.Pick
+module
+
+public import JordanPick.PicksTheorem.Pick
+
+@[expose] public section
 
 /-!
 # Bridge to the lean-lang.org eval Pick problem — base definitions

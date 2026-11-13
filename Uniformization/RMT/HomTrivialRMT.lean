@@ -3,8 +3,13 @@ Copyright (c) 2026 Rado Kirov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rado Kirov
 -/
-import Uniformization.RMT.RiemannMapping
-import Uniformization.RMT.HomTrivial
+
+module
+
+public import Uniformization.RMT.RiemannMapping
+public import Uniformization.RMT.HomTrivial
+
+@[expose] public section
 
 /-!
 # Riemann mapping theorem under a hom-trivial hypothesis

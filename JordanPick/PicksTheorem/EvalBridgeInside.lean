@@ -1,4 +1,8 @@
-import JordanPick.PicksTheorem.EvalBridge
+module
+
+public import JordanPick.PicksTheorem.EvalBridge
+
+@[expose] public section
 
 /-!
 # Bridge obligation: the Jordan identification (the hard one)

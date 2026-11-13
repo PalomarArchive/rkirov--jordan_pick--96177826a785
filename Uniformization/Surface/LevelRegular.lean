@@ -3,10 +3,15 @@ Copyright (c) 2026 Rado Kirov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rado Kirov
 -/
-import Uniformization.Surface.Level
-import Uniformization.Surface.Piece.Generic
-import Rado.Surface.Germs
-import Rado.Surface.Assembly
+
+module
+
+public import Uniformization.Surface.Level
+public import Uniformization.Surface.Piece.Generic
+public import Rado.Surface.Germs
+public import Rado.Surface.Assembly
+
+@[expose] public section
 
 /-!
 # Regular-value refinement of the harmonic level-set piece (W7 fallback F3, step F3.b)

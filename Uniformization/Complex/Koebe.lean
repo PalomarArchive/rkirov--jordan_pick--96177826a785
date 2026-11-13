@@ -3,11 +3,16 @@ Copyright (c) 2026 Rado Kirov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rado Kirov
 -/
-import Mathlib.Analysis.Complex.Schwarz
-import Mathlib.Analysis.Analytic.Order
-import Uniformization.RMT.RiemannMapping
-import Uniformization.Complex.Bieberbach
-import Uniformization.Complex.KoebeDistortion
+
+module
+
+public import Mathlib.Analysis.Complex.Schwarz
+public import Mathlib.Analysis.Analytic.Order
+public import Uniformization.RMT.RiemannMapping
+public import Uniformization.Complex.Bieberbach
+public import Uniformization.Complex.KoebeDistortion
+
+@[expose] public section
 
 /-!
 # Koebe growth and quarter theorems for univalent functions

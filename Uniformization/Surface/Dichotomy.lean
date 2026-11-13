@@ -3,8 +3,13 @@ Copyright (c) 2026 Rado Kirov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rado Kirov
 -/
-import Uniformization.Surface.Limit
-import Uniformization.RMT.RiemannMapping
+
+module
+
+public import Uniformization.Surface.Limit
+public import Uniformization.RMT.RiemannMapping
+
+@[expose] public section
 
 /-!
 # The uniformization dichotomy for simply connected surfaces

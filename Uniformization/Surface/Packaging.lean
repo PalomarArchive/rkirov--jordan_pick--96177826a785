@@ -3,14 +3,19 @@ Copyright (c) 2026 Rado Kirov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rado Kirov
 -/
-import Rado.Surface.Charts
-import Mathlib.Analysis.Analytic.IsolatedZeros
-import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Analytic
-import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
-import Mathlib.Analysis.SpecialFunctions.Pow.Complex
-import Mathlib.RingTheory.RootsOfUnity.Complex
-import Mathlib.Analysis.Calculus.FDeriv.Analytic
-import Mathlib.Geometry.Manifold.Diffeomorph
+
+module
+
+public import Rado.Surface.Charts
+public import Mathlib.Analysis.Analytic.IsolatedZeros
+public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Analytic
+public import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Complex
+public import Mathlib.RingTheory.RootsOfUnity.Complex
+public import Mathlib.Analysis.Calculus.FDeriv.Analytic
+public import Mathlib.Geometry.Manifold.Diffeomorph
+
+@[expose] public section
 
 /-!
 # Packaging an injective holomorphic map as a diffeomorphism onto its image

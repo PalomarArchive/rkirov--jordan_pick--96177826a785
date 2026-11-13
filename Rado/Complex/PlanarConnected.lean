@@ -3,7 +3,12 @@ Copyright (c) 2026 Rado Kirov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rado Kirov
 -/
-import Mathlib
+
+module
+
+public import Mathlib
+
+@[expose] public section
 
 /-!
 # Planar connectivity for the standard configuration

@@ -1,4 +1,8 @@
-import Mathlib
+module
+
+public import Mathlib
+
+@[expose] public section
 
 /-!
 # `C^1` compatibility over `ℂ` is holomorphic compatibility

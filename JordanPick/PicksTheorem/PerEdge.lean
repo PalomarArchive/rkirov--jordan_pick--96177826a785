@@ -1,5 +1,9 @@
-import JordanPick.PicksTheorem.Weight
-import JordanPick.PicksTheorem.Area
+module
+
+public import JordanPick.PicksTheorem.Weight
+public import JordanPick.PicksTheorem.Area
+
+@[expose] public section
 
 /-!
 # The per-edge identity (bridging the count side and the area side)

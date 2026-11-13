@@ -3,8 +3,13 @@ Copyright (c) 2026 Rado Kirov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rado Kirov
 -/
-import Uniformization.Surface.Phi
-import Uniformization.RMT.HomTrivial
+
+module
+
+public import Uniformization.Surface.Phi
+public import Uniformization.RMT.HomTrivial
+
+@[expose] public section
 
 /-!
 # The map `φ = exp(−G−iF)` via the general lifting criterion (monodromy form)

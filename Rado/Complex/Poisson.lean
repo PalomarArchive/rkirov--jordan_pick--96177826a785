@@ -3,7 +3,12 @@ Copyright (c) 2026 Rado Kirov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rado Kirov
 -/
-import Rado.Complex.SubMean
+
+module
+
+public import Rado.Complex.SubMean
+
+@[expose] public section
 
 /-!
 # Existence for the Dirichlet problem on a disk
@@ -83,6 +88,10 @@ private theorem continuousOn_poissonKernel (hw : w ∈ ball c R) :
   have h : ContinuousAt
       (fun z : ℂ ↦ (‖z - c‖ ^ 2 - ‖w - c‖ ^ 2) / ‖(z - c) - (w - c)‖ ^ 2) z :=
     ContinuousAt.div (by fun_prop) (by fun_prop) hne
+  have hfun : poissonKernel c w = fun z : ℂ ↦
+      (‖z - c‖ ^ 2 - ‖w - c‖ ^ 2) / ‖(z - c) - (w - c)‖ ^ 2 :=
+    funext (poissonKernel_def c w)
+  rw [hfun]
   exact h.continuousWithinAt
 
 /-- Unit mass of the Poisson kernel. -/

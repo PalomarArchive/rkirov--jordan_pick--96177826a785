@@ -3,9 +3,14 @@ Copyright (c) 2026 Rado Kirov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rado Kirov
 -/
-import Uniformization.Surface.Fill.Ends
-import Uniformization.Surface.Fill.CircleParam
-import Uniformization.Surface.Fill.BoundaryEntry
+
+module
+
+public import Uniformization.Surface.Fill.Ends
+public import Uniformization.Surface.Fill.CircleParam
+public import Uniformization.Surface.Fill.BoundaryEntry
+
+@[expose] public section
 
 /-!
 # Collapse of the complement ends onto `closure V` (W7 steps L5.5–L8)

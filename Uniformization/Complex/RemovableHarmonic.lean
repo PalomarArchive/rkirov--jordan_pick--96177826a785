@@ -3,7 +3,12 @@ Copyright (c) 2026 Rado Kirov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rado Kirov
 -/
-import Rado.Surface.Germs
+
+module
+
+public import Rado.Surface.Germs
+
+@[expose] public section
 
 /-!
 # Removable singularity for bounded harmonic functions (Anghel–Stan Lemma 8)

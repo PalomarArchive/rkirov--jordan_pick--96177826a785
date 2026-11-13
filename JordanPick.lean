@@ -1,17 +1,21 @@
-import JordanPick.PicksTheorem.Defs
-import JordanPick.PicksTheorem.Winding
-import JordanPick.PicksTheorem.Area
-import JordanPick.PicksTheorem.Weight
-import JordanPick.PicksTheorem.PerEdge
-import JordanPick.PicksTheorem.Jordan
-import JordanPick.PicksTheorem.Pick.Reductions
-import JordanPick.PicksTheorem.Pick.Alternation
-import JordanPick.PicksTheorem.Pick.Corners
-import JordanPick.PicksTheorem.Pick.BoundaryArcs
-import JordanPick.PicksTheorem.Pick.Slab
-import JordanPick.PicksTheorem.Pick.Routing
-import JordanPick.PicksTheorem.Pick.EarClip
-import JordanPick.PicksTheorem.Pick
+module
+
+public import JordanPick.PicksTheorem.Defs
+public import JordanPick.PicksTheorem.Winding
+public import JordanPick.PicksTheorem.Area
+public import JordanPick.PicksTheorem.Weight
+public import JordanPick.PicksTheorem.PerEdge
+public import JordanPick.PicksTheorem.Jordan
+public import JordanPick.PicksTheorem.Pick.Reductions
+public import JordanPick.PicksTheorem.Pick.Alternation
+public import JordanPick.PicksTheorem.Pick.Corners
+public import JordanPick.PicksTheorem.Pick.BoundaryArcs
+public import JordanPick.PicksTheorem.Pick.Slab
+public import JordanPick.PicksTheorem.Pick.Routing
+public import JordanPick.PicksTheorem.Pick.EarClip
+public import JordanPick.PicksTheorem.Pick
 -- The bridge to the lean-lang.org eval Pick statement (sorry-free).
-import JordanPick.PicksTheorem.EvalBridgeMain
-import JordanPick.JordanCurve
+public import JordanPick.PicksTheorem.EvalBridgeMain
+public import JordanPick.JordanCurve
+
+@[expose] public section

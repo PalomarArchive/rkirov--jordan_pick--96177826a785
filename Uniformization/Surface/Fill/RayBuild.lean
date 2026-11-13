@@ -3,7 +3,12 @@ Copyright (c) 2026 Rado Kirov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rado Kirov
 -/
-import Uniformization.Surface.Fill.RayCollar
+
+module
+
+public import Uniformization.Surface.Fill.RayCollar
+
+@[expose] public section
 
 /-!
 # Building a ray-collar datum from raw tube coordinates (W7 step L5.5–L6, part A)

@@ -1,7 +1,11 @@
-import Mathlib
-import JordanPick.JordanCurve.Arcs
-import JordanPick.JordanCurve.Counting
-import JordanPick.JordanCurve.Brouwer
+module
+
+public import Mathlib
+public import JordanPick.JordanCurve.Arcs
+public import JordanPick.JordanCurve.Counting
+public import JordanPick.JordanCurve.Brouwer
+
+@[expose] public section
 
 /-!
 # The (continuous) Jordan Curve Theorem, via Brouwer — Maehara's proof

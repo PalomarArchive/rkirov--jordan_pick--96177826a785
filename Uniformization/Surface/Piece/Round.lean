@@ -3,8 +3,13 @@ Copyright (c) 2026 Rado Kirov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rado Kirov
 -/
-import Uniformization.Surface.Piece.Cover
-import Uniformization.Surface.Fill.HoleFill
+
+module
+
+public import Uniformization.Surface.Piece.Cover
+public import Uniformization.Surface.Fill.HoleFill
+
+@[expose] public section
 
 /-!
 # Corner rounding and exterior disks at the frontier (W7 steps L2–L3)

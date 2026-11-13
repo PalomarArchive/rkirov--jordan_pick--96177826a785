@@ -1,5 +1,9 @@
-import JordanPick.PicksTheorem.Jordan
-import JordanPick.PicksTheorem.PerEdge
+module
+
+public import JordanPick.PicksTheorem.Jordan
+public import JordanPick.PicksTheorem.PerEdge
+
+@[expose] public section
 
 /-!
 # Pick's theorem: reductions (winding lemmas, local constancy, provider reduction)

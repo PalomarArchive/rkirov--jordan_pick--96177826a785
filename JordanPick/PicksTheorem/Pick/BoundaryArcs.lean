@@ -1,4 +1,8 @@
-import JordanPick.PicksTheorem.Pick.Corners
+module
+
+public import JordanPick.PicksTheorem.Pick.Corners
+
+@[expose] public section
 
 /-!
 # Pick's theorem: line boundary, boundary arcs, parity spanning (Module 4)

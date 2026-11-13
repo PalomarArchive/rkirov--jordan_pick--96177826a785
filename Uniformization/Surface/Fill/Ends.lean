@@ -3,8 +3,13 @@ Copyright (c) 2026 Rado Kirov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rado Kirov
 -/
-import Uniformization.Surface.Fill.EndConnectedFinal
-import Rado.Surface.Assembly
+
+module
+
+public import Uniformization.Surface.Fill.EndConnectedFinal
+public import Rado.Surface.Assembly
+
+@[expose] public section
 
 /-!
 # Ends of a level piece: finiteness and escaping rays (W7 step D1/D2)

@@ -1,4 +1,8 @@
-import JordanPick.PicksTheorem.Pick.Routing
+module
+
+public import JordanPick.PicksTheorem.Pick.Routing
+
+@[expose] public section
 
 /-!
 # Pick's theorem: chord-end refutation and ear clipping (Module 6)

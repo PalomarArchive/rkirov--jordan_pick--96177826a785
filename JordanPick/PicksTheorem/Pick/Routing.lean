@@ -1,4 +1,8 @@
-import JordanPick.PicksTheorem.Pick.Slab
+module
+
+public import JordanPick.PicksTheorem.Pick.Slab
+
+@[expose] public section
 
 /-!
 # Pick's theorem: inside-connectivity routing (Module 5b: cross-level + apex-cross)

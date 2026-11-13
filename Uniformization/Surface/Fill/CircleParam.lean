@@ -3,8 +3,13 @@ Copyright (c) 2026 Rado Kirov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rado Kirov
 -/
-import Uniformization.Surface.Fill.CircleChain
-import Rado.Surface.Germs
+
+module
+
+public import Uniformization.Surface.Fill.CircleChain
+public import Rado.Surface.Germs
+
+@[expose] public section
 
 /-!
 # Periodic parametrization of a frontier component (W7 step)
@@ -1894,6 +1899,5 @@ theorem exists_periodic_param [T2Space X] {V : Set X} (hVo : IsOpen V)
   obtain ⟨Y, hYo, hYc, hx₀Y, hfY, hCY, -⟩ :=
     exists_collar_component hdich hharm hAo hfrA hx₀
   exact exists_periodic_param_aux hVo hdich hfc hchart hYo hCY hVcl hfY hx₀
-
 
 end Uniformization

@@ -3,8 +3,13 @@ Copyright (c) 2026 Rado Kirov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rado Kirov
 -/
-import Uniformization.RMT.HomTrivial
-import Uniformization.Surface.Fill.Push
+
+module
+
+public import Uniformization.RMT.HomTrivial
+public import Uniformization.Surface.Fill.Push
+
+@[expose] public section
 
 /-!
 # Hom-trivial analogs of the simple-connectivity engines (W8/F3)

@@ -1,4 +1,8 @@
-import JordanPick.PicksTheorem.Defs
+module
+
+public import JordanPick.PicksTheorem.Defs
+
+@[expose] public section
 
 /-!
 # Basic properties of the integer winding number

@@ -1,4 +1,8 @@
-import JordanPick.PicksTheorem.Winding
+module
+
+public import JordanPick.PicksTheorem.Winding
+
+@[expose] public section
 
 /-!
 # Polygonal Jordan curve theorem: `winding ∈ {0,1}` (in progress)

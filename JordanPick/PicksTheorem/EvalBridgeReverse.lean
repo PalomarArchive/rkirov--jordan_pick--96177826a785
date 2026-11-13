@@ -1,4 +1,8 @@
-import JordanPick.PicksTheorem.Pick
+module
+
+public import JordanPick.PicksTheorem.Pick
+
+@[expose] public section
 
 /-!
 # Reversal lemmas for `reverseP` needed by the eval bridge

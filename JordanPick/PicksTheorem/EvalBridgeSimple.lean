@@ -1,4 +1,8 @@
-import JordanPick.PicksTheorem.EvalBridgeBoundary
+module
+
+public import JordanPick.PicksTheorem.EvalBridgeBoundary
+
+@[expose] public section
 
 /-!
 # Bridge obligation: simplicity conversion

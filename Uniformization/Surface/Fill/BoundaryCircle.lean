@@ -3,8 +3,13 @@ Copyright (c) 2026 Rado Kirov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rado Kirov
 -/
-import Uniformization.Surface.Fill.Push
-import Uniformization.Surface.Fill.Collar
+
+module
+
+public import Uniformization.Surface.Fill.Push
+public import Uniformization.Surface.Fill.Collar
+
+@[expose] public section
 
 /-!
 # Straightened boundary boxes (W7 step L5, boundary-structure layer)

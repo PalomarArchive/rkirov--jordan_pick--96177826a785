@@ -3,8 +3,13 @@ Copyright (c) 2026 Rado Kirov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rado Kirov
 -/
-import Uniformization.Surface.Fill.EndParity
-import Mathlib.Analysis.Complex.Convex
+
+module
+
+public import Uniformization.Surface.Fill.EndParity
+public import Mathlib.Analysis.Complex.Convex
+
+@[expose] public section
 
 /-!
 # End-frontier: a complement end absorbs whole frontier components (W7 step L5.4a)

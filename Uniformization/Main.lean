@@ -3,9 +3,14 @@ Copyright (c) 2026 Rado Kirov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rado Kirov
 -/
-import Mathlib
-import Uniformization.Surface.Dichotomy
-import Uniformization.Pi1Free
+
+module
+
+public import Mathlib
+public import Uniformization.Surface.Dichotomy
+public import Uniformization.Pi1Free
+
+@[expose] public section
 
 /-!
 # Uniformization theorem for Riemann surfaces (Hubbard Theorem 1.1.2)

@@ -3,9 +3,14 @@ Copyright (c) 2026 Rado Kirov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rado Kirov
 -/
-import Uniformization.Surface.PhiCover
-import Mathlib.Topology.Covering.Basic
-import Mathlib.Topology.Homotopy.Lifting
+
+module
+
+public import Uniformization.Surface.PhiCover
+public import Mathlib.Topology.Covering.Basic
+public import Mathlib.Topology.Homotopy.Lifting
+
+@[expose] public section
 
 /-!
 # The multiplicative étale space of branches, and the covering map

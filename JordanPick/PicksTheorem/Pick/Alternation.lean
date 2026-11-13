@@ -1,4 +1,8 @@
-import JordanPick.PicksTheorem.Pick.Reductions
+module
+
+public import JordanPick.PicksTheorem.Pick.Reductions
+
+@[expose] public section
 
 /-!
 # Pick's theorem: spanning-edge core

@@ -3,9 +3,14 @@ Copyright (c) 2026 Rado Kirov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rado Kirov
 -/
-import Rado.Surface.Barriers
-import Rado.Surface.Germs
-import Rado.Topology.PoincareVolterra
+
+module
+
+public import Rado.Surface.Barriers
+public import Rado.Surface.Germs
+public import Rado.Topology.PoincareVolterra
+
+@[expose] public section
 
 /-!
 # Assembly: Radó's theorem

@@ -3,8 +3,13 @@ Copyright (c) 2026 Rado Kirov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rado Kirov
 -/
-import Rado.Complex.Dirichlet
-import Rado.Surface.Charts
+
+module
+
+public import Rado.Complex.Dirichlet
+public import Rado.Surface.Charts
+
+@[expose] public section
 
 /-!
 # Harmonic and subharmonic functions on a Riemann surface

@@ -1,4 +1,8 @@
-import JordanPick.PicksTheorem.Pick.EarClip
+module
+
+public import JordanPick.PicksTheorem.Pick.EarClip
+
+@[expose] public section
 
 /-!
 # Pick's theorem: the assembled reduction (top module)

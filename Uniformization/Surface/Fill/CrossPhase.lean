@@ -3,8 +3,13 @@ Copyright (c) 2026 Rado Kirov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rado Kirov
 -/
-import Uniformization.Surface.Fill.EndParity
-import Mathlib.Analysis.SpecialFunctions.Complex.Circle
+
+module
+
+public import Uniformization.Surface.Fill.EndParity
+public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
+
+@[expose] public section
 
 /-!
 # The crossing phase of a frontier component (W7 step L5.4b)

@@ -3,11 +3,16 @@ Copyright (c) 2026 Rado Kirov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rado Kirov
 -/
-import Uniformization.Surface.Fill
-import Uniformization.Surface.Biholo
-import Uniformization.Surface.Packaging
-import Uniformization.Complex.Koebe
-import Uniformization.RMT.RiemannMapping
+
+module
+
+public import Uniformization.Surface.Fill
+public import Uniformization.Surface.Biholo
+public import Uniformization.Surface.Packaging
+public import Uniformization.Complex.Koebe
+public import Uniformization.RMT.RiemannMapping
+
+@[expose] public section
 
 /-!
 # The uniformization limit assembly

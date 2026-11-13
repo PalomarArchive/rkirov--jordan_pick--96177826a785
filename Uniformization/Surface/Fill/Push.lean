@@ -3,8 +3,13 @@ Copyright (c) 2026 Rado Kirov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rado Kirov
 -/
-import Uniformization.Surface.Fill.Collar
-import Uniformization.Surface.Fill.Retraction
+
+module
+
+public import Uniformization.Surface.Fill.Collar
+public import Uniformization.Surface.Fill.Retraction
+
+@[expose] public section
 
 /-!
 # Open ↔ closed transfer for a level-curve piece (W7 step L5.6)

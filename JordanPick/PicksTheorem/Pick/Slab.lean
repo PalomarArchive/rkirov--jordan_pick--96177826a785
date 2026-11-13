@@ -1,4 +1,8 @@
-import JordanPick.PicksTheorem.Pick.BoundaryArcs
+module
+
+public import JordanPick.PicksTheorem.Pick.BoundaryArcs
+
+@[expose] public section
 
 /-!
 # Pick's theorem: inside-connectivity routing (Module 5a: slab/gap routing)

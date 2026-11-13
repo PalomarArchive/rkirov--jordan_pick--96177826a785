@@ -3,7 +3,12 @@ Copyright (c) 2026 Rado Kirov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rado Kirov
 -/
-import Rado.Surface.Harmonic
+
+module
+
+public import Rado.Surface.Harmonic
+
+@[expose] public section
 
 /-!
 # Conjugate germs and the étale space
@@ -253,7 +258,6 @@ theorem SurfaceHarmonicOn.eqOn_const_of_locallyConstant {u : X → ℝ} {s : Set
   rcases hsc.subset_or_subset hCopen hDopen hdisj hcover with h | h
   · exact fun z hz ↦ (h hz).2
   · exact absurd (h hy).2 (by simp)
-
 
 variable (u : X → ℝ) (Y : Set X)
 

@@ -3,12 +3,17 @@ Copyright (c) 2026 Rado Kirov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rado Kirov
 -/
-import Mathlib.Analysis.Complex.TaylorSeries
-import Mathlib.Analysis.Complex.HasPrimitives
-import Mathlib.Analysis.Calculus.DSlope
-import Mathlib.Analysis.Complex.RemovableSingularity
-import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
-import Uniformization.Complex.AreaTheorem
+
+module
+
+public import Mathlib.Analysis.Complex.TaylorSeries
+public import Mathlib.Analysis.Complex.HasPrimitives
+public import Mathlib.Analysis.Calculus.DSlope
+public import Mathlib.Analysis.Complex.RemovableSingularity
+public import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
+public import Uniformization.Complex.AreaTheorem
+
+@[expose] public section
 
 /-!
 # Bieberbach's `‖a₂‖ ≤ 2` for schlicht functions

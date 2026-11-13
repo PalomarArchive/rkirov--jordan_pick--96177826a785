@@ -3,10 +3,15 @@ Copyright (c) 2026 Rado Kirov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rado Kirov
 -/
-import Uniformization.Surface.Injective
-import Uniformization.Surface.Phi
-import Uniformization.Surface.Regularity
-import Uniformization.RMT.RiemannMapping
+
+module
+
+public import Uniformization.Surface.Injective
+public import Uniformization.Surface.Phi
+public import Uniformization.Surface.Regularity
+public import Uniformization.RMT.RiemannMapping
+
+@[expose] public section
 
 /-!
 # Biholomorphism of a simply connected regular piece onto the unit ball

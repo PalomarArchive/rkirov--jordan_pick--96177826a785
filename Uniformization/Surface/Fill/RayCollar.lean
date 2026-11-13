@@ -3,10 +3,15 @@ Copyright (c) 2026 Rado Kirov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rado Kirov
 -/
-import Uniformization.Surface.Fill.Ends
-import Uniformization.Surface.Fill.CircleParam
-import Mathlib.Topology.TietzeExtension
-import Mathlib.Topology.Metrizable.Urysohn
+
+module
+
+public import Uniformization.Surface.Fill.Ends
+public import Uniformization.Surface.Fill.CircleParam
+public import Mathlib.Topology.TietzeExtension
+public import Mathlib.Topology.Metrizable.Urysohn
+
+@[expose] public section
 
 /-!
 # The Tietze ray-collar collapse of one complement end (W7 step L5.5–L6, part B)

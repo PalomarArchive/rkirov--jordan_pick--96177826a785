@@ -3,8 +3,13 @@ Copyright (c) 2026 Rado Kirov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rado Kirov
 -/
-import Uniformization.Surface.Regularity
-import Uniformization.Complex.RemovableHarmonic
+
+module
+
+public import Uniformization.Surface.Regularity
+public import Uniformization.Complex.RemovableHarmonic
+
+@[expose] public section
 
 /-!
 # Green's function with logarithmic pole (Anghel–Stan Proposition 9)
@@ -510,7 +515,6 @@ theorem LocBoundedPerronFamily.surfaceHarmonicOn_perronSup {𝓕 : Set (X → �
     filter_upwards [isOpen_ball.mem_nhds (mem_ball_self hr)] with w hw
     exact hfinal w hw
   exact (harmonicAt_congr_nhds hcongr).mpr (hW₁harm c (mem_ball_self hr))
-
 
 /-- A recentered, rescaled chart at `x₀ ∈ U`: sends `x₀` to `0`, contains the
 unit closed ball in its target, and its unit-disk preimage lies in `U`. -/

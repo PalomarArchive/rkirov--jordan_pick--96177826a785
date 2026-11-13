@@ -1,4 +1,8 @@
-import JordanPick.PicksTheorem.Pick.Alternation
+module
+
+public import JordanPick.PicksTheorem.Pick.Alternation
+
+@[expose] public section
 
 /-!
 # Pick's theorem: corners and ear-existence scaffolding (Module 3)
