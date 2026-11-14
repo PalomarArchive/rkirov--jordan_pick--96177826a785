@@ -204,7 +204,7 @@ theorem lift_endpoint_eq_of_homTrivial (hX : HomTrivialSpace X)
   have hwind : CircleLift.windEnd b e₀ he (FundamentalGroup.map τc x ζ) = Λ 1 := by
     rw [hmapδ, hΛlift]; rfl
   -- the winding hom vanishes by hom-triviality
-  haveI := hX x
+  have := hX x
   have hW : (CircleLift.windingHom b e₀ he).comp (FundamentalGroup.map τc x).toAdditive = 0 :=
     Subsingleton.elim _ _
   have hval := DFunLike.congr_fun hW (Additive.ofMul ζ)
@@ -219,6 +219,7 @@ section Chart
 open Rado
 variable [ChartedSpace ℂ X] [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X]
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 /-- **Open ↔ closed transfer for hom-trivial loops.**  If `V` is an open level-set
 piece with a harmonic straightening collar (dichotomy `hdich`, level `hfc`, chart
 germs `hchart`) whose closure has hom-trivial loops, then `V` itself has
@@ -273,7 +274,7 @@ theorem homTrivialLoops_of_closure_push [T2Space X] {V : Set X} {f : X → ℝ} 
         exact hgloop t
       exact congrArg (fun q ↦ FundamentalGroup.fromPath (Path.Homotopic.Quotient.mk q)) hpaths
     -- pull an arbitrary hom back along the closure-push and kill it
-    haveI := hclV (ιmap a)
+    have := hclV (ιmap a)
     have hpull : χ.comp (FundamentalGroup.mapOfEq Gmap hGa).toAdditive = 0 := Subsingleton.elim _ _
     have hstep := DFunLike.congr_fun hpull (Additive.ofMul (FundamentalGroup.map ιmap a (.of (.mk γ))))
     simp only [AddMonoidHom.coe_comp, Function.comp_apply, MonoidHom.coe_toAdditive,
@@ -281,6 +282,7 @@ theorem homTrivialLoops_of_closure_push [T2Space X] {V : Set X} {f : X → ℝ} 
     rw [key] at hstep
     exact hstep
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 /-- **Retract corollary for hom-trivial loops (W8/F3 step L8/L9).**  If `X` has
 hom-trivial loops and `r : X → X` is a continuous retraction onto `closure V`
 (landing in and fixing `closure V`), then the open level piece `V` has hom-trivial

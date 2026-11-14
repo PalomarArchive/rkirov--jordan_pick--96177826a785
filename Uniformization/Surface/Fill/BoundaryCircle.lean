@@ -84,6 +84,7 @@ theorem straightBox_subset_ball {q : ℂ} {c δ ε : ℝ} (hqre : q.re = c) :
 
 /-! ## D1 — straightened chart keeping atlas membership -/
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 /-- **Straightening chart at a frontier point (atlas form).**  As
 `Push.exists_chart_at`, but additionally exposing `ψ ∈ riemannAtlas X`, which the
 boundary-structure layer needs to relate different charts.  The proof mirrors
@@ -124,6 +125,7 @@ theorem exists_straight_chart [T2Space X] {V : Set X} {f : X → ℝ} {c : ℝ}
   · rintro x ⟨w, hw, rfl⟩
     exact (hO₀sub ((hballρ hw).1)).2
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 /-- **D1 — straightened product box at a frontier point.**  Under the collar
 hypotheses (`hVo` open, `hdich` the local dichotomy, `hfc` the level, `hchart`
 the germ payload), each frontier point `ξ` carries a maximal-atlas chart `ψ` and

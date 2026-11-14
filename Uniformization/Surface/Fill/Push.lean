@@ -68,7 +68,7 @@ theorem bump_le_one (z : ℂ) : bump q ρ z ≤ 1 := max_le (by norm_num) (min_l
 theorem defic_nonneg (z : ℂ) : 0 ≤ defic δ c z := le_max_left _ _
 theorem defic_le (hδ : 0 ≤ δ) (z : ℂ) : defic δ c z ≤ δ := max_le hδ (min_le_left _ _)
 
-theorem continuous_bump (hρ : 0 < ρ) : Continuous (bump q ρ) :=
+theorem continuous_bump (_hρ : 0 < ρ) : Continuous (bump q ρ) :=
   continuous_const.max (continuous_const.min ((continuous_const.sub
     (continuous_const.mul (continuous_id.dist continuous_const))).mul continuous_const))
 theorem continuous_defic : Continuous (defic δ c) :=
@@ -242,15 +242,16 @@ open Rado
 variable {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X]
   [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X]
 
+omit [ChartedSpace ℂ X] [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 /-- **Per-chart inward push.**  In a straightening chart `ψ` (with `Re ψ = f`
 and the dichotomy `x ∈ V ↔ c < f x` on the ball `ψ.symm '' ball (ψ ξ) ρ`), the
 bump-modulated real-part push yields a continuous self-map `g` that preserves
 `V`, sends each frontier point to itself or into `V`, pushes frontier points of
 the core `ψ.symm '' ball (ψ ξ) (ρ/4)` into `V`, and moves a point only if it
 lies in `ψ.symm '' closedBall (ψ ξ) (ρ/2)` with `f x < c + δ`. -/
-theorem exists_push_of_chart [T2Space X] {V : Set X} (hVo : IsOpen V)
+theorem exists_push_of_chart [T2Space X] {V : Set X} (_hVo : IsOpen V)
     {f : X → ℝ} {c : ℝ} (hfc : ∀ ξ ∈ frontier V, f ξ = c)
-    {ψ : OpenPartialHomeomorph X ℂ} {ξ : X} (hξs : ξ ∈ ψ.source)
+    {ψ : OpenPartialHomeomorph X ℂ} {ξ : X} (_hξs : ξ ∈ ψ.source)
     {ρ δ : ℝ} (hρ : 0 < ρ) (hδ : 0 < δ) (hδρ : δ ≤ ρ/2)
     (hball : Metric.ball (ψ ξ) ρ ⊆ ψ.target)
     (hWre : ∀ x ∈ ψ.symm '' Metric.ball (ψ ξ) ρ, (ψ x).re = f x)
@@ -372,6 +373,7 @@ theorem exists_push_of_chart [T2Space X] {V : Set X} (hVo : IsOpen V)
         rw [← hWre x hxW]; exact hre
     · exact absurd (show g₀ x = x by simp only [hg0, ite_eq_right hxW]) hne
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 /-- **Straightening chart at a frontier point.**  From the germ payload
 (`hchart`) and the local dichotomy (`hdich`), each frontier point `ξ` acquires a
 maximal-atlas chart `ψ` and radius `ρ` with `Re ψ = f` and the dichotomy holding
@@ -411,6 +413,7 @@ theorem exists_chart_at [T2Space X] {V : Set X} {f : X → ℝ} {c : ℝ}
   · rintro x ⟨w, hw, rfl⟩
     exact (hO₀sub ((hballρ hw).1)).2
 
+omit [ChartedSpace ℂ X] [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 /-- **Margin selection.**  For a fixed straightening chart and a compact
 `L ⊆ V`, there is a positive push amount `d ≤ ρ/2` small enough that no point of
 `L` inside the chart core `closedBall (ψ ξ) (ρ/2)` is within `d` of the level
@@ -449,6 +452,7 @@ theorem exists_delta_at [T2Space X] {V : Set X} {f : X → ℝ} {c : ℝ}
     linarith
   · exact ⟨ρ/2, by linarith, le_refl _, fun x hx => absurd ⟨x, hx⟩ hne⟩
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 /-- **Inward push into a level piece.**  For every compact `L ⊆ V` there is a
 continuous self-map `g : X → X` that fixes `L` pointwise and sends all of
 `closure V` into `V`.  Built as a finite composition of per-chart pushes over a
@@ -545,6 +549,7 @@ theorem exists_push_into [T2Space X] {V : Set X} {f : X → ℝ} {c : ℝ}
         by rw [hl, List.mem_map]; exact ⟨ξ, Finset.mem_toList.mpr ((hFmem ξ).mpr hξt), rfl⟩, hxc⟩)
   exact ⟨compList l, key.1, key.2⟩
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 /-- **Open ↔ closed transfer (W7 step L5.6).**  If `V` is an open level-set
 piece with a harmonic straightening collar (dichotomy `hdich`, level `hfc`,
 chart germs `hchart`) whose closure is simply connected, then `V` itself is

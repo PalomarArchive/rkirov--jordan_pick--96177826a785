@@ -319,7 +319,7 @@ status:
         map exp(-G - iG*) on a piece is built from a unit vortex, which turns its circle-valued
         monodromy into a real-valued homomorphism on pi_1, and that homomorphism vanishes.
         uniformization_key is the simply connected special case of the same chain. There is no
-        Comparator workspace for this development, and it is not warning-free.
+        Comparator workspace for this development. Its build is warning-free.
   main_results:
     # --- the three submitted entries, one per Comparator configuration ---------------
     - declaration: "pick"                 # root namespace, as selected by theorem_names
@@ -527,8 +527,8 @@ review:
     with no sorryAx; `lake build` of the submitted libraries (JordanPick/ and Rado/) is green and
     free of Lean warnings (every library file is a module, so Lake's module-system advisory does
     not fire); and a repository-wide sweep finds no `sorry` anywhere, Uniformization/ included.
-    Uniformization/ is not warning-free (Mathlib's style and unused-variable linters fire there),
-    but it is not submitted and nothing above depends on it. Every commit additionally runs the
+    `lake build Uniformization` is warning-free as well, though it is not submitted and nothing
+    above depends on it. Every commit additionally runs the
     comparator over all three workspaces in CI with the independent NanoDa kernel forced on, so
     each Solution is replayed by two kernels rather than one. An earlier revision of the Radó
     development also passed the lean-eval comparator on 2026-07-10, under that harness's pin

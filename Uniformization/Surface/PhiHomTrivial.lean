@@ -132,10 +132,10 @@ theorem exists_phi_of_green_of_monodromyTrivial [T2Space X] {U : Set X} {x₀ : 
     with he₀_def
   have he₀sheet : e₀ ∈ sheet V₀ ψpole := ⟨hx₀V₀, rfl⟩
   -- instances for the lifting theorem
-  haveI : LocallyPathConnectedSpace X := ChartedSpace.locallyPathConnectedSpace ℂ X
-  haveI : LocallyPathConnectedSpace (↥U) := hUo.locallyPathConnectedSpace
-  haveI : ConnectedSpace ↥U := Subtype.connectedSpace hUconn
-  haveI : PathConnectedSpace ↥U := pathConnectedSpace_iff_connectedSpace.mpr inferInstance
+  have : LocallyPathConnectedSpace X := ChartedSpace.locallyPathConnectedSpace ℂ X
+  have : LocallyPathConnectedSpace (↥U) := hUo.locallyPathConnectedSpace
+  have : ConnectedSpace ↥U := Subtype.connectedSpace hUconn
+  have : PathConnectedSpace ↥U := pathConnectedSpace_iff_connectedSpace.mpr inferInstance
   -- basepoints for the criterion
   set a₀ : ↥U := ⟨x₀, hx₀⟩ with ha₀_def
   set eR₀ : ↥(proj (G := G) (x₀ := x₀) (U := U) ⁻¹' U) := ⟨e₀, hx₀⟩ with heR₀_def
@@ -237,7 +237,7 @@ omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 covering-induced map into it is surjective. -/
 theorem modulusMonodromyTrivial_of_isSimplyConnected {U : Set X} {x₀ : X} {G : X → ℝ}
     (hUsc : IsSimplyConnected U) : ModulusMonodromyTrivial G x₀ U := by
-  haveI : SimplyConnectedSpace ↥U := hUsc
+  have : SimplyConnectedSpace ↥U := hUsc
   intro e₀ ζ
   exact ⟨1, Subsingleton.elim _ _⟩
 
@@ -250,7 +250,7 @@ theorem exists_phi_of_green_isSimplyConnected [T2Space X] {U : Set X} {x₀ : X}
       (∀ x ∈ U \ {x₀}, ‖φ x‖ = Real.exp (-G x)) ∧
       ∃ e ∈ riemannAtlas X, x₀ ∈ e.source ∧ e x₀ = 0 ∧
         deriv (φ ∘ e.symm) 0 ≠ 0 := by
-  haveI : SimplyConnectedSpace ↥U := hUsc
+  have : SimplyConnectedSpace ↥U := hUsc
   have hUconn : IsConnected U := isConnected_iff_connectedSpace.mpr inferInstance
   exact exists_phi_of_green_of_monodromyTrivial hUo hx₀ hG hUconn
     (modulusMonodromyTrivial_of_isSimplyConnected hUsc)

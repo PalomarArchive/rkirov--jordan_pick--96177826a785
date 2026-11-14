@@ -228,6 +228,7 @@ section Surface
 variable {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X]
   [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X]
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 /-- **D1: finitely many ends.**  Under the standard piece hypotheses (with `V`
 nonempty and `X` connected), the set of connected components of the open
 complement `(closure V)ᶜ` is finite.

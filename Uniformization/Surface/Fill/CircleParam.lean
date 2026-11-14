@@ -46,6 +46,7 @@ variable {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X]
 
 /-! ## Collar neighbourhood setup -/
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 /-- From the in-scope collar data (`f` harmonic on the open `A ⊇ frontier V`,
 the dichotomy `hdich`, the level `hfc`), the connected component of `A` through a
 frontier point `x₀` is an open preconnected neighbourhood `Y` of the whole
@@ -118,13 +119,16 @@ def etaleSec {W : Set X} {F : X → ℂ} (hWo : IsOpen W) (hWY : W ⊆ Y)
     (hF : IsConjugate f F W) : ↥W → ConjEtale f Y :=
   fun z => ⟨⟨z.1, (F : Filter.Germ (𝓝 z.1) ℂ)⟩, hWY z.2, W, F, hWo, z.2, hWY, hF, rfl⟩
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] [T2Space X] in
 @[simp] theorem proj_etaleSec {W : Set X} {F : X → ℂ} (hWo : IsOpen W) (hWY : W ⊆ Y)
     (hF : IsConjugate f F W) (z : ↥W) : ConjEtale.proj (etaleSec hWo hWY hF z) = z.1 := rfl
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] [T2Space X] in
 theorem eval_etaleSec {W : Set X} {F : X → ℂ} (hWo : IsOpen W) (hWY : W ⊆ Y)
     (hF : IsConjugate f F W) (z : ↥W) : ConjEtale.eval (etaleSec hWo hWY hF z) = F z.1 := by
   simp only [ConjEtale.eval, etaleSec, Rado.germValue_coe]
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] [T2Space X] in
 theorem continuous_etaleSec {W : Set X} {F : X → ℂ} (hWo : IsOpen W) (hWY : W ⊆ Y)
     (hF : IsConjugate f F W) : Continuous (etaleSec hWo hWY hF) := by
   refine continuous_generateFrom_iff.mpr ?_
@@ -139,6 +143,7 @@ theorem continuous_etaleSec {W : Set X} {F : X → ℂ} (hWo : IsOpen W) (hWY : 
 
 /-! ### The constant-shift deck action -/
 
+omit [ChartedSpace ℂ X] [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] [T2Space X] in
 /-- `germValue` commutes with germ-level postcomposition. -/
 theorem germValue_map {y : X} (g : ℂ → ℂ) (γ : Filter.Germ (𝓝 y) ℂ) :
     Rado.germValue (Filter.Germ.map g γ) = g (Rado.germValue γ) := by
@@ -155,18 +160,22 @@ noncomputable def shift (r : ℝ) (q : ConjEtale f Y) : ConjEtale f Y :=
       hF.add_const_mul_I r, ?_⟩
     rw [hgerm, Filter.Germ.map_coe]; rfl⟩
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] [T2Space X] in
 @[simp] theorem proj_shift (r : ℝ) (q : ConjEtale f Y) :
     ConjEtale.proj (shift r q) = ConjEtale.proj q := rfl
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] [T2Space X] in
 theorem eval_shift (r : ℝ) (q : ConjEtale f Y) :
     ConjEtale.eval (shift r q) = ConjEtale.eval q + (r : ℂ) * Complex.I := by
   show Rado.germValue (Filter.Germ.map _ q.1.2) = _
   rw [germValue_map]; rfl
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] [T2Space X] in
 @[simp] theorem evIm_shift (r : ℝ) (q : ConjEtale f Y) : evIm (shift r q) = evIm q + r := by
   simp only [evIm, eval_shift, Complex.add_im, Complex.mul_im, Complex.ofReal_re,
-    Complex.I_im, mul_one, Complex.ofReal_im, Complex.I_re, mul_zero, add_zero, zero_add]
+    Complex.I_im, mul_one, Complex.ofReal_im, Complex.I_re, mul_zero, add_zero]
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] [T2Space X] in
 theorem shift_shift (r s : ℝ) (q : ConjEtale f Y) : shift r (shift s q) = shift (r + s) q := by
   apply Subtype.ext
   refine Sigma.ext rfl (heq_of_eq ?_)
@@ -180,6 +189,7 @@ theorem shift_shift (r s : ℝ) (q : ConjEtale f Y) : shift r (shift s q) = shif
   push_cast
   ring
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] [T2Space X] in
 theorem shift_zero (q : ConjEtale f Y) : shift 0 q = q := by
   apply Subtype.ext
   refine Sigma.ext rfl (heq_of_eq ?_)
@@ -188,12 +198,15 @@ theorem shift_zero (q : ConjEtale f Y) : shift 0 q = q := by
   rw [hid]
   exact congrFun Filter.Germ.map_id q.1.2
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] [T2Space X] in
 theorem shift_neg_shift (r : ℝ) (q : ConjEtale f Y) : shift (-r) (shift r q) = q := by
   rw [shift_shift, neg_add_cancel, shift_zero]
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] [T2Space X] in
 theorem shift_shift_neg (r : ℝ) (q : ConjEtale f Y) : shift r (shift (-r) q) = q := by
   rw [shift_shift, add_neg_cancel, shift_zero]
 
+omit [ChartedSpace ℂ X] [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] [T2Space X] in
 /-- Germ-level solving: `map (·+a) γ = G` iff `γ = G - a`. -/
 theorem germ_map_add_eq_iff {y : X} (a : ℂ) (γ : Filter.Germ (𝓝 y) ℂ) (G : X → ℂ) :
     Filter.Germ.map (fun z => z + a) γ = (G : Filter.Germ (𝓝 y) ℂ)
@@ -211,6 +224,7 @@ theorem germ_map_add_eq_iff {y : X} (a : ℂ) (γ : Filter.Germ (𝓝 y) ℂ) (G
       simp only [Function.comp_apply]
       linear_combination hz
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] [T2Space X] in
 /-- Sheet membership transforms under the deck action by shifting the branch. -/
 theorem shift_mem_sheet (r : ℝ) {W : Set X} {G : X → ℂ} (q : ConjEtale f Y) :
     shift r q ∈ ConjEtale.sheet W G
@@ -218,6 +232,7 @@ theorem shift_mem_sheet (r : ℝ) {W : Set X} {G : X → ℂ} (q : ConjEtale f Y
   simp only [ConjEtale.sheet, Set.mem_ofPred_eq]
   exact and_congr Iff.rfl (germ_map_add_eq_iff ((r : ℂ) * Complex.I) q.1.2 G)
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] [T2Space X] in
 /-- The deck action is continuous: preimages of basic sheets are basic sheets
 (shifted by `-r`). -/
 theorem continuous_shift (r : ℝ) : Continuous (shift (f := f) (Y := Y) r) := by
@@ -245,6 +260,7 @@ noncomputable def shiftHomeo (r : ℝ) : ConjEtale f Y ≃ₜ ConjEtale f Y wher
   continuous_toFun := continuous_shift r
   continuous_invFun := continuous_shift (-r)
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] [T2Space X] in
 /-- The real part of the evaluation recovers the collar coordinate. -/
 theorem re_eval (q : ConjEtale f Y) : (ConjEtale.eval q).re = f (ConjEtale.proj q) := by
   obtain ⟨hqY, V', F, hVo, hqV, hVY, hF, hgerm⟩ := q.2
@@ -253,6 +269,7 @@ theorem re_eval (q : ConjEtale f Y) : (ConjEtale.eval q).re = f (ConjEtale.proj 
   rw [hev]
   exact hF.2 _ hqV
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] [T2Space X] in
 /-- `evIm` is continuous. -/
 theorem continuous_evIm : Continuous (evIm (f := f) (Y := Y)) :=
   Complex.continuous_im.comp continuous_eval
@@ -273,6 +290,7 @@ theorem evIm_locally_injective {V : Set X} {c : ℝ}
   · rw [re_eval, re_eval, hfc _ hwfr, hfc _ hqfr]
   · exact hwev
 
+omit [T2Space X] in
 /-- **Injectivity engine.**  Two conjugate germs over the same base point with the
 same evaluation are equal: equal value pins the imaginary constant to `0` by
 rigidity.  Hence `(proj, eval)` is globally injective on the étale space, and on
@@ -303,6 +321,7 @@ theorem eq_of_proj_eq_eval_eq {q₁ q₂ : ConjEtale f Y}
   · rw [hg₁]; exact Filter.Germ.coe_eq.mpr hgeq
   · exact hg₂
 
+omit [T2Space X] in
 /-- On the frontier fibre, `(proj, evIm)` is injective. -/
 theorem eq_of_proj_eq_evIm_eq {V : Set X} {c : ℝ} (hfc : ∀ ξ ∈ frontier V, f ξ = c)
     {q₁ q₂ : ConjEtale f Y} (h₁ : ConjEtale.proj q₁ ∈ frontier V)
@@ -579,6 +598,7 @@ theorem isOpen_evIm_image_component (q₀ : ConjEtale f Y) :
     exact ⟨σ s, hsub ⟨s, hs, rfl⟩, hev s hs⟩
   exact Filter.mem_of_superset (isOpen_Ioo.mem_nhds hmem) hIoo
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] [T2Space X] in
 /-- `evIm '' Ê` is preconnected: `Ê` is preconnected and `evIm` is continuous. -/
 theorem isPreconnected_evIm_image_component (q₀ : ConjEtale f Y) :
     IsPreconnected (evIm '' connectedComponentIn
@@ -595,6 +615,7 @@ open Rado.ConjEtale
 
 variable {f : X → ℝ} {Y : Set X}
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 /-- **Sheets are open.**  A sheet `sheet V F` of a conjugate `F` over an open
 `V ⊆ Y` is open: every point projects into `V`, and (local connectedness) sits in
 a preconnected open sub-box, which is a basic open set. -/
@@ -617,6 +638,7 @@ theorem isOpen_sheet {V : Set X} {F : X → ℂ} (hVo : IsOpen V) (hVY : V ⊆ Y
   rintro q' ⟨hq'V', hq'F⟩
   exact ⟨hV'V hq'V', hq'F⟩
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 /-- On a sheet, the evaluation is the value of the branch conjugate. -/
 theorem eval_of_mem_sheet {V : Set X} {F : X → ℂ} {q : ConjEtale f Y}
     (hq : q ∈ ConjEtale.sheet V F) : ConjEtale.eval q = F (ConjEtale.proj q) := by
@@ -1142,6 +1164,7 @@ theorem evIm_image_component_eq_univ (hVcl : IsCompact (closure V))
 
 /-! ### Checkpoint C2 — the global section by clopen reachability -/
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] [T2Space X] in
 /-- **Reachability extension step (C2 core).**  A continuous straightening section
 of `evIm` over the symmetric closed interval `[v₀−n, v₀+n]` (through `q₀`, landing
 in `C`) extends to radius `n + ℓ/2`, by gluing the uniform-margin sections at the
@@ -1157,7 +1180,7 @@ theorem reach_extend {q₀ : ConjEtale f Y} {ℓ : ℝ} (hℓpos : 0 < ℓ)
         (∀ s ∈ Set.Ioo (evIm q - ℓ) (evIm q + ℓ), evIm (σ s) = s) ∧
         (∀ s ∈ Set.Ioo (evIm q - ℓ) (evIm q + ℓ),
           ConjEtale.proj (σ s) ∈ connectedComponentIn (frontier V) x₀))
-    {v₀ n : ℝ} (hv₀ : evIm q₀ = v₀) (hn : 0 < n)
+    {v₀ n : ℝ} (_hv₀ : evIm q₀ = v₀) (hn : 0 < n)
     (hR : ∃ σ : ℝ → ConjEtale f Y,
       ContinuousOn σ (Set.Icc (v₀ - n) (v₀ + n)) ∧
       (∀ u ∈ Set.Icc (v₀ - n) (v₀ + n), evIm (σ u) = u) ∧
@@ -1426,6 +1449,7 @@ theorem exists_evIm_inverse (hVcl : IsCompact (closure V)) {q₀ : ConjEtale f Y
 
 /-! ### Stage 3 — deck transformations and the periodic parametrisation -/
 
+omit [T2Space X] in
 /-- **Fibre transitivity of the deck action.**  Two conjugate germs over the same
 base point differ by the imaginary shift of their `evIm`-difference (the real
 parts of the evaluations agree automatically, both being `f` at the base). -/
@@ -1446,6 +1470,7 @@ theorem shift_eq_of_proj_eq {q q' : ConjEtale f Y}
       show evIm q + (evIm q' - evIm q) = evIm q'
       ring
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] [T2Space X] in
 /-- **The deck action permutes fibre components.**  `shift r` is a homeomorphism
 preserving the fibre `proj⁻¹ C`, so it maps the component of `q` onto the
 component of `shift r q`. -/

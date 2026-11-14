@@ -195,21 +195,28 @@ def p0 : X := s.e.symm s.a
 /-- End point in `X`. -/
 def p1 : X := s.e.symm s.b
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 theorem p0_mem : s.p0 ∈ s.img := ⟨s.a, left_mem_segment ℝ _ _, rfl⟩
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 theorem p1_mem : s.p1 ∈ s.img := ⟨s.b, right_mem_segment ℝ _ _, rfl⟩
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 theorem img_sub : s.img ⊆ O := s.hsub
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 theorem symm_contOn : ContinuousOn s.e.symm (segment ℝ s.a s.b) :=
   s.e.continuousOn_symm.mono s.htgt
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 theorem img_compact : IsCompact s.img := by
   have h : IsCompact (segment ℝ s.a s.b) := by
     rw [segment_eq_image_lineMap]; exact isCompact_Icc.image (by fun_prop)
   exact h.image_of_continuousOn s.symm_contOn
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 theorem img_conn : IsConnected s.img :=
   ((convex_segment s.a s.b).isConnected ⟨s.a, left_mem_segment ℝ _ _⟩).image _ s.symm_contOn
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 /-- **Uniform tube width for one chart segment.**  The straight segment is compact and
 sits inside the open chart target, so some fixed `δ > 0` of room is available all along
 it.  This is the per-segment block out of which the ray's tubular neighbourhood
@@ -240,10 +247,12 @@ def halfRect (s : PLSeg O) (δ : ℝ) (side : ℝ) : Set ℂ :=
   (fun q : ℝ × ℝ => AffineMap.lineMap s.a s.b q.1 + (q.2 : ℂ) * (Complex.I * (s.b - s.a)))
     '' (Set.Icc (0 : ℝ) 1 ×ˢ (if 0 ≤ side then Set.Icc (0 : ℝ) δ else Set.Icc (-δ) 0))
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 theorem halfRect_isCompact (s : PLSeg O) (δ side : ℝ) : IsCompact (s.halfRect δ side) := by
   refine (isCompact_Icc.prod ?_).image (by fun_prop)
   split <;> exact isCompact_Icc
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 theorem segment_subset_halfRect (s : PLSeg O) {δ : ℝ} (hδ : 0 ≤ δ) (side : ℝ) :
     segment ℝ s.a s.b ⊆ s.halfRect δ side := by
   intro z hz
@@ -252,6 +261,7 @@ theorem segment_subset_halfRect (s : PLSeg O) {δ : ℝ} (hδ : 0 ≤ δ) (side 
   refine ⟨(u, 0), ⟨hu, ?_⟩, by simp⟩
   split <;> simp [hδ, neg_nonpos.mpr hδ]
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 /-- Refinement of `exists_tube_width` keeping the tube inside a given open set that
 contains the segment's image — in the application, the end `Z`.  Both conditions come
 from one thickening, taken inside `e.target ∩ e.symm ⁻¹' U`. -/
@@ -269,6 +279,7 @@ theorem exists_tube_width_in {U : Set X} (hU : IsOpen U) (hsU : s.img ⊆ U) :
   refine Metric.mem_thickening_iff.mpr ⟨z, hz, ?_⟩
   simpa [dist_eq_norm] using hw
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 /-- **The per-segment tube.**  A half-width for which *both* half-rectangles are carried
 by the chart and land inside `U`.  Rescaling by `‖b - a‖ + 1` converts the normal
 displacement `v · i · (b - a)` into the plain norm bound `exists_tube_width_in` provides. -/
@@ -282,7 +293,7 @@ theorem exists_halfRect_width {U : Set X} (hU : IsOpen U) (hsU : s.img ⊆ U) :
     have hvb : |v| ≤ δ₀ / (‖s.b - s.a‖ + 1) := by
       split at hv <;> rw [abs_le] <;> constructor <;> linarith [hv.1, hv.2]
     calc ‖(v : ℂ) * (Complex.I * (s.b - s.a))‖ = |v| * ‖s.b - s.a‖ := by
-          simp [norm_mul, Complex.norm_real, abs_of_nonneg]
+          simp [Complex.norm_real]
       _ ≤ (δ₀ / (‖s.b - s.a‖ + 1)) * ‖s.b - s.a‖ := by
           exact mul_le_mul_of_nonneg_right hvb (norm_nonneg _)
       _ < δ₀ := by
@@ -293,7 +304,7 @@ theorem exists_halfRect_width {U : Set X} (hU : IsOpen U) (hsU : s.img ⊆ U) :
     have hvb : |v| ≤ δ₀ / (‖s.b - s.a‖ + 1) := by
       split at hv <;> rw [abs_le] <;> constructor <;> linarith [hv.1, hv.2]
     calc ‖(v : ℂ) * (Complex.I * (s.b - s.a))‖ = |v| * ‖s.b - s.a‖ := by
-          simp [norm_mul, Complex.norm_real, abs_of_nonneg]
+          simp [Complex.norm_real]
       _ ≤ (δ₀ / (‖s.b - s.a‖ + 1)) * ‖s.b - s.a‖ :=
           mul_le_mul_of_nonneg_right hvb (norm_nonneg _)
       _ < δ₀ := by
@@ -314,21 +325,28 @@ def splitR (c : ℂ) (hc : c ∈ segment ℝ s.a s.b) : PLSeg O where
   hsub := (Set.image_mono ((convex_segment s.a s.b).segment_subset
     hc (right_mem_segment ℝ _ _))).trans s.hsub
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 theorem splitL_img_sub (c : ℂ) (hc : c ∈ segment ℝ s.a s.b) :
     (s.splitL c hc).img ⊆ s.img :=
   Set.image_mono ((convex_segment s.a s.b).segment_subset (left_mem_segment ℝ _ _) hc)
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 theorem splitR_img_sub (c : ℂ) (hc : c ∈ segment ℝ s.a s.b) :
     (s.splitR c hc).img ⊆ s.img :=
   Set.image_mono ((convex_segment s.a s.b).segment_subset hc (right_mem_segment ℝ _ _))
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 @[simp] theorem splitL_p0 (c : ℂ) (hc : c ∈ segment ℝ s.a s.b) : (s.splitL c hc).p0 = s.p0 := rfl
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 @[simp] theorem splitL_p1 (c : ℂ) (hc : c ∈ segment ℝ s.a s.b) :
     (s.splitL c hc).p1 = s.e.symm c := rfl
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 @[simp] theorem splitR_p0 (c : ℂ) (hc : c ∈ segment ℝ s.a s.b) :
     (s.splitR c hc).p0 = s.e.symm c := rfl
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 @[simp] theorem splitR_p1 (c : ℂ) (hc : c ∈ segment ℝ s.a s.b) : (s.splitR c hc).p1 = s.p1 := rfl
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 /-- A `CStep` yields a segment datum with the expected endpoints. -/
 theorem _root_.Rado.CStep.toPLSeg {O : Set X} {y z : X} (h : CStep O y z) :
     ∃ s : PLSeg O, s.p0 = y ∧ s.p1 = z := by
@@ -342,12 +360,18 @@ per-stage segments (each living in its own `Om m`) be collected into a single
 def mono {O₁ O₂ : Set X} (h : O₁ ⊆ O₂) (t : PLSeg O₁) : PLSeg O₂ :=
   { t with hsub := t.hsub.trans h }
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 @[simp] theorem mono_e {O₁ O₂ : Set X} (h : O₁ ⊆ O₂) (t : PLSeg O₁) : (mono h t).e = t.e := rfl
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 @[simp] theorem mono_a {O₁ O₂ : Set X} (h : O₁ ⊆ O₂) (t : PLSeg O₁) : (mono h t).a = t.a := rfl
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 @[simp] theorem mono_b {O₁ O₂ : Set X} (h : O₁ ⊆ O₂) (t : PLSeg O₁) : (mono h t).b = t.b := rfl
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 @[simp] theorem mono_img {O₁ O₂ : Set X} (h : O₁ ⊆ O₂) (t : PLSeg O₁) :
     (mono h t).img = t.img := rfl
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 @[simp] theorem mono_p0 {O₁ O₂ : Set X} (h : O₁ ⊆ O₂) (t : PLSeg O₁) : (mono h t).p0 = t.p0 := rfl
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 @[simp] theorem mono_p1 {O₁ O₂ : Set X} (h : O₁ ⊆ O₂) (t : PLSeg O₁) : (mono h t).p1 = t.p1 := rfl
 
 end PLSeg
@@ -968,6 +992,7 @@ private theorem exists_noncompact_subcomponent {W : Type*} [TopologicalSpace W]
 
 /-! ## Simplicity infrastructure for the pruning -/
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 /-- A nondegenerate chart segment has distinct image endpoints. -/
 theorem _root_.Rado.PLSeg.p0_ne_p1 {O : Set X} (s : PLSeg O) (h : s.a ≠ s.b) :
     s.p0 ≠ s.p1 := by
@@ -976,6 +1001,7 @@ theorem _root_.Rado.PLSeg.p0_ne_p1 {O : Set X} (s : PLSeg O) (h : s.a ≠ s.b) :
   intro heq
   exact h ((s.e.symm_source ▸ s.e.symm.injOn) ha hb heq)
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 /-- **Extraction of `hadj`/`hfar` from the "meets-earlier-union-only-at-start"
 invariant.**  If an ℕ-indexed family of nondegenerate chained segments has the
 property that each segment meets the union of the earlier ones only at its start
@@ -1021,9 +1047,11 @@ invariant maintained by the last-exit pruning; `simple_family_adj_far` turns its
 def SimpleList {O : Set X} (L : List (PLSeg O)) : Prop :=
   ∀ i (h : i < L.length), L[i].img ∩ (⋃ t ∈ L.take i, t.img) ⊆ {L[i].p0}
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 theorem simpleList_nil {O : Set X} : SimpleList ([] : List (PLSeg O)) :=
   fun i h => absurd h (by simp)
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 /-- Appending a segment that meets the current union only at its start preserves
 simplicity. -/
 theorem SimpleList.snoc {O : Set X} {L : List (PLSeg O)} (hL : SimpleList L)
@@ -1041,6 +1069,7 @@ theorem SimpleList.snoc {O : Set X} {L : List (PLSeg O)} (hL : SimpleList L)
     rw [List.getElem_concat_length rfl, List.take_left]
     exact hs
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 /-- The image union of a polyline splits over its first segment. -/
 theorem biUnion_img_cons {O : Set X} (s : PLSeg O) (L : List (PLSeg O)) :
     (⋃ t ∈ s :: L, t.img) = s.img ∪ (⋃ t ∈ L, t.img) := by
@@ -1054,6 +1083,7 @@ theorem biUnion_img_cons {O : Set X} (s : PLSeg O) (L : List (PLSeg O)) :
     · exact ⟨s, Or.inl rfl, hy⟩
     · exact ⟨t, Or.inr ht, hy⟩
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 /-- The image union of a polyline splits over its last segment. -/
 theorem biUnion_img_concat {O : Set X} (L : List (PLSeg O)) (s : PLSeg O) :
     (⋃ t ∈ L ++ [s], t.img) = (⋃ t ∈ L, t.img) ∪ s.img := by
@@ -1067,11 +1097,13 @@ theorem biUnion_img_concat {O : Set X} (L : List (PLSeg O)) (s : PLSeg O) :
     · exact ⟨t, Or.inl ht, hy⟩
     · exact ⟨s, Or.inr rfl, hy⟩
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 /-- A segment's image is contained in the polyline's image union. -/
 theorem img_subset_biUnion {O : Set X} {L : List (PLSeg O)} {t : PLSeg O} (ht : t ∈ L) :
     t.img ⊆ ⋃ t' ∈ L, t'.img :=
-  fun y hy => Set.mem_iUnion.mpr ⟨t, Set.mem_iUnion.mpr ⟨ht, hy⟩⟩
+  fun _ hy => Set.mem_iUnion.mpr ⟨t, Set.mem_iUnion.mpr ⟨ht, hy⟩⟩
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 /-- The image union of a polyline is compact. -/
 theorem biUnion_img_isCompact {O : Set X} (L : List (PLSeg O)) :
     IsCompact (⋃ t ∈ L, t.img) := by
@@ -1090,6 +1122,7 @@ theorem biUnion_img_isCompact {O : Set X} (L : List (PLSeg O)) :
         · exact ⟨t, Or.inr ht, hy⟩
     rw [hsplit]; exact s.img_compact.union ih
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 /-- Dropping the last segment preserves simplicity. -/
 theorem SimpleList.of_concat {O : Set X} {L : List (PLSeg O)} {s : PLSeg O}
     (h : SimpleList (L ++ [s])) : SimpleList L := by
@@ -1098,6 +1131,7 @@ theorem SimpleList.of_concat {O : Set X} {L : List (PLSeg O)} {s : PLSeg O}
   have hh := h i hi'
   rwa [List.getElem_append_left hi, List.take_append_of_le_length (Nat.le_of_lt hi)] at hh
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 /-- In a simple polyline, the last segment meets the union of the earlier ones only
 at its start point. -/
 theorem SimpleList.last_meets {O : Set X} {L : List (PLSeg O)} {s : PLSeg O}
@@ -1106,6 +1140,7 @@ theorem SimpleList.last_meets {O : Set X} {L : List (PLSeg O)} {s : PLSeg O}
   have hh := h L.length hlen
   rwa [List.getElem_concat_length rfl, List.take_left] at hh
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 /-- **Last-exit truncation of a simple polyline.**  Given a simple chained polyline
 starting at `src` and a point `x` on it, there is a simple chained polyline starting
 at `src` and *ending at* `x`, whose image is contained in the original one. -/
@@ -1175,11 +1210,11 @@ theorem exists_truncate {O : Set X} {src : X} :
         · rw [biUnion_img_concat]; exact Set.subset_union_left
         · have hxp0 : x = s.p0 := by rw [← hdx, hda]; rfl
           cases hlast : L₀.getLast? with
-          | none => simp only [hlast, Option.elim]
+          | none => simp only [Option.elim]
                     have hL0nil : L₀ = [] := List.getLast?_eq_none_iff.mp hlast
                     subst hL0nil
                     simpa [hxp0] using hstart
-          | some g => simp only [hlast, Option.elim]
+          | some g => simp only [Option.elim]
                       rw [hxp0]; exact hconn g hlast
         · -- `x ∈ s.img`, so a prefix missing `x` cannot contain `s`; it lies in `L₀ = L'`.
           intro L₁ hpre hmiss
@@ -1273,6 +1308,7 @@ theorem exists_truncate {O : Set X} {src : X} :
         rw [List.getElem_append_left hlt]
         exact h10 i hi hlt
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 /-- **Last-exit point of a chart segment from a compact set.**  If a straight
 chart segment `σ` starts inside a compact set `K`, there is a *last* parameter
 `T ∈ [0,1]` at which the segment lies in `K`: `σ` at `T` is in `K`, and for every
@@ -1298,6 +1334,7 @@ theorem exists_last_exit [T2Space X] {O : Set X} (σ : PLSeg O) {K : Set X}
   have huH : u ∈ H := ⟨⟨le_trans hTmem.1.1 (le_of_lt hu.1), hu.2⟩, hmem⟩
   exact absurd (le_csSup hHbdd huH) (not_le.mpr hu.1)
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 /-- The residual tail `σ.splitR cT` beyond the last-exit parameter `T` meets the
 compact set `K` only at the exit point itself. -/
 theorem splitR_meets_last_exit {O : Set X} (σ : PLSeg O) {T : ℝ} (hT1 : T ≤ 1)
@@ -1322,6 +1359,7 @@ theorem splitR_meets_last_exit {O : Set X} (σ : PLSeg O) {T : ℝ} (hT1 : T ≤
   · rw [← huT]; exact Set.mem_singleton_iff.mpr rfl
   · exact absurd hyK (hlast u ⟨huT, humem.2⟩)
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 /-- **P1: single last-exit prune step.**  Appending one straight raw segment `σ`
 (starting where the accumulated simple arc ends) to a simple chained polyline, then
 pruning by the last-exit trick, yields a simple chained polyline from the same start
@@ -1512,6 +1550,7 @@ variable {O : Set X} {src p : X}
 /-- The material swept by the arc. -/
 def img (A : ArcTo O src p) : Set X := ⋃ t ∈ A.L, t.img
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 theorem img_isCompact (A : ArcTo O src p) : IsCompact A.img := biUnion_img_isCompact A.L
 
 /-- The empty arc, from `src` to itself. -/
@@ -1523,12 +1562,14 @@ def nil (O : Set X) (src : X) : ArcTo O src src where
   nd := by simp
   fin := by simp
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 @[simp] theorem nil_L (O : Set X) (src : X) : (nil O src).L = [] := rfl
 
 end ArcTo
 
 /-! ### P2 step 1: raw chains as segment lists, and the per-stage fold -/
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 /-- **A `CStep` chain, unfolded into a list of segments.**  No nondegeneracy is claimed:
 `Relation.ReflTransGen` admits degenerate steps, and `prune_step` absorbs them. -/
 theorem exists_plseg_list {O : Set X} {x y : X}
@@ -1557,6 +1598,7 @@ theorem exists_plseg_list {O : Set X} {x y : X}
         | none => exact absurd (List.getLast?_eq_none_iff.mp hw) (by simp)
         | some w => rw [hw] at hRlast; simpa using hRlast
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 /-- A stage's raw chain, re-based into the ambient set `Z` while remembering that its
 material stayed inside the (smaller) stage set `O`.  That memory is what the escape
 argument consumes: stage `n` lives in `Om n`, which eventually misses any fixed
@@ -1575,6 +1617,7 @@ theorem exists_stage_list {O Z : Set X} (hOZ : O ⊆ Z) {x y : X}
     obtain ⟨t₀, _, rfl⟩ := List.mem_map.mp ht
     exact t₀.hsub
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 /-- **P2, per stage: fold `prune_step` along a whole raw chain.**  Given a simple arc `L`
 from `src` to `p` and a raw (possibly self-crossing, possibly degenerate) chain `R` from
 `p` to `q`, last-exit pruning segment by segment yields a simple arc from `src` to `q`
@@ -1691,6 +1734,7 @@ theorem prune_chain [T2Space X] {O : Set X} {src : X} :
               ((hk₂lo i hi hik₂ hi₁).trans (hk₁hi i hi₁ (by omega))) _
           · exact Set.subset_union_of_subset_right (hk₂hi i hi hik₂) _
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 /-- `prune_chain` packaged as an extension of `ArcTo` along one stage.  This is the
 step the `Nat.rec` in `nonempty_simpleRayData` iterates. -/
 theorem ArcTo.extend [T2Space X] {O : Set X} {src p q : X} (A : ArcTo O src p)

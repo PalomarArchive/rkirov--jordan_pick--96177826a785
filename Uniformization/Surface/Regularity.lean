@@ -70,6 +70,7 @@ private theorem tangent_gap {z a c : ℂ} {r : ℝ} (hr : 0 ≤ r) (ha : ‖a - 
 
 /-! ## Affine images of harmonic functions -/
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 private theorem surfaceHarmonicOn_affine {u : X → ℝ} {s : Set X}
     (hu : SurfaceHarmonicOn u s) (a b : ℝ) :
     SurfaceHarmonicOn (fun x ↦ a + b * u x) s := by
@@ -89,11 +90,13 @@ def dirichletFamily (W : Set X) (φ : X → ℝ) : Set (X → ℝ) :=
   {g | SurfaceSubharmonicOn g W ∧ (∀ x ∈ closure W, g x ∈ Icc (0 : ℝ) 1)
       ∧ ContinuousOn g (closure W) ∧ ∀ ξ ∈ frontier W, g ξ ≤ φ ξ}
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 private theorem zero_mem_dirichletFamily {W : Set X} {φ : X → ℝ}
     (hφ : ∀ ξ ∈ frontier W, 0 ≤ φ ξ) : (fun _ ↦ (0 : ℝ)) ∈ dirichletFamily W φ :=
   ⟨⟨continuousOn_const, fun _ _ ↦ SubMeanOn.const⟩, fun _ _ ↦ ⟨le_rfl, zero_le_one⟩,
     continuousOn_const, fun ξ hξ ↦ hφ ξ hξ⟩
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 /-- The Dirichlet family is a Perron family. -/
 theorem isPerronFamily_dirichletFamily [T2Space X] {W : Set X} (hWo : IsOpen W)
     {φ : X → ℝ} (hφ : ∀ ξ ∈ frontier W, 0 ≤ φ ξ) :
@@ -140,10 +143,11 @@ theorem isPerronFamily_dirichletFamily [T2Space X] {W : Set X} (hWo : IsOpen W)
 
 /-! ## Boundary attainment via the barrier (upper and lower estimates) -/
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 /-- Upper barrier estimate: near a regular frontier point the Perron envelope
 does not exceed the boundary value. -/
 private theorem dirichlet_upper [T2Space X] {W : Set X} (hWo : IsOpen W)
-    (hWc : IsCompact (closure W)) {φ : X → ℝ} (hφc : ContinuousOn φ (frontier W))
+    (_hWc : IsCompact (closure W)) {φ : X → ℝ} (hφc : ContinuousOn φ (frontier W))
     (hφ01 : ∀ ξ ∈ frontier W, φ ξ ∈ Icc (0 : ℝ) 1) {ξ : X} (hξ : ξ ∈ frontier W)
     (hExt : ExteriorDiskAt W ξ) :
     ∀ ε > 0, ∀ᶠ x in 𝓝[W] ξ, perronSup (dirichletFamily W φ) x ≤ φ ξ + ε := by
@@ -404,7 +408,7 @@ set_option maxHeartbeats 1000000 in
 /-- Lower barrier estimate: near a regular frontier point the Perron envelope
 is at least the boundary value. -/
 private theorem dirichlet_lower [T2Space X] {W : Set X} (hWo : IsOpen W)
-    (hWc : IsCompact (closure W)) {φ : X → ℝ} (hφc : ContinuousOn φ (frontier W))
+    (_hWc : IsCompact (closure W)) {φ : X → ℝ} (hφc : ContinuousOn φ (frontier W))
     (hφ01 : ∀ ξ ∈ frontier W, φ ξ ∈ Icc (0 : ℝ) 1) {ξ : X} (hξ : ξ ∈ frontier W)
     (hExt : ExteriorDiskAt W ξ) :
     ∀ ε > 0, ∀ᶠ x in 𝓝[W] ξ, φ ξ - ε ≤ perronSup (dirichletFamily W φ) x := by

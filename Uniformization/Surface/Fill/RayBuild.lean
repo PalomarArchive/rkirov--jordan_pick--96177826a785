@@ -186,19 +186,19 @@ noncomputable def rayCollar_of_tubeData {X : Type*} [TopologicalSpace X]
     have hχnn := cornerCutoff_nonneg (td.tm x)
     have hχ1 := cornerCutoff_le_one (td.htm_nonneg x hx)
     have hεsm_nn : 0 ≤ td.ε * td.sm x := mul_nonneg td.hε.le hsm.1
-    have hεsm_le : td.ε * td.sm x ≤ 1 := mul_le_one₀ td.hε1.le hsm.1 hsm.2
+    have hεsm_le : td.ε * td.sm x ≤ 1 := (mul_le_of_le_one_left hsm.1 td.hε1.le).trans hsm.2
     refine ⟨mul_nonneg hεsm_nn hχnn, ?_⟩
-    exact mul_le_one₀ hεsm_le hχnn hχ1
+    exact (mul_le_of_le_one_left hχnn hεsm_le).trans hχ1
   hdp_range := by
     intro x hx
     have hsp := td.hsp_mem x hx
     have hχnn := cornerCutoff_nonneg (td.tp x)
     have hχ1 := cornerCutoff_le_one (td.htp_nonneg x hx)
     have hεsp_nn : 0 ≤ td.ε * td.sp x := mul_nonneg td.hε.le hsp.1
-    have hεsp_le : td.ε * td.sp x ≤ 1 := mul_le_one₀ td.hε1.le hsp.1 hsp.2
+    have hεsp_le : td.ε * td.sp x ≤ 1 := (mul_le_of_le_one_left hsp.1 td.hε1.le).trans hsp.2
     have hprod_nn : 0 ≤ td.ε * td.sp x * cornerCutoff (td.tp x) := mul_nonneg hεsp_nn hχnn
     have hprod_le : td.ε * td.sp x * cornerCutoff (td.tp x) ≤ 1 :=
-      mul_le_one₀ hεsp_le hχnn hχ1
+      (mul_le_of_le_one_left hχnn hεsp_le).trans hχ1
     exact ⟨by linarith, by linarith⟩
   hdm_R := by
     intro x hx

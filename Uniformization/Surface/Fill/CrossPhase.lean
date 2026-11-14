@@ -135,6 +135,7 @@ variable {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X]
 
 open Rado
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 /-- **Per-frontier-point box with the sign law.**  As `exists_box_nbhd`
 (`EndParity`), but additionally exporting the *positivity* characterisation
 `c < f x ↔ x ∈ V` on the box (the `{re > c}` half is `V`). -/
@@ -181,6 +182,7 @@ theorem exists_box_nbhd_pos [T2Space X] {V : Set X} (hVo : IsOpen V) {f : X → 
       obtain ⟨z', ⟨hz', hz'lt⟩, rfl⟩ := hmem
       rw [hf_eq z' hz']; exact hz'lt
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 /-- **Phantom-free collar neighbourhood with the sign law.**  As
 `exists_phantom_free_nbhd`, but the neighbourhood `M` additionally satisfies the
 positivity law `c < f x ↔ x ∈ V`. -/
@@ -213,6 +215,7 @@ theorem exists_phantom_free_pos_nbhd [T2Space X] {V : Set X} (hVo : IsOpen V)
     obtain ⟨ξ, hξt, hxW⟩ := mem_iUnion₂.mp hxM
     exact hWpos ξ (htsub hξt) x hxW
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 /-- **Collar substrate with the sign law.**  As `exists_component_collar_substrate`
 (`EndParity`), but on the phantom-free neighbourhood `M` the sign law
 `c < f x ↔ x ∈ V` holds as well. -/
@@ -249,6 +252,7 @@ theorem exists_component_collar_substrate_pos [T2Space X] {V : Set X} (hVo : IsO
   have hxC : x ∈ C := hNfr ▸ ⟨hxfrN.1, hxfr⟩
   exact hxfrN.2 (hCN hxC)
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 /-- **Existence of the crossing phase for a frontier component.**  Under the piece
 hypotheses of `Push.exists_push_into`, every frontier point `x₀` gives rise to a
 `CrossingPhase` for its component `connectedComponentIn (frontier V) x₀`. -/

@@ -69,6 +69,7 @@ variable {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X]
 
 /-! ## LAYER 1 — chart promotion -/
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 /-- **Chart promotion (germ form).**  If `e` is a maximal-atlas chart with
 `ξ ∈ e.source` and `F : ℂ → ℂ` is analytic at `e ξ` with nonvanishing derivative
 there, then `x ↦ F (e x)` is (on a neighbourhood of `ξ`) a maximal-atlas chart
@@ -150,6 +151,7 @@ theorem exists_biholo_chart_germ {e : OpenPartialHomeomorph X ℂ} (he : e ∈ r
 
 /-! ## LAYER 2 + 3 — the frontier dichotomy and exterior disk -/
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 /-- **Local dichotomy and exterior disk at a level-curve frontier point.**
 For `V = fill (connectedComponentIn U₀ x₀)` with `U₀ ⊆ {c < H}` (and `= {c < H}`
 locally, via `Uamb`), and a maximal-atlas chart `ψ` with `Re ψ = H` near a

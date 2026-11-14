@@ -56,6 +56,7 @@ variable {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X]
 
 /-! ## The local complement end (lower half of a straightening box) -/
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 /-- **Lower half of a straightening box.**  Under the collar hypotheses, each
 frontier point `ξ` has a straightening box `W` whose intersection with the open
 complement `(closure V)ᶜ` — the `{re < c}` half of the box — is *preconnected*,
@@ -180,6 +181,7 @@ theorem exists_lower_half [T2Space X] {V : Set X} (hVo : IsOpen V) {f : X → �
 
 /-! ## `frontier Z` is open in `frontier V` -/
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 /-- **`frontier Z` is open in `frontier V`.**  For a complement end
 `Z = connectedComponentIn (closure V)ᶜ x₀`, there is an open `U ⊆ X` with
 `frontier Z = frontier V ∩ U`.
@@ -236,6 +238,7 @@ theorem frontier_component_compl_closure_open_in_frontier [T2Space X] {V : Set X
 
 /-! ## `frontier Z` is a union of whole components of `frontier V` -/
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 /-- **A complement end absorbs whole frontier components.**  `frontier Z` is
 clopen in `frontier V`, hence (by `IsClopen.biUnion_connectedComponentIn`) a union
 of connected components of `frontier V`. -/
@@ -267,6 +270,7 @@ theorem frontier_component_compl_closure_biUnion [T2Space X] {V : Set X}
     rw [hsub_eq]
     exact hUopen.preimage continuous_subtype_val
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 /-- **The component of `frontier V` through a frontier-Z point stays inside
 `frontier Z`.**  Immediate corollary of the clopen description: this is the
 form the crossing-parity step consumes, letting it treat `frontier Z` as a union

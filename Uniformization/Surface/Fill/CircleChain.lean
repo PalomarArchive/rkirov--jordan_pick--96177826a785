@@ -49,6 +49,7 @@ variable {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X]
 
 /-! ## S1 — the local boundary arc -/
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 /-- **Local boundary arc (S1).**  Under the collar hypotheses, each frontier
 point `ξ` has an open neighbourhood `W` in `X` such that the frontier slice
 `frontier V ∩ W` is the homeomorphic image of an open interval `Ioo a b` under
@@ -183,6 +184,7 @@ theorem isCompact_component (hVcl : IsCompact (closure V)) {x₀ : X} :
   · rw [connectedComponentIn_eq_empty hx₀]; exact isCompact_empty
 
 include hVo hdich hfc hchart in
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 /-- **Components absorb local arcs (S2).**  Every point `ξ` of a component `C` of
 `frontier V` has an open neighbourhood `W` whose frontier slice `frontier V ∩ W`
 is a preconnected subset of `C` (a boundary arc through `ξ`), together with the
@@ -219,6 +221,7 @@ theorem exists_local_arc_in_component {x₀ : X} {ξ : X}
     harc_mem, hlinv_arc, harc_linv, hlinv_mem, himg, hpre, hξslice, hsub⟩
 
 include hVo hdich hfc hchart in
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 /-- Neighbourhood form of `exists_local_arc_in_component`: every point of a
 component `C` has an open neighbourhood `W` whose frontier slice lies in `C`. -/
 theorem exists_local_nbhd_in_component {x₀ : X} {ξ : X}
@@ -231,6 +234,7 @@ theorem exists_local_nbhd_in_component {x₀ : X} {ξ : X}
   exact ⟨W, hWopen, hξW, hsub⟩
 
 include hVo hdich hfc hchart in
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 /-- **Components are open in `frontier V` (S2 capstone).**  A connected component
 `C` of `frontier V` equals `frontier V ∩ U` for an open `U ⊆ X`; since components
 are always closed, `C` is clopen in `frontier V`.  (This is the local-connectivity
@@ -298,6 +302,7 @@ theorem arc_slice_ne_component (hVcl : IsCompact (closure V)) {x₀ : X} {W : Se
   exact hnc (isCompact_component hVcl)
 
 include hVo hdich hfc hchart in
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 /-- **Finite arc cover (S3).**  A compact component `C = connectedComponentIn
 (frontier V) x₀` is covered by finitely many boundary-arc slices, each contained
 in `C`.  Together with `arc_slice_ne_component` (each slice `≠ C`) this shows a

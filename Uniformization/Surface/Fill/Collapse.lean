@@ -118,6 +118,7 @@ theorem not_isCompact_end [T2Space X] [ConnectedSpace X] {V : Set X}
     rw [← Set.compl_univ_iff]; exact Set.univ_subset_iff.mp hsub
   exact hVne.ne_empty (Set.subset_eq_empty subset_closure hcvempty)
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 /-- **The closure of an end is the corresponding component of `Vᶜ`.**
 
 `Z = connectedComponentIn (closure V)ᶜ x` is a component of an *open* set, so `Z` itself
@@ -217,6 +218,7 @@ theorem closure_end_eq_component_compl [T2Space X] [ConnectedSpace X]
       hcover ⟨x, mem_connectedComponentIn hxVc, hclU (subset_closure hxZ)⟩ ⟨w, hwW, hwn⟩
   exact hyn (hUVc ⟨hyU, connectedComponentIn_subset _ _ hyW⟩)
 
+omit [ChartedSpace ℂ X] [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 /-- **Building block for the adapted exhaustion.**  For `L` compact and `U` an open
 neighbourhood of `frontier Z`, the slab `closure Z ∩ L \ U` is compact *and* contained in
 `Z`.
@@ -250,6 +252,7 @@ theorem isCompact_slab_and_subset {Z L U : Set X} (hZo : IsOpen Z)
     by_contra hyZ
     exact hu (hfrU (by rw [hZo.frontier_eq]; exact ⟨hz, hyZ⟩))
 
+omit [ChartedSpace ℂ X] [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 /-- **The `X`-closure invariant forces a set out of the frontier collar.**  If `U` is a
 relatively compact open set and `C ⊆ Z` has noncompact closure in `X`, then `C` must meet
 `Z \ U`.
@@ -275,6 +278,7 @@ theorem inter_diff_nonempty_of_not_isCompact_closure {Z U C : Set X}
   by_contra hyU
   exact absurd (Set.eq_empty_iff_forall_notMem.mp hempty y ⟨hy, hCZ hy, hyU⟩) not_false
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 /-- **An end reaches infinity.**  Restatement of `exists_end_collapse`'s hypothesis `hWnc`
 in the form its proof needs: the end has noncompact closure, so a cutting ray inside it can
 escape every compact set of `X` and the ray edge `R` can be closed in `X`.
@@ -294,6 +298,7 @@ theorem not_isCompact_closure_end [T2Space X] [ConnectedSpace X]
   rw [closure_end_eq_component_compl hVo hfc hchart hdich hx]
   exact hWnc
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 /-- **An end has unbounded part away from its frontier circle.**  If `U` is any relatively
 compact open neighbourhood of `frontier Z`, then `Z \ U` is closed in `X` and still
 noncompact.

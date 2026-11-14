@@ -73,6 +73,7 @@ theorem circleLiftsClose_of_homTrivial {X : Type*} [TopologicalSpace X]
 variable {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X]
   [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X]
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 /-- **Preconnected frontier of a complement end**, hom-trivial version of
 `isPreconnected_frontier_component_compl_closure`. -/
 theorem isPreconnected_frontier_component_compl_closure_of_homTrivial [T2Space X]

@@ -282,12 +282,13 @@ private noncomputable def gPieceOf {P : Set X → Prop} {x₀ : X} (hstep : Piec
         (Or.inr (subset_closure prev.2.mem))
       ⟨s.1, s.2.1⟩
 
+omit [T2Space X] [ConnectedSpace X] [IsManifold 𝓘(ℂ, ℂ) 1 X] in
 /-- **Piece exhaustion** from a piece supply: an increasing exhaustion by good pieces `Vₙ` with
 `closure Vₙ ⊆ Vₙ₊₁` and `⋃ Vₙ = univ`. -/
 theorem exists_piece_exhaustion_of {P : Set X → Prop} {x₀ : X} (hstep : PieceSupply P x₀) :
     ∃ V : ℕ → Set X, (∀ n, GoodPieceOf P x₀ (V n)) ∧ (∀ n, closure (V n) ⊆ V (n + 1)) ∧
       (⋃ n, V n) = univ := by
-  haveI := Rado.locallyCompactSpace (X := X)
+  have := Rado.locallyCompactSpace (X := X)
   let K : CompactExhaustion X := CompactExhaustion.choice X
   refine ⟨fun n => (gPieceOf hstep K n).1, fun n => (gPieceOf hstep K n).2, ?_, ?_⟩
   · -- chain: closure (V n) ⊆ V (n+1)
@@ -321,6 +322,7 @@ theorem exists_piece_exhaustion_of {P : Set X → Prop} {x₀ : X} (hstep : Piec
           exact fun y hy => this (subset_union_left hy)
     exact hKV hn
 
+omit [T2Space X] [ConnectedSpace X] [SecondCountableTopology X] [IsManifold 𝓘(ℂ, ℂ) 1 X] in
 /-- **Normalization.** A holomorphic bijection `φ : V → ball 0 1` with `φ x₀ = 0` rescales to
 a holomorphic bijection `ψ` onto some `ball 0 R` with `ψ x₀ = 0` and chart-derivative `1` at
 `x₀`. -/
@@ -404,6 +406,7 @@ structure GoodPiece (x₀ : X) (V : Set X) : Prop where
   exteriorDisk : ∀ ξ ∈ frontier V, ExteriorDiskAt V ξ
   mem : x₀ ∈ V
 
+omit [SimplyConnectedSpace X] [ConnectedSpace X] [SecondCountableTopology X] in
 /-- **Normalized biholomorphism.** A good piece `V` carries a holomorphic bijection `ψ`
 onto some `ball 0 R` with `ψ x₀ = 0` and chart-derivative `1` at `x₀`. -/
 theorem exists_normalized {V : Set X} (x₀ : X)
@@ -418,6 +421,7 @@ theorem exists_normalized {V : Set X} (x₀ : X)
 
 end SimplyConnected
 
+omit [T2Space X] [SecondCountableTopology X] [IsManifold 𝓘(ℂ, ℂ) 1 X] in
 /-- **Comparison map.** For normalized biholomorphisms `ψn : V ≅ ball 0 Rn` and `ψm` holomorphic
 injective on `W ⊇ V`, both with chart-derivative `1` at `x₀` and vanishing there, the map
 `h w = ψm (ψn⁻¹ w)` is a schlicht function on `ball 0 Rn` with `h ∘ ψn = ψm` on `V`. -/
@@ -529,11 +533,15 @@ theorem exists_comparison {ψn ψm : X → ℂ} {V W : Set X} (x₀ : X) {Rn : �
     rw [hψn0, hψnd, hψmd] at hd
     simpa using hd.deriv
 
+omit [T2Space X] [ConnectedSpace X] [SecondCountableTopology X] [ChartedSpace ℂ X]
+  [IsManifold 𝓘(ℂ, ℂ) 1 X] in
 /-- Precomposition of an equicontinuous family by a fixed continuous map. -/
 theorem equicontinuousAt_comp_right {ι : Type*} {G : ι → ℂ → ℂ} {g : X → ℂ} {x : X}
     (hG : EquicontinuousAt G (g x)) (hg : ContinuousAt g x) :
     EquicontinuousAt (fun i => G i ∘ g) x := fun U hU => hg.eventually (hG U hU)
 
+omit [T2Space X] [ConnectedSpace X] [SecondCountableTopology X] [ChartedSpace ℂ X]
+  [IsManifold 𝓘(ℂ, ℂ) 1 X] in
 /-- Splitting an ℕ-indexed family into a finite head and a tail preserves equicontinuity. -/
 theorem equicontinuousAt_nat_split {F : ℕ → X → ℂ} {x : X} (N : ℕ)
     (hhead : EquicontinuousAt (fun k : Fin N => F k) x)
@@ -547,6 +555,8 @@ theorem equicontinuousAt_nat_split {F : ℕ → X → ℂ} {x : X} (N : ℕ)
   · exact hy1 ⟨k, hk⟩
   · exact hy2 ⟨k, hk⟩
 
+omit [T2Space X] [ConnectedSpace X] [SecondCountableTopology X] [ChartedSpace ℂ X]
+  [IsManifold 𝓘(ℂ, ℂ) 1 X] in
 /-- Equicontinuity at a point only depends on the family near that point. -/
 theorem equicontinuousAt_congr {ι : Type*} {F G : ι → X → ℂ} {x : X}
     (h : ∀ᶠ y in 𝓝 x, ∀ i, F i y = G i y) (hx : ∀ i, F i x = G i x)
@@ -555,6 +565,7 @@ theorem equicontinuousAt_congr {ι : Type*} {F G : ι → X → ℂ} {x : X}
   filter_upwards [hG U hU, h] with y hy hcongr i
   rw [hx i, hcongr i]; exact hy i
 
+omit [T2Space X] [ConnectedSpace X] [SecondCountableTopology X] in
 /-- **Tail equicontinuity (Cauchy estimates).** If `x ∈ Vⱼ` and the tail `{ψₖ : k ≥ j}` is
 uniformly bounded on compacts of `Vⱼ`, the tail is equicontinuous at `x`. -/
 theorem equicontinuousAt_tail {ψ : ℕ → X → ℂ} {V : ℕ → Set X} (x : X) {j : ℕ}
@@ -604,15 +615,16 @@ theorem equicontinuousAt_tail {ψ : ℕ → X → ℂ} {V : ℕ → Set X} (x : 
     show ψ i.val x = (ψ i.val ∘ e.symm) (e x)
     simp only [Function.comp_apply, e.left_inv hxe]
 
+omit [T2Space X] [ConnectedSpace X] [IsManifold 𝓘(ℂ, ℂ) 1 X] in
 /-- **Montel extraction.** A pointwise-relatively-compact, equicontinuous family of functions on
 `X` has a subsequence converging uniformly on every compact set. -/
 theorem montel_extraction {F : ℕ → X → ℂ} (heqc : Equicontinuous F)
     (hbdd : ∀ x : X, ∃ Q : Set ℂ, IsCompact Q ∧ ∀ k, F k x ∈ Q) :
     ∃ (σ : ℕ → ℕ) (f : X → ℂ), StrictMono σ ∧
       ∀ K : Set X, IsCompact K → TendstoUniformlyOn (fun k => F (σ k)) f atTop K := by
-  haveI := Rado.locallyCompactSpace (X := X)
+  have := Rado.locallyCompactSpace (X := X)
   set 𝔖 : Set (Set X) := {K | IsCompact K} with h𝔖
-  haveI hcnt : (𝓤 (X →ᵤ[𝔖] ℂ)).IsCountablyGenerated := by
+  have hcnt : (𝓤 (X →ᵤ[𝔖] ℂ)).IsCountablyGenerated := by
     set φ : CompactExhaustion X := CompactExhaustion.choice X
     exact UniformOnFun.isCountablyGenerated_uniformity (𝔖 := 𝔖) (t := fun n => φ n)
       (fun n => φ.isCompact n) φ.subset (fun K hK => φ.exists_superset_of_isCompact hK)
@@ -644,6 +656,7 @@ theorem montel_extraction {F : ℕ → X → ℂ} (heqc : Equicontinuous F)
   have := htend K hK
   simpa only [hg, Function.comp_def, UniformOnFun.toFun_ofFun] using this
 
+omit [T2Space X] [SecondCountableTopology X] [IsManifold 𝓘(ℂ, ℂ) 1 X] in
 /-- **Local uniform bound (Koebe).** On a compact `L ⊆ Vₙ`, the tail family `{ψₘ : m ≥ n}` is
 uniformly bounded. -/
 theorem family_bound {ψ : ℕ → X → ℂ} {R : ℕ → ℝ} {V : ℕ → Set X} (x₀ : X)
@@ -724,8 +737,8 @@ theorem exists_uniformizer_of_pieces (P : Set X → Prop)
       (frontier V).Nonempty → (∀ ξ ∈ frontier V, ExteriorDiskAt V ξ) → ∀ {x₀ : X}, x₀ ∈ V →
       ∃ φ : X → ℂ, HolomorphicOn φ V ∧ BijOn φ V (ball (0 : ℂ) 1) ∧ φ x₀ = 0) :
     ∃ ψ : X → ℂ, HolomorphicOn ψ univ ∧ Function.Injective ψ := by
-  haveI := Rado.locallyCompactSpace (X := X)
-  haveI : NormalSpace X := inferInstance
+  have := Rado.locallyCompactSpace (X := X)
+  have : NormalSpace X := inferInstance
   obtain ⟨x₀⟩ : Nonempty X := inferInstance
   obtain ⟨V, hgood, hchain, hunion⟩ :=
     exists_piece_exhaustion_of (P := P) (x₀ := x₀) (fun hK hx => hpiece hK hx)

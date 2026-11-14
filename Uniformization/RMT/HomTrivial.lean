@@ -238,9 +238,9 @@ theorem exists_branch_log_of_homTrivial {X : Type*} [TopologicalSpace X] [Locall
     {g : X → ℂ} (hgc : ContinuousOn g U) (hU₀ : 0 ∉ g '' U) :
     ∃ f : X → ℂ, ContinuousOn f U ∧ EqOn (Complex.exp ∘ f) g U := by
   classical
-  haveI hlpc : LocallyPathConnectedSpace ↥U := hUo.locallyPathConnectedSpace
-  haveI hconn : ConnectedSpace ↥U := Subtype.connectedSpace hUconn
-  haveI hpc : PathConnectedSpace ↥U := pathConnectedSpace_iff_connectedSpace.mpr hconn
+  have hlpc : LocallyPathConnectedSpace ↥U := hUo.locallyPathConnectedSpace
+  have hconn : ConnectedSpace ↥U := Subtype.connectedSpace hUconn
+  have hpc : PathConnectedSpace ↥U := pathConnectedSpace_iff_connectedSpace.mpr hconn
   obtain ⟨x₀, hx₀U⟩ := hUconn.nonempty
   have hgne : ∀ x : ↥U, g ↑x ≠ 0 := fun x ↦ ne_of_mem_of_not_mem (mem_image_of_mem g x.2) hU₀
   have hx₀ : g x₀ ≠ 0 := hgne ⟨x₀, hx₀U⟩
@@ -253,7 +253,7 @@ theorem exists_branch_log_of_homTrivial {X : Type*} [TopologicalSpace X] [Locall
   have hrange : (FundamentalGroup.map fC a₀).range ≤
       (FundamentalGroup.mapOfEq ⟨expCovMap, isCoveringMap_expCovMap.continuous⟩ he).range := by
     rintro _ ⟨η, rfl⟩
-    haveI := hUt x₀ hx₀U
+    have := hUt x₀ hx₀U
     have hW : (windingHom (fC a₀) e₀ he).comp ((FundamentalGroup.map fC a₀).toAdditive)
         = 0 := Subsingleton.elim _ _
     have hval : windingHom (fC a₀) e₀ he (Additive.ofMul (FundamentalGroup.map fC a₀ η)) = 0 := by
@@ -286,7 +286,7 @@ theorem exists_branch_nthRoot_of_homTrivial {X : Type*} [TopologicalSpace X]
   classical
   rcases exists_branch_log_of_homTrivial hUt hUconn hUo hgc hU₀ with ⟨f, hfc, hf⟩
   refine ⟨U.piecewise (Complex.exp <| f · / n) (g · ^ (1 / n : ℂ)), ?_, fun z ↦ ?_⟩
-  · rw [continuousOn_iff_continuous_domRestrict, restrict_piecewise,
+  · rw [continuousOn_iff_continuous_domRestrict, domRestrict_piecewise,
       ← continuousOn_iff_continuous_domRestrict]
     fun_prop
   · by_cases hz : z ∈ U
@@ -302,7 +302,7 @@ end Complex
 theorem homTrivialSpace_of_simplyConnected {A : Type*} [TopologicalSpace A]
     [SimplyConnectedSpace A] : HomTrivialSpace A := by
   intro a
-  haveI : Subsingleton (Additive (FundamentalGroup A a)) :=
+  have : Subsingleton (Additive (FundamentalGroup A a)) :=
     inferInstanceAs (Subsingleton (FundamentalGroup A a))
   exact ⟨fun f g ↦ AddMonoidHom.ext fun α ↦ by
     rw [Subsingleton.elim α 0, map_zero, map_zero]⟩
@@ -329,7 +329,7 @@ theorem homTrivialSpace_of_retract {A X : Type*} [TopologicalSpace A] [Topologic
           ((γ.map ι.continuous).map r.continuous).cast (hri a).symm (hri a).symm = γ := by
         ext t; exact hri (γ t)
       exact congrArg (fun q ↦ FundamentalGroup.fromPath (Path.Homotopic.Quotient.mk q)) hpaths
-  haveI := hX (ι a)
+  have := hX (ι a)
   have hfg : f.comp (FundamentalGroup.mapOfEq r (hri a)).toAdditive
       = g.comp (FundamentalGroup.mapOfEq r (hri a)).toAdditive := Subsingleton.elim _ _
   have hid : (FundamentalGroup.mapOfEq r (hri a)).toAdditive
@@ -357,7 +357,7 @@ theorem HomTrivialSpace.of_homeomorph {A B : Type*} [TopologicalSpace A] [Topolo
 the new hom-trivial API). -/
 theorem homTrivialLoops_of_isSimplyConnected {X : Type*} [TopologicalSpace X] {U : Set X}
     (h : IsSimplyConnected U) : HomTrivialLoops U := by
-  haveI : SimplyConnectedSpace ↥U := h
+  have : SimplyConnectedSpace ↥U := h
   exact (homTrivialLoops_iff_homTrivialSpace U).mpr homTrivialSpace_of_simplyConnected
 
 /-- Hom-triviality of loops transfers along a homeomorphism of the ambient subspaces. -/

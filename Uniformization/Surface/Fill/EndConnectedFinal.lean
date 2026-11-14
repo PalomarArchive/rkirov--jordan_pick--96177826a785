@@ -48,6 +48,7 @@ variable {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X]
 
 /-! ## Transversal crossing data at a frontier point of a complement end -/
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 /-- **Transversal crossing segment.**  At a point `ξ` of `frontier Z`
 (`Z = connectedComponentIn (closure V)ᶜ x₀`), inside any open neighbourhood `G`
 of `ξ`, there is a short straight segment crossing `frontier V` at `ξ`: a path
@@ -209,6 +210,7 @@ theorem crossing_data [T2Space X] {V : Set X} (hVo : IsOpen V) {f : X → ℝ} {
 
 /-! ## The crossing-parity contradiction -/
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 /-- **Preconnected frontier of a complement end.**  Under the piece hypotheses,
 with `V` connected and the ambient space simply connected, every complement end
 `Z = connectedComponentIn (closure V)ᶜ x` has preconnected frontier.  This is the
@@ -511,6 +513,7 @@ theorem isPreconnected_frontier_component_compl_closure_of_circleLiftsClose [T2S
   rw [hZV] at hend
   linarith [hend, hπ]
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 /-- **Preconnected frontier of a complement end.**  Under the piece hypotheses,
 with `V` connected and the ambient space simply connected, every complement end
 `Z = connectedComponentIn (closure V)ᶜ x` has preconnected frontier.  This is the

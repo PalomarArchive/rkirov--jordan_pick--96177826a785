@@ -259,7 +259,7 @@ theorem exists_log {u : ℂ → ℂ} (hu : DifferentiableOn ℂ u (ball 0 1))
 Bieberbach to the Koebe transform at `w` gives
 `‖(1-‖w‖²) f''(w)/f'(w) − 2 w̄‖ ≤ 4`. -/
 theorem distortion_bound {f : ℂ → ℂ} (hf : DifferentiableOn ℂ f (ball 0 1))
-    (hinj : InjOn f (ball 0 1)) (h0 : f 0 = 0) (hd : deriv f 0 = 1)
+    (hinj : InjOn f (ball 0 1)) (_h0 : f 0 = 0) (_hd : deriv f 0 = 1)
     {w : ℂ} (hw : w ∈ ball (0 : ℂ) 1) :
     ‖(1 - (starRingEnd ℂ) w * w) * deriv (deriv f) w / deriv f w
         - 2 * (starRingEnd ℂ) w‖ ≤ 4 := by
@@ -637,7 +637,7 @@ theorem growth_bound {f : ℂ → ℂ} (hf : DifferentiableOn ℂ f (ball 0 1))
     rw [← hval]; exact h4
   have hbdint_eq : (∫ t in (0 : ℝ)..1, bd t) = r / (1 - r) ^ 2 := by
     rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hF2_deriv hbd_int]
-    simp only [hF2def, mul_one, one_mul, mul_zero, zero_mul, zero_div, sub_zero]
+    simp only [hF2def, one_mul, mul_zero, zero_mul, zero_div, sub_zero]
     rw [mul_one_div]
   -- assemble
   rw [← hfz]

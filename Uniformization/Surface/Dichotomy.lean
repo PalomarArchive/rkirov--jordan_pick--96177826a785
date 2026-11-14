@@ -427,7 +427,7 @@ theorem dichotomy_of_diffeo_opens {X : Type*} [TopologicalSpace X] [T2Space X]
     Nonempty (X ≃ₘ⟮𝓘(ℂ, ℂ), 𝓘(ℂ, ℂ)⟯ ℂ) ∨
     Nonempty (X ≃ₘ⟮𝓘(ℂ, ℂ), 𝓘(ℂ, ℂ)⟯ ℍ) := by
   obtain ⟨D, ⟨e⟩⟩ := h
-  haveI hDsc : SimplyConnectedSpace ↥D :=
+  have hDsc : SimplyConnectedSpace ↥D :=
     (e.toHomeomorph.symm.toHomotopyEquiv).simplyConnectedSpace
   by_cases hDu : (D : Set ℂ) = univ
   · exact Or.inl ⟨e.trans (diffeoUnivC hDu)⟩

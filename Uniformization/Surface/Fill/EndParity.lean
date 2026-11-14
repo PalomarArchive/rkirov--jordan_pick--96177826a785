@@ -152,6 +152,7 @@ is the "excision is free from D1" simplification of the collar phase constructio
 (it removes the need for a maximum-principle argument to exclude interior level
 patches). -/
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 /-- Per-frontier-point straightening box on which `f` is continuous and
 phantom-free: any box point with `f = c` already lies on `frontier V`. -/
 theorem exists_box_nbhd [T2Space X] {V : Set X} (hVo : IsOpen V) {f : X → ℝ} {c : ℝ}
@@ -181,6 +182,7 @@ theorem exists_box_nbhd [T2Space X] {V : Set X} (hVo : IsOpen V) {f : X → ℝ}
       rw [hfront]; exact ⟨z, ⟨hz, hzre⟩, rfl⟩
     exact this.1
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 /-- **Phantom-free collar neighbourhood.**  Under the piece hypotheses there is a
 single open `M ⊇ frontier V` on which the collar coordinate `f` is continuous and
 the level set is phantom-free: `f x = c ↔ x ∈ frontier V` for every `x ∈ M`. -/
@@ -211,6 +213,7 @@ theorem exists_phantom_free_nbhd [T2Space X] {V : Set X} (hVo : IsOpen V)
     obtain ⟨ξ, hξt, hxW⟩ := mem_iUnion₂.mp hxM
     exact ⟨fun hfx => hWphantom ξ (htsub hξt) x hxW hfx, fun hxfr => hfc x hxfr⟩
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 /-- **Collar substrate for one frontier component.**  Bundling the phantom-free
 neighbourhood with the clopen separation lemma, a component
 `C = connectedComponentIn (frontier V) x₀` acquires an open collar `N` with:

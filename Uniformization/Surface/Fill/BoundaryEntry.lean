@@ -52,6 +52,7 @@ open Rado
 variable {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X]
   [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X]
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 /-- **Half-disk normal form at a frontier point.**  Under the collar dichotomy
 `x ∈ V ↔ c < f x` on an open `A' ∋ p` and the exterior-disk chart data at `p`, there is a
 maximal-atlas chart `ψ` about `p` and a radius `r > 0` such that on `ball (ψ p) r`:
@@ -267,6 +268,7 @@ theorem halfdisk_end_eq {V : Set X} {c : ℝ} {p x₀ : X}
     rw [hZo.frontier_eq]
     exact ⟨hcl, hnZ⟩
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 /-- **The local two-sided collar at a frontier point.**  In the half-disk model the ray edge
 `R` is the leftward radius and the two half-collars are the two quarter-disks below and
 above it.  This supplies, on the model disk, the `TubeData` fields that constrain the sets:
@@ -364,6 +366,7 @@ theorem exists_local_collar_of_halfdisk [T2Space X] {V : Set X} {c : ℝ} {p x�
     · exact Or.inl ⟨ψ x, ⟨hxK, h⟩, hx'⟩
     · exact Or.inr ⟨ψ x, ⟨hxK, h⟩, hx'⟩
 
+omit [IsManifold (modelWithCornersSelf ℂ ℂ) 1 X] in
 theorem exists_boundary_entry_segment {V : Set X} {f : X → ℝ} {c : ℝ} {A' : Set X}
     (hA'o : IsOpen A') (hpos : ∀ x ∈ A', (x ∈ V ↔ c < f x))
     {p : X} (hpA' : p ∈ A') (hfp : f p = c)
