@@ -2,12 +2,15 @@
 
 A clean-room Lean 4 / Mathlib formalization of **Pick's theorem** (Freek's
 *Formalizing 100 Theorems* #92), the **polygonal Jordan curve theorem**, the
-full **(continuous) Jordan curve theorem**, and **Radó's theorem** (every
-connected Hausdorff Riemann surface is second countable) — all genuinely
-missing from Mathlib.
+full **(continuous) Jordan curve theorem**, **Radó's theorem** (every
+connected Hausdorff Riemann surface is second countable), and the
+**uniformization theorem** for open Riemann surfaces — all genuinely missing
+from Mathlib.
 Three lean-eval problems are solved: [`pick`](https://lean-lang.org/eval/problems/pick/),
 [`jordan_curve`](https://lean-lang.org/eval/problems/jordan_curve/), and
 [`rado_riemannSurface`](https://lean-lang.org/eval/problems/rado_riemannSurface/).
+Two more, [`uniformization`](https://lean-lang.org/eval/problems/uniformization/) and
+its key step `uniformization_key`, are proved in `Uniformization/` but not submitted.
 
 ## Main results
 
@@ -25,6 +28,8 @@ All proved **sorry-free**; `#print axioms` shows only the three standard axioms
 | **Poincaré–Volterra lemma** | `Rado.poincare_volterra` (`Rado/Topology/PoincareVolterra.lean`) | a connected Hausdorff, locally compact, locally connected, locally second-countable space with a continuous discrete-fiber map to a second-countable Hausdorff space is second countable |
 | **Dirichlet problem on a disk** | `Rado.exists_harmonic_extension` (`Rado/Complex/Poisson.lean`) | continuous boundary data on a circle extends continuously to the closed disk, harmonically inside |
 | **Perron's principle** | `Rado.IsPerronFamily.surfaceHarmonicOn_perronSup` (`Rado/Surface/Perron.lean`) | the upper envelope of a Perron family on a Riemann surface is harmonic |
+| **Uniformization** | `LeanEval.Geometry.uniformization` (`Uniformization/Main.lean`) | the exact statement of <https://lean-lang.org/eval/problems/uniformization/>: a connected, noncompact, second countable Riemann surface with `Hom(π₁ X, ℝ) = 0` is biholomorphic to `ℂ` or the upper half plane |
+| **Uniformization, key step** | `LeanEval.Geometry.uniformization_key` (`Uniformization/Main.lean`) | a connected, noncompact, second countable, simply connected Riemann surface is biholomorphic to an open subset of `ℂ` |
 
 The **Radó development** (`Rado/`, separate `lean_lib`) is a distinct project
 from Pick/Jordan: Perron's method on an explicit two-disk configuration
@@ -33,6 +38,18 @@ harmonic-conjugate germs has an evaluation map with discrete fibers; the
 Poincaré–Volterra lemma plus descent give second countability. Plan and
 module map: `Rado/PLAN.md`; comparator workspace:
 `submission/rado_riemannSurface/`.
+
+The **uniformization development** (`Uniformization/`, its own `lean_lib`,
+built on `Rado/`) follows Anghel–Stan as well. It builds Green's functions on a
+regular exhaustion by relatively compact pieces, maps each piece onto the unit
+disk, and takes a Montel limit. A Riemann mapping argument then gives `ℂ` or
+the upper half plane. The hypothesis `Hom(π₁ X, ℝ) = 0` is used as given, with
+no appeal to freeness of `π₁` of an open surface. An end-collapse retraction
+carries it to each piece. On a piece, a unit vortex turns the circle-valued
+monodromy of the modulus map `e^{−G−iG*}` into a real-valued homomorphism on
+`π₁`, which therefore vanishes. Design notes: `Uniformization/PLAN.md`,
+`Uniformization/TubeDataDesign.md`, `Uniformization/FullUniformizationPlan.md`.
+There is no comparator workspace for it.
 
 ## Approach
 
@@ -91,7 +108,7 @@ alongside them, Mathlib's `Set.setOf` → `Set.ofPred` and `Set.restrict` →
 `v4.33.0` → `v4.35.0` was cheap: four proof repairs, all in the unsubmitted
 `Uniformization/` tree, plus deprecation renames. Mathlib's `FundamentalGroup` is now
 a structure wrapper (`End.of`/`asHom`) rather than a synonym for the loop quotient
-(`Pi1Free`); `IsCompact.elim_finite_subfamily_closed` takes a `Disjoint` hypothesis
+(the since-deleted `Pi1Free`); `IsCompact.elim_finite_subfamily_closed` takes a `Disjoint` hypothesis
 (`HoleFill`); `AddSubgroup.dense_or_cyclic` became `dense_or_isCyclic`, concluding
 `IsAddCyclic` (`CircleParam`); and one more reducible-`rw` miss against
 `logDeriv_mul` (`RiemannMapping`). In `JordanPick/` and `Rado/` the only changes are
@@ -108,6 +125,8 @@ JordanPick/PicksTheorem/
   Pick/ Reductions Alternation Corners BoundaryArcs Slab Routing EarClip
   Pick.lean                                    -- the JCT + ear-clipping + Pick.pick
   EvalBridge*                                  -- the bridge to the lean-eval statement
+Rado/                                          -- Radó's theorem
+Uniformization/                                -- the uniformization theorem
 submission/                                    -- comparator workspaces (one per result)
 ```
 

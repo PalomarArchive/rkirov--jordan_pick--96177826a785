@@ -35,8 +35,9 @@ project:
     two-dimensional Brouwer fixed point theorem, the Poincaré-Volterra lemma, the Dirichlet
     problem on a disk, and Perron's principle on a Riemann surface. All submitted results are
     sorry-free and depend on Lean's three standard axioms (propext, Classical.choice, Quot.sound)
-    and nothing else. A separate, unfinished development of the uniformization theorem lives in
-    Uniformization/ and is not submitted; see status.in_progress.
+    and nothing else. A separate development in Uniformization/ proves the uniformization
+    theorem in the form of lean-eval's `uniformization` and `uniformization_key` problems, also
+    sorry-free and axiom-clean, but it is not submitted; see status.unsubmitted.
   authors:
     # Human director of the project. The Lean text itself is agent-produced under
     # that direction; see `automation` for the models, harness, and verification gate.
@@ -287,40 +288,38 @@ status:
     LICENSE).
   sorry_count: 0                        # Scope: the three submitted results and the JordanPick/
                                         # and Rado/ libraries they are built from (39 files,
-                                        # ~33.5k lines). The in-progress Uniformization/
-                                        # development is NOT covered -- see `in_progress`.
+                                        # ~33.5k lines). Uniformization/ is recorded
+                                        # separately -- see `unsubmitted`.
   sorry_in_definitions: 0
   axioms:                               # Scope as for sorry_count: the axiom surface of every
                                         # declaration in JordanPick/ and Rado/, hence of all
                                         # three submitted results. These are Lean's three
                                         # standard axioms and the only ones the Comparator
-                                        # configurations permit. Uniformization/ is not covered.
+                                        # configurations permit. Uniformization/ has the
+                                        # same axiom surface -- see `unsubmitted`.
     - "propext"
     - "Classical.choice"
     - "Quot.sound"
-  in_progress:                          # Not submitted, and not covered by the counts above.
-                                        # Recorded so those counts are not mistaken for a
-                                        # repository-wide claim.
+  unsubmitted:                          # Proved but not submitted, and not covered by the
+                                        # counts above, which are scoped to the submissions.
     - directory: "Uniformization/"
-      goal: "lean-eval `uniformization` (Hubbard, Teichmüller theory Vol. 1, Thm 1.1.2)"
-      sorry_count: 2
-      sorries:
-        - declaration: "LeanEval.Geometry.isFreeGroup_fundamentalGroup"
-          file: "Uniformization/Main.lean"
-          missing_input: >
-            The fundamental group of an open surface is free (Ahlfors-Sario 1960, §44A), reached
-            via Radó triangulability of open surfaces plus Whitehead's spine. Neither is in
-            Mathlib at the pin. Everything downstream is proved sorry-free in
-            Uniformization/Pi1Free.lean.
-        - declaration: "Uniformization.exists_end_collapse"
-          file: "Uniformization/Surface/Fill/Collapse.lean"
-          missing_input: >
-            A TubeData: a two-sided tubular neighbourhood of the cutting ray. The chain
-            TubeData -> RayCollar -> exists_end_collapse is complete and sorry-free.
+      goal: "lean-eval `uniformization` (Hubbard, Teichmüller theory Vol. 1, Thm 1.1.2) and `uniformization_key`"
+      declarations:
+        - "LeanEval.Geometry.uniformization"
+        - "LeanEval.Geometry.uniformization_key"
+      file: "Uniformization/Main.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
       notes: >
-        Consequently LeanEval.Geometry.uniformization_key and LeanEval.Geometry.uniformization
-        depend on sorryAx. They are NOT axiom-clean, unlike the three submitted results, and
-        neither is submitted here.
+        Both statements are the lean-eval statements verbatim (after lean-eval PR #473). The
+        route is Anghel-Stan (arXiv:2008.12189): Green's functions on regular exhaustion pieces,
+        Riemann maps of the pieces, a Montel limit, and the dichotomy C or the upper half plane.
+        The hypothesis Hom(pi_1 X, R) = 0 is used directly, with no appeal to freeness of pi_1 of
+        an open surface. It reaches the pieces through an end-collapse retraction. The modulus
+        map exp(-G - iG*) on a piece is built from a unit vortex, which turns its circle-valued
+        monodromy into a real-valued homomorphism on pi_1, and that homomorphism vanishes.
+        uniformization_key is the simply connected special case of the same chain. There is no
+        Comparator workspace for this development, and it is not warning-free.
   main_results:
     # --- the three submitted entries, one per Comparator configuration ---------------
     - declaration: "pick"                 # root namespace, as selected by theorem_names
@@ -443,8 +442,8 @@ automation:
     Elaboration budget, stated precisely because it is easy to overclaim: no file in JordanPick/,
     in Rado/, or in any of the three submission workspaces contains a `maxHeartbeats` override,
     so every proof behind the three submitted results elaborates inside Lean's default 200k
-    budget. The unfinished Uniformization/ development, which is not submitted and is not covered
-    by any claim here, does raise the limit in eleven places.
+    budget. The Uniformization/ development, which is not submitted and is not covered by any
+    claim here, does raise the limit in eleven places.
     The submission workspaces contain no proof text of their own: each requires the root package
     by path, and its Solution.lean imports the library and delegates to it. For pick, the eight
     lean-eval helper definitions the Solution is built from are the library's own copy in
@@ -516,8 +515,8 @@ fidelity:
     `jordan_curve` requires continuity and injectivity of r on the unit circle; and
     `rado_riemannSurface` requires a connected, Hausdorff `ChartedSpace C` that `IsManifold`.
     Each depends on Lean's three standard axioms (propext, Classical.choice, Quot.sound) and on
-    nothing else. The separate Uniformization/ development in this repository is unfinished and
-    is not submitted; its two open inputs are itemized under `status.in_progress`.
+    nothing else. The separate Uniformization/ development in this repository is complete but is
+    not submitted; see `status.unsubmitted`.
 
 review:
   status: "self-assessed"
@@ -526,10 +525,10 @@ review:
     Verification here is by Lean's kernel, not by a human or by peer review. Specifically:
     `#print axioms` on every main result reports exactly [propext, Classical.choice, Quot.sound]
     with no sorryAx; `lake build` of the submitted libraries (JordanPick/ and Rado/) is green and
-    free of Lean warnings (Lake v4.35 also prints a
-    per-file advisory to adopt the module system); and a repository-wide sweep confirms no `sorry` outside Uniformization/. That
-    unfinished directory is not warning-free — Mathlib v4.33 added style and unused-variable
-    linters that fire there — but it is not submitted and nothing above depends on it. Every commit additionally runs the
+    free of Lean warnings (every library file is a module, so Lake's module-system advisory does
+    not fire); and a repository-wide sweep finds no `sorry` anywhere, Uniformization/ included.
+    Uniformization/ is not warning-free (Mathlib's style and unused-variable linters fire there),
+    but it is not submitted and nothing above depends on it. Every commit additionally runs the
     comparator over all three workspaces in CI with the independent NanoDa kernel forced on, so
     each Solution is replayed by two kernels rather than one. An earlier revision of the Radó
     development also passed the lean-eval comparator on 2026-07-10, under that harness's pin
@@ -645,11 +644,9 @@ alignment:
     - source: "Uniformization theorem (Hubbard, Teichmüller theory Vol. 1, Thm 1.1.2)"
       lean: "LeanEval.Geometry.uniformization"
       module: "Uniformization/Main.lean"
-      status: "in-progress"
+      status: "proved"
       note: >
-        NOT submitted and NOT axiom-clean: depends on sorryAx through two open inputs itemized
-        in `status.in_progress`. Listed here only so that its presence in this repository is not
-        mistaken for a completed result.
+        Sorry-free and axiom-clean, but not submitted; see `status.unsubmitted`.
 
 acknowledgements: >
   Built on Mathlib (Lean 4, pin 56a005855ea17e0b0958f73ec801ae140b0a1679) and released under

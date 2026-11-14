@@ -23,9 +23,11 @@ hangs off it:
 * `area P := volume (interiorRegion P)`;
 * the lattice count side is `∑_{q ∈ ℤ²} winding P q`.
 
-The proof chain (each step a separate lemma, all `sorry` for now):
-`area = shoelace`  (Green) ;  `shoelace = ∑_q winding`  (core identity) ;
-`∑_q winding = I + B/2 - 1`  (polygonal Jordan + Hopf turning number).
+The original plan for the proof chain was
+`area = shoelace` (Green), `shoelace = ∑_q winding` (core identity), and
+`∑_q winding = I + B/2 - 1` (polygonal Jordan + Hopf turning number). The
+finished proof (`Pick.pick`) instead combines the polygonal Jordan curve theorem
+with ear-clipping induction; see the root README.
 -/
 
 namespace Pick

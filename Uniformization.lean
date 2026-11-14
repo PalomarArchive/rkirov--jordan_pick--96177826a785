@@ -33,7 +33,6 @@ public import Uniformization.Surface.Piece.Generic
 public import Uniformization.Surface.Fill.HoleFill
 public import Uniformization.Surface.Fill.Retraction
 public import Uniformization.Surface.Fill.Parity
-public import Uniformization.Surface.Fill.Transfer
 public import Uniformization.Surface.Fill.Collar
 public import Uniformization.Surface.Fill.BoundaryEntry
 public import Uniformization.Surface.Fill.PolyRay
@@ -60,7 +59,6 @@ public import Uniformization.Surface.Fill
 public import Uniformization.Surface.Biholo
 public import Uniformization.Surface.Limit
 public import Uniformization.Surface.Dichotomy
-public import Uniformization.Pi1Free
 public import Uniformization.Main
 public import Uniformization.RMT.HomTrivial
 public import Uniformization.RMT.HomTrivialRMT

@@ -1,8 +1,14 @@
 # Uniformization — formalization plan
 
-**Status (2026-07-16): STATEMENTS COMPILE (`sorry`), plan re-scoped around
-lean-eval PR #473 and mathlib4 PR #33505.** Nothing proved yet. Both problems
-**UNSOLVED on the leaderboard by anyone** (incl. Aristotle, Seed Prover).
+**Status (2026-11-13): DONE.** Both `uniformization` and `uniformization_key`
+are proved sorry-free, with axioms `[propext, Classical.choice, Quot.sound]`.
+The final route differs from the one planned below in two ways.
+`exists_end_collapse` is built by the ray/collar construction of
+`TubeDataDesign.md`. The full theorem uses hom-triviality directly, through the
+unit vortex and real lifts of `FullUniformizationPlan.md`, instead of
+freeness of `π₁`. `uniformization_key` is now the simply connected special case
+of that chain. The rest of this file is the original July plan, kept for its
+design record.
 
 ## Two targets (lean-eval, submitter Junyan Xu)
 

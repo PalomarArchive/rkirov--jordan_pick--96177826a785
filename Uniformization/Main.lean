@@ -55,17 +55,19 @@ open scoped Manifold ContDiff
 variable {X : Type*} [TopologicalSpace X] [T2Space X] [ConnectedSpace X]
 variable [SecondCountableTopology X] [ChartedSpace ℂ X] [IsManifold mℂ 1 X]
 
-theorem uniformization_key (hX : ¬ CompactSpace X) [SimplyConnectedSpace X] :
-    ∃ D : TopologicalSpace.Opens ℂ, Nonempty (X ≃ₘ⟮mℂ, mℂ⟯ D) := by
-  obtain ⟨ψ, hψ, hinj⟩ := Uniformization.exists_uniformizer hX
-  exact Uniformization.exists_diffeomorph_opens_of_injective hψ hinj
-
 omit [SecondCountableTopology X] in
 /-- The modulus-map input of the hom-trivial chain (`Uniformization.PhiProvider`): the modulus
 map on a hom-trivial piece, `Uniformization.exists_phi_of_green_of_homTrivial`
 (`Surface/PhiVortex.lean`). -/
 theorem phiProvider : Uniformization.PhiProvider X :=
   fun _ _ _ => Uniformization.exists_phi_of_green_of_homTrivial
+
+/-- **The key step** (Anghel–Stan): simple connectivity gives `HomTrivialSpace X`, and the
+hom-trivial chain packages a global injective holomorphic map into `X ≃ₘ D ⊆ ℂ`. -/
+theorem uniformization_key (hX : ¬ CompactSpace X) [SimplyConnectedSpace X] :
+    ∃ D : TopologicalSpace.Opens ℂ, Nonempty (X ≃ₘ⟮mℂ, mℂ⟯ D) :=
+  Uniformization.exists_diffeomorph_opens_of_homTrivial phiProvider
+    homTrivialSpace_of_simplyConnected hX
 
 /-- **Uniformization (Hubbard Theorem 1.1.2)**, from `H¹(X, ℝ) = 0`.
 
